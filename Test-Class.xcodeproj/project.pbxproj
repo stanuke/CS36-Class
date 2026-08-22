@@ -26,7 +26,7 @@
 		5372EA34303A545700B2ED3F /* Test-Class */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = "Test-Class"; sourceTree = BUILT_PRODUCTS_DIR; };
 		5372EA40303A548800B2ED3F /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		5372EA43303A54C300B2ED3F /* HelloWorld.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = HelloWorld.c; sourceTree = "<group>"; };
-		5372EA45303A54D600B2ED3F /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		5372EA45303A54D600B2ED3F /* Agents.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = Agents.md; sourceTree = "<group>"; };
 		5372EA46303A550100B2ED3F /* concept-check.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "concept-check.md"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -70,7 +70,7 @@
 		5372EA3F303A547C00B2ED3F /* Agents */ = {
 			isa = PBXGroup;
 			children = (
-				5372EA45303A54D600B2ED3F /* README.md */,
+				5372EA45303A54D600B2ED3F /* Agents.md */,
 				5372EA46303A550100B2ED3F /* concept-check.md */,
 			);
 			path = Agents;
