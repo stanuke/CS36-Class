@@ -7,18 +7,18 @@
 ### How To Enter Docker Container
 -   ```cd IVC/CS36```
 -   Compile: Inside Docker Container 
-        ```objc
+        ```
         gcc:latest gcc -o <filename executeable> <filename.c>
         ```
 -   Outside Terminal: Getting Into Docker Container 
-        ```objc 
-        docker run --rm -it -v "/Users/stanleyhuang/IVC/CS36/Assignments/Week1":/myapp -w /myappz gcc:latest bash
+        ``` 
+        docker run --rm -it -v "/Users/stanleyhuang/IVC/CS36/Assignments/Week1":/myapp -w /myapp gcc:latest bash
         ```
 -   Docker Container & Compile Code: 
-        ```objc
+        ```
         docker run --rm -it -v "/Users/stanleyhuang/IVC/CS36/Assignments/Week1":/myapp -w /myapp gcc:latest gcc -o <filename executeable> <filename.c>
 -   Running Code: 
-        ```objc 
+        ```
         ./<exectueable>
         ```
 ### FAQ

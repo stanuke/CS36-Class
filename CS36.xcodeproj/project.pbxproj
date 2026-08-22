@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		532BC1F6303A5BEA00F6855C /* Lab01b.c in Sources */ = {isa = PBXBuildFile; fileRef = 532BC1F5303A5BEA00F6855C /* Lab01b.c */; };
 		5372EA44303A54C300B2ED3F /* HelloWorld.c in Sources */ = {isa = PBXBuildFile; fileRef = 5372EA43303A54C300B2ED3F /* HelloWorld.c */; };
 /* End PBXBuildFile section */
 
@@ -24,6 +25,7 @@
 
 /* Begin PBXFileReference section */
 		532BC1F2303A5A6900F6855C /* CS36 */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; name = CS36; path = /Users/stanleyhuang/IVC/CS36/build/Debug/CS36; sourceTree = "<absolute>"; };
+		532BC1F5303A5BEA00F6855C /* Lab01b.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = Lab01b.c; sourceTree = "<group>"; };
 		5372EA40303A548800B2ED3F /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		5372EA43303A54C300B2ED3F /* HelloWorld.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = HelloWorld.c; sourceTree = "<group>"; };
 		5372EA45303A54D600B2ED3F /* Agents.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = Agents.md; sourceTree = "<group>"; };
@@ -71,6 +73,7 @@
 			isa = PBXGroup;
 			children = (
 				5372EA43303A54C300B2ED3F /* HelloWorld.c */,
+				532BC1F5303A5BEA00F6855C /* Lab01b.c */,
 			);
 			path = Week1;
 			sourceTree = "<group>";
@@ -136,6 +139,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				5372EA44303A54C300B2ED3F /* HelloWorld.c in Sources */,
+				532BC1F6303A5BEA00F6855C /* Lab01b.c in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
