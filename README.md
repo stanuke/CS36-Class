@@ -5,20 +5,21 @@
 
 ## Useful Linux Commands For Docker Container
 ### How To Enter Docker Container
-1.  First, cd into IVC/CS36 directory
-2.  Compile code or adjustments  
--   Inside Docker Container 
+-   ```cd IVC/CS36```
+-   Compile: Inside Docker Container 
         ```objc
-        gcc -o <filename executeable> <filename.c> -> gcc -o HelloWorld HelloWorld.c
-        gcc:latest gcc -o HelloWorld HelloWorld.c
+        gcc:latest gcc -o <filename executeable> <filename.c>
         ```
--   Outside Terminal 
+-   Outside Terminal: Getting Into Docker Container 
         ```objc 
         docker run --rm -it -v "/Users/stanleyhuang/IVC/CS36/Assignments/Week1":/myapp -w /myappz
         ```
-3.  Run docker terminal for x-code app: 
+-   Docker Container & Compile Code: 
         ```objc
-        docker run --rm -it -v "/Users/stanleyhuang/IVC/CS36/Assignments/Week1":/myapp -w /myapp gcc:latest bash
+        docker run --rm -it -v "/Users/stanleyhuang/IVC/CS36/Assignments/Week1":/myapp -w /myapp gcc:latest gcc -o <filename executeable> <filename.c>
+-   Running Code: 
+        ```objc 
+        ./<exectueable>
         ```
 ### FAQ
 - --rm -> combines 3 docker commands: docker run, docker start, and docker rm; docker rm automatically deletes container to free up disk space.
