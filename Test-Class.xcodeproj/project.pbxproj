@@ -23,7 +23,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		5372EA34303A545700B2ED3F /* Test-Class */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = "Test-Class"; sourceTree = BUILT_PRODUCTS_DIR; };
+		5372EA34303A545700B2ED3F /* Test-Class */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; name = "Test-Class"; path = "/Users/stanleyhuang/IVC/CS36/build/Debug/Test-Class"; sourceTree = "<absolute>"; };
 		5372EA40303A548800B2ED3F /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		5372EA43303A54C300B2ED3F /* HelloWorld.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = HelloWorld.c; sourceTree = "<group>"; };
 		5372EA45303A54D600B2ED3F /* Agents.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = Agents.md; sourceTree = "<group>"; };
@@ -46,23 +46,14 @@
 			children = (
 				5372EA3F303A547C00B2ED3F /* Agents */,
 				5372EA3E303A546900B2ED3F /* Assignments */,
-				5372EA35303A545700B2ED3F /* Products */,
+				5372EA40303A548800B2ED3F /* README.md */,
 			);
-			sourceTree = "<group>";
-		};
-		5372EA35303A545700B2ED3F /* Products */ = {
-			isa = PBXGroup;
-			children = (
-				5372EA34303A545700B2ED3F /* Test-Class */,
-			);
-			name = Products;
 			sourceTree = "<group>";
 		};
 		5372EA3E303A546900B2ED3F /* Assignments */ = {
 			isa = PBXGroup;
 			children = (
 				5372EA42303A54B700B2ED3F /* Week1 */,
-				5372EA40303A548800B2ED3F /* README.md */,
 			);
 			path = Assignments;
 			sourceTree = "<group>";
@@ -130,7 +121,7 @@
 			mainGroup = 5372EA2B303A545700B2ED3F;
 			minimizedProjectReferenceProxies = 1;
 			preferredProjectObjectVersion = 77;
-			productRefGroup = 5372EA35303A545700B2ED3F /* Products */;
+			productRefGroup = 5372EA2B303A545700B2ED3F;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
