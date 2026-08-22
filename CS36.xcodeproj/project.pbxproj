@@ -23,7 +23,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		5372EA34303A545700B2ED3F /* Test-Class */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; name = "Test-Class"; path = "/Users/stanleyhuang/IVC/CS36/build/Debug/Test-Class"; sourceTree = "<absolute>"; };
+		532BC1F2303A5A6900F6855C /* CS36 */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; name = CS36; path = /Users/stanleyhuang/IVC/CS36/build/Debug/CS36; sourceTree = "<absolute>"; };
 		5372EA40303A548800B2ED3F /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		5372EA43303A54C300B2ED3F /* HelloWorld.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = HelloWorld.c; sourceTree = "<group>"; };
 		5372EA45303A54D600B2ED3F /* Agents.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = Agents.md; sourceTree = "<group>"; };
@@ -78,9 +78,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		5372EA33303A545700B2ED3F /* Test-Class */ = {
+		5372EA33303A545700B2ED3F /* CS36 */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 5372EA3B303A545800B2ED3F /* Build configuration list for PBXNativeTarget "Test-Class" */;
+			buildConfigurationList = 5372EA3B303A545800B2ED3F /* Build configuration list for PBXNativeTarget "CS36" */;
 			buildPhases = (
 				5372EA30303A545700B2ED3F /* Sources */,
 				5372EA31303A545700B2ED3F /* Frameworks */,
@@ -90,11 +90,11 @@
 			);
 			dependencies = (
 			);
-			name = "Test-Class";
+			name = CS36;
 			packageProductDependencies = (
 			);
 			productName = "Test-Class";
-			productReference = 5372EA34303A545700B2ED3F /* Test-Class */;
+			productReference = 532BC1F2303A5A6900F6855C /* CS36 */;
 			productType = "com.apple.product-type.tool";
 		};
 /* End PBXNativeTarget section */
@@ -111,7 +111,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 5372EA2F303A545700B2ED3F /* Build configuration list for PBXProject "Test-Class" */;
+			buildConfigurationList = 5372EA2F303A545700B2ED3F /* Build configuration list for PBXProject "CS36" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -125,7 +125,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				5372EA33303A545700B2ED3F /* Test-Class */,
+				5372EA33303A545700B2ED3F /* CS36 */,
 			);
 		};
 /* End PBXProject section */
@@ -282,7 +282,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		5372EA2F303A545700B2ED3F /* Build configuration list for PBXProject "Test-Class" */ = {
+		5372EA2F303A545700B2ED3F /* Build configuration list for PBXProject "CS36" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				5372EA39303A545800B2ED3F /* Debug */,
@@ -291,7 +291,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		5372EA3B303A545800B2ED3F /* Build configuration list for PBXNativeTarget "Test-Class" */ = {
+		5372EA3B303A545800B2ED3F /* Build configuration list for PBXNativeTarget "CS36" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				5372EA3C303A545800B2ED3F /* Debug */,

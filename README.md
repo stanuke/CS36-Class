@@ -12,7 +12,7 @@
         ```
 -   Outside Terminal: Getting Into Docker Container 
         ```objc 
-        docker run --rm -it -v "/Users/stanleyhuang/IVC/CS36/Assignments/Week1":/myapp -w /myappz
+        docker run --rm -it -v "/Users/stanleyhuang/IVC/CS36/Assignments/Week1":/myapp -w /myappz gcc:latest bash
         ```
 -   Docker Container & Compile Code: 
         ```objc
