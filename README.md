@@ -6,20 +6,32 @@
 ## Useful Linux Commands For Docker Container
 ### How To Enter Docker Container
 -   ```cd IVC/CS36```
--   Compile: Inside Docker Container 
+-   Start a Docker container for a specific assignment week:
         ```
-        gcc:latest gcc -o <filename executeable> <filename.c>
+        docker run --rm -it -v "/Users/stanleyhuang/IVC/CS36/Assignments/Week2":/myapp -w /myapp gcc:latest bash
+        ```
+-   Compile inside the Docker container:
+        ```
+        gcc <filename.c> -o <executable>
+        ```
+        Example:
+        ```
+        gcc lab02-if-statements.c -o lab02-if-statements
         ```
 -   Outside Terminal: Getting Into Docker Container 
         ``` 
-        docker run --rm -it -v "/Users/stanleyhuang/IVC/CS36/Assignments/Week1":/myapp -w /myapp gcc:latest bash
+        docker run --rm -it -v "/Users/stanleyhuang/IVC/CS36/Assignments/<insert week #>":/myapp -w /myapp gcc:latest bash
+        
+        docker run --rm -it -v "/Users/stanleyhuang/IVC/CS36/Assignments/Week2":/myapp -w /myapp gcc:latest bash
         ```
 -   Docker Container & Compile Code: 
         ```
-        docker run --rm -it -v "/Users/stanleyhuang/IVC/CS36/Assignments/Week1":/myapp -w /myapp gcc:latest gcc -o <filename executeable> <filename.c>
+        // don't forget to change week #'s
+        docker run --rm -it -v "/Users/stanleyhuang/IVC/CS36/Assignments/Week2":/myapp -w /myapp gcc:latest gcc lab02-if-statements.c -o lab02-if-statements
+        ```
 -   Running Code: 
         ```
-        ./<exectueable>
+        ./<executable>
         ```
 ### FAQ
 - --rm -> combines 3 docker commands: docker run, docker start, and docker rm; docker rm automatically deletes container to free up disk space.
@@ -27,4 +39,3 @@
 - -t -> psuedo text web terminal which enables physical prompts, colored text, and tab completion
 - gcc:latest -> GNU linux compiler which enables us to compile files: Objective-C, C++, Fortran, ADA, and GO.
 - bash -> (bourne again shell) which takes commands & passes it to system kernel and then returns the output by printing results.
-

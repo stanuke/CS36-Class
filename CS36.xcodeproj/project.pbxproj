@@ -29,13 +29,14 @@
 		5372EA43303A54C300B2ED3F /* HelloWorld.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = HelloWorld.c; sourceTree = "<group>"; };
 		5372EA45303A54D600B2ED3F /* Agents.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = Agents.md; sourceTree = "<group>"; };
 		5372EA46303A550100B2ED3F /* concept-check.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "concept-check.md"; sourceTree = "<group>"; };
-		53C3119C3040A289008E4B6D /* CS36 */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = CS36; sourceTree = BUILT_PRODUCTS_DIR; };
+		53C3119C3040A289008E4B6D /* CS36 */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; name = CS36; path = /Users/stanleyhuang/IVC/CS36/build/Debug/CS36; sourceTree = "<absolute>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
 		53C311A03040A2D2008E4B6D /* Exceptions for "Week2" folder in "CS36" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				"lab02-if-statements.c",
 				lab02c.c,
 			);
 			target = 5372EA33303A545700B2ED3F /* CS36 */;
@@ -70,7 +71,6 @@
 				5372EA3F303A547C00B2ED3F /* Agents */,
 				5372EA3E303A546900B2ED3F /* Assignments */,
 				5372EA40303A548800B2ED3F /* README.md */,
-				53C3119C3040A289008E4B6D /* CS36 */,
 			);
 			sourceTree = "<group>";
 		};
