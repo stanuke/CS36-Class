@@ -16,8 +16,8 @@
 #define MAX_LENGTH 20
 
 //---------- Full Character creations: calls every function ----------
-void mageInit(char name[], int *health, int *mana, int *spellPower, int *defense);
-void warriorInit(char name[], int *health, int *attackPower, int *defense);
+void mageInit(char name[], int health, int mana, int spellPower, int defense);
+void warriorInit(char name[], int health, int attackPower, int defense);
 
 //---------- Mage creation: ask the user, return the value ----------
 int mageInitHealth();
@@ -45,6 +45,13 @@ void printBattleReport(char mageName[], char warriorName[], int mageLog[], int w
 int initializeStat(const char statPrompt[]);
 void setName(char characterName[], char *message);
 
+//---------- Resets the rounds of each character ----------
+void resetRounds();
+
+//---------- Sorting Algorithms ----------
+void bubbleSort(int values[]);
+void mergeSort(int values[]);
+
 int main()
 {
    // Mage stats
@@ -65,144 +72,187 @@ int main()
    int warriorLog[MAX_ROUNDS] = {0}; // damage dealt by the warrior
    int roundNum = 0;
 
-   // TODO Part 1: Create the Mage
    //                For name, use scanf("%19s", ...), then call the mageInit functions)
    mageInit(mageName, mHealth, mMana, mSpellPower, mDefense);
 
-   // TODO Part 2: Create the Warrior - same as creating a Mage
    warriorInit(warriorName, wHealth, wAttack, wDefense);
 
-   // TODO Part 3: Display the starting stats
-   while ((wHealth && mHealth >= RESIGN_HEALTH) && roundNum < MAX_ROUNDS)
+   do
    {
-   }
-   //              Loop...while BOTH fighters are >= RESIGN_HEALTH and roundNum < MAX_ROUNDS
-   //              Each round: the Mage attacks, then the Warrior (if still standing)
-   //              Record the damage in the log arrays
-   //              Print what happened, increase roundNum, and call displayStats
+      if (roundNum == 0)
+      {
+         printf("=== %-20s the Mage vs %-20s the Warrior ===\n", mageName, warriorName);
+      }
+      else
+      {
+         printf("--- Round %-2d ---\n", roundNum);
+         // TODO: Simulate attack damage and damage taken, mage attacks first and then warrior
+         int mageAttackDmg = mageCastSpell(mMana, mSpellPower);
+         int warriorDmgTaken = warriorTakeDamage(wHealth, wDefense, mageAttackDmg);
+      }
+      displayStats(mageName, warriorName, wHealth, mHealth, mMana);
+      roundNum++;
+   } while ((mHealth >= RESIGN_HEALTH && wHealth >= RESIGN_HEALTH) && roundNum < MAX_ROUNDS);
 
    // TODO Part 4: Announce the winner (or a draw), then call printBattleReport()
 
    return 0;
-} // end main()
+}
 
 // ---------- Mage creation: full function call ----------
-void mageInit(char name[], int *health, int *mana, int *spellPower, int *defense)
+void mageInit(char name[], int health, int mana, int spellPower, int defense)
 {
+   printf("\n=== Create your Mage ===\n");
    setName(name, "Enter the mage's name (one word): ");
    health = mageInitHealth();
    mana = mageInitMana();
    spellPower = mageInitSpellPower();
    defense = mageInitDefense();
-} // end of mage initlization
+   printf("\n");
+}
 
-void warriorInit(char name[], int *health, int *attackPower, int *defense)
+void warriorInit(char name[], int health, int attackPower, int defense)
 {
+   printf("\n ===Create your Warrior ===\n");
    setName(name, "Enter the warrior's name (one word): ");
    health = warriorInitHealth();
    attackPower = warriorInitAttack();
    defense = warriorInitDefense();
-} // end of warrior initlization
+   printf("\n");
+}
 
 // ---------- Mage creation: stat initilization ----------
 int mageInitHealth()
 {
    int stat = initializeStat("Enter the mage's health: ");
    return stat;
-} // end mageInitHealth()
+}
 
 int mageInitMana()
 {
    int stat = initializeStat("Enter the mage's mana: ");
    return stat;
-} // end mageInitMana()
+}
 
 int mageInitSpellPower()
 {
    int stat = initializeStat("Enter the mage's spell power: ");
    return stat;
-} // end mageInitSpellPower()
+}
 
 int mageInitDefense()
 {
    int stat = initializeStat("Enter the mage's defense: ");
    return stat;
-} // end mageInitDefense()
+}
 
 // ---------- Warrior creation: stat initilization ----------
 int warriorInitHealth()
 {
    int stat = initializeStat("Enter the warrior's health: ");
    return stat;
-} // end warriorInitHealth()
+}
 
 int warriorInitAttack()
 {
    int stat = initializeStat("Enter the warrior's attack: ");
    return stat;
-} // end warriorInitAttack()
+}
 
 int warriorInitDefense()
 {
    int stat = initializeStat("Enter the warrior's defense: ");
    return stat;
-} // end warriorInitDefense()
+}
 
 // ---------- Actions ----------
 int mageCastSpell(int *mana, int spellPower)
 {
-   // TODO: if *mana >= SPELL_COST, subtract SPELL_COST from *mana and return spellPower.
    //         Otherwise print that the mage is out of mana and return 0
-   if (mana >= SPELL_COST)
+   if (*mana >= SPELL_COST)
    {
       mana -= SPELL_COST;
       return spellPower;
    }
    return 0;
-} // end mageCastSpell()
+}
 
 int mageTakeDamage(int *health, int defense, int damage)
 {
-   // TODO: reduce damage by defense (don't go below 0), subtract it from *health (don't go below 0),
-   //         and return the damage that was actually taken
+   int damageTaken = damage - defense;
+   if (damageTaken > 0)
+   {
+      if (health - damage > 0)
+      {
+         health -= damageTaken;
+         return damageTaken;
+      }
+   }
    return 0;
-} // end mageTakeDamage()
+}
 
 int warriorTakeDamage(int *health, int defense, int damage)
 {
-   // TODO: same as the mage above
-
+   int damageTaken = damage - defense;
+   if (damageTaken > 0)
+   {
+      if (health - damage > 0)
+      {
+         health -= damageTaken;
+         return damageTaken;
+      }
+   }
    return 0;
-} // end warriorTakeDamage()
+}
 
 // ---------- Arrays and reports ----------
 int totalOf(int values[], int count)
 {
-   // TODO: return the sum of the elements in values from element 0 to count
-
-   return 0;
-} // end totalOf()
+   int sum = 0;
+   for (int i = 0; i < count; i++)
+   {
+      sum += values[i];
+   }
+   return sum;
+}
 
 int biggestOf(int values[], int count)
 {
-   // TODO: return the largest element in values from element 0 to count
-
-   return 0;
-} // end biggestOf()
+   int largest = 0;
+   for (int i = 0; i < count; i++)
+   {
+      if (values[i] > largest)
+      {
+         largest = values[i];
+      }
+   }
+   return largest;
+}
 
 void displayStats(char mageName[], char warriorName[], int wHealth, int mHealth, int mMana)
 {
-   // TODO: print both fighters' current stats (those given as function arguments)
+   printf("|-------------------------------------|\n");
+   printf("|           Character Stats           |\n");
+   printf("|-------------------------------------|\n");
 
-} // end displayStats()
+   // Sub-headers separating the character classes
+   printf("|    %-20s Stats    |  %-20s Stats    |\n", mageName, warriorName);
+   printf("|--------------------+----------------|\n");
+
+   // Data row placeholders
+   printf("| HP: %-14d         | HP: %-5d        |\n", mHealth, wHealth);
+   printf("| Mana: %-14d       | Attack: %-4s    |\n", mMana, "N/A");
+
+   // Bottom border
+   printf("|--------------------+----------------|\n");
+}
 
 void printBattleReport(char mageName[], char warriorName[], int mageLog[], int warriorLog[], int rounds)
 {
    // TODO: print a table with one row per round
    //       then the totals, using totalOf()
    //       and biggest hits, using biggestOf()
-
-} // end printBattleReport()
+}
 
 //---------- Iteration helper ----------
 int initializeStat(const char *statPrompt)
@@ -212,7 +262,6 @@ int initializeStat(const char *statPrompt)
    {
       printf("%s", statPrompt);
       scanf("%i", &input);
-      printf("\n");
    } while (input < 0 || input > INT_MAX);
    return input;
 }
