@@ -19,3 +19,12 @@ short (minimal sidebar reading).
 
 - Just fix it directly and explain briefly what was wrong. No guided-discovery
   needed here — this isn't the point of the exercise.
+
+## GitHub issues and PRs
+
+- Every PR or issue Claude creates gets a "📘 Concepts" comment explaining the
+  core technical idea(s) in it (e.g. what `assert.h` does, include guards).
+- Keep it minimal: mostly short prose and bullets. At most 1-2 code blocks,
+  3 only if absolutely necessary.
+- Link back to the user's own earlier code when it shows the same idea
+  (e.g. "you used `assert` in Wk16/names.c").
