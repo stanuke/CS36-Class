@@ -14,3 +14,6 @@
 
 # ---------- Editor / OS ----------
 .DS_Store
+
+# ---------- Kept locally only ----------
+/Assignments/Case-Study/older-versions/
