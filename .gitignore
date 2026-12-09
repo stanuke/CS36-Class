@@ -1,0 +1,16 @@
+# Programs built with `gcc file.c -o name` have no extension.
+# Inside Assignments/: ignore every file, then un-ignore folders,
+# files that have an extension (source, notes, PDFs) and Makefiles.
+/Assignments/**
+!/Assignments/**/
+!/Assignments/**/*.*
+!/Assignments/**/Makefile
+
+# ---------- Compiled output (after the rules above so they win) ----------
+*.o
+*.out
+*.exe
+*.dSYM/
+
+# ---------- Editor / OS ----------
+.DS_Store
