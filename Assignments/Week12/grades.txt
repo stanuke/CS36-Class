@@ -1,0 +1,5 @@
+studentID, lastName, score
+43129 Drax 10.00
+43128 Mantis 100.00
+43127 Quill 45.00
+43126 Rocket 130.00
