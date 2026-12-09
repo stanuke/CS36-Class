@@ -70,6 +70,7 @@ void biggestOf(BattleRound *logs, int *mLargest, int *wLargest);
 void displayStats(Mage *m, Warrior *w);
 void printBattleReport(BattleRound *logs, Mage *m, Warrior *w, int roundNum);
 void printWinner(Mage *m, Warrior *w);
+void logBattle(FILE *fptr, BattleRound *logs, Mage *m, Warrior *w);
 
 //---------- Getter methods: returns integer stat after valid user input ----------
 /**
