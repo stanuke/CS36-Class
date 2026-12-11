@@ -20,7 +20,10 @@
 // important data types
 typedef struct
 {
+    int exp_point;
     char mName[MAX_LENGTH];
+    double critChance;
+    double critDamage;
     int mHealth;
     int mMana;
     int spellPower;
@@ -30,7 +33,10 @@ typedef struct
 
 typedef struct
 {
+    int exp_point; 
     char wName[MAX_LENGTH];
+    double critChance;
+    double critDamage;
     int wHealth;
     int attack;
     int defence;
@@ -65,18 +71,23 @@ int mageTakeDamage(int *health, int defense, int damage);
 int warriorTakeDamage(int *health, int defense, int damage);
 
 //---------- Battle report (arrays) ----------
-int totalOf(BattleRound *logs, char c);
-void biggestOf(BattleRound *logs, int *mLargest, int *wLargest);
+int totalOf(BattleRound *logs, int rounds, char c);
+void biggestOf(BattleRound *logs, int rounds, int *mLargest, int *wLargest);
 void displayStats(Mage *m, Warrior *w);
 void printBattleReport(BattleRound *logs, Mage *m, Warrior *w, int roundNum);
 void printWinner(Mage *m, Warrior *w);
-void logBattle(FILE *fptr, BattleRound *logs, Mage *m, Warrior *w);
+
+/**
+ * @brief Decides who won: a fighter loses once health <= RESIGN_HEALTH.
+ * @return 'M' if the mage won, 'W' if the warrior won, 0 for a draw.
+ */
+char battleWinner(Mage *m, Warrior *w);
 
 //---------- Getter methods: returns integer stat after valid user input ----------
 /**
  * @brief Gets an integer value given a string prompt .
  * @param statPrompt[] Char array prompt, e.g. "Enter warrior's health:".
- * @return Returns integer only when value < INT_MAX.
+ * @return A non-negative integer the user typed.
  */
 int initializeStat(const char statPrompt[]);
 
@@ -85,13 +96,13 @@ void setName(char characterName[], char *message);
 
 /**
  * @brief Simulates attack dmg from characters and damage taken
- * @param int roundNum
- * @param BattleRound logs[]
- * @param Mage *m
- * @param Warrior *w
- * @return Return ending round number.
+ * @param roundNum Round to start counting from (usually 0).
+ * @param logs     Array of MAX_ROUNDS rounds, zeroed by the caller.
+ * @param m        Mage
+ * @param w        Warrior
+ * @return Number of rounds played.
  */
-void simulateRounds(int roundNum, BattleRound *logs, Mage *m, Warrior *w);
+int simulateRounds(int roundNum, BattleRound *logs, Mage *m, Warrior *w);
 // end of simulate Rounds protoype
 
 #endif // BATTLE_H

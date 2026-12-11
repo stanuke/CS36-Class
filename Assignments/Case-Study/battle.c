@@ -1,8 +1,6 @@
-// Case Study 1
 // Arena Battle: character creation, combat and reports
 
 #include <ctype.h>
-#include <limits.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -14,6 +12,8 @@ void mageInit(Mage *m)
 {
     printf("\n=== Create your Mage ===\n");
     setName(m->mName, "Enter the mage's name (one word): ");
+    m->critChance = 0.05;
+    m->critDamage = 100.00;
     m->mHealth = mageInitHealth();
     m->mMana = mageInitMana();
     m->spellPower = mageInitSpellPower();
@@ -23,7 +23,7 @@ void mageInit(Mage *m)
 
 void warriorInit(Warrior *w)
 {
-    printf("\n ===Create your Warrior ===\n");
+    printf("\n=== Create your Warrior ===\n");
     setName(w->wName, "Enter the warrior's name (one word): ");
     w->wHealth = warriorInitHealth();
     w->attack = warriorInitAttack();
@@ -121,7 +121,7 @@ int warriorTakeDamage(int *health, int defense, int damage)
 }
 
 // Round Simulation
-void simulateRounds(int roundNum, BattleRound *logs, Mage *m, Warrior *w)
+int simulateRounds(int roundNum, BattleRound *logs, Mage *m, Warrior *w)
 {
     printf("+-----------------------------+-----------------------------+\n");
     printf("|                      Character Stats                      |\n");
@@ -149,15 +149,15 @@ void simulateRounds(int roundNum, BattleRound *logs, Mage *m, Warrior *w)
             damageTaken = warriorTakeDamage(&w->wHealth, w->defence, spellDamage);
             printf("%s casts a spell! %s blocks some of it and takes %d damage.\n",
                    m->mName, w->wName, damageTaken);
-            logs[roundNum].mageDamage = spellDamage;
+            logs[roundNum].mageDamage = damageTaken;
         }
         else
         {
             printf("%s has run out of mana and cannot attack.\n", m->mName);
         }
 
-        // Simulate Warrior Damage
-        if (w->wHealth >= RESIGN_HEALTH)
+        // Simulate Warrior Damage (a warrior who just resigned doesn't swing)
+        if (w->wHealth > RESIGN_HEALTH)
         {
             int weaponDamage = mageTakeDamage(&m->mHealth, m->defence, w->attack);
             printf("%s swings a weapon! %s blocks some of it and takes %d damage.\n",
@@ -167,22 +167,23 @@ void simulateRounds(int roundNum, BattleRound *logs, Mage *m, Warrior *w)
         displayStats(m, w);
         roundNum++;
     }
+    return roundNum;
 }
 
 // ---------- Arrays and reports ----------
-int totalOf(BattleRound *logs, char c)
+int totalOf(BattleRound *logs, int rounds, char c)
 {
     int sum = 0;
     if (toupper(c) == 'M')
     {
-        for (size_t i = 0; i < MAX_ROUNDS; i++)
+        for (int i = 0; i < rounds; i++)
         {
             sum += logs[i].mageDamage;
         }
     }
     else if (toupper(c) == 'W')
     {
-        for (size_t i = 0; i < MAX_ROUNDS; i++)
+        for (int i = 0; i < rounds; i++)
         {
             sum += logs[i].warriorDamage;
         }
@@ -190,9 +191,9 @@ int totalOf(BattleRound *logs, char c)
     return sum;
 }
 
-void biggestOf(BattleRound *logs, int *mLargest, int *wLargest)
+void biggestOf(BattleRound *logs, int rounds, int *mLargest, int *wLargest)
 {
-    for (int i = 0; i < MAX_ROUNDS; i++)
+    for (int i = 0; i < rounds; i++)
     {
         if (logs[i].mageDamage > *mLargest)
         {
@@ -213,13 +214,28 @@ void displayStats(Mage *m, Warrior *w)
            w->wName, w->wHealth);
 }
 
+char battleWinner(Mage *m, Warrior *w)
+{
+    // same test as the simulateRounds loop: fighting stops at <= RESIGN_HEALTH
+    if (w->wHealth <= RESIGN_HEALTH)
+    {
+        return 'M';
+    }
+    if (m->mHealth <= RESIGN_HEALTH)
+    {
+        return 'W';
+    }
+    return 0;
+}
+
 void printWinner(Mage *m, Warrior *w)
 {
-    if (w->wHealth < RESIGN_HEALTH)
+    char winner = battleWinner(m, w);
+    if (winner == 'M')
     {
         printf("\n%s wins! %s resigns.\n", m->mName, w->wName);
     }
-    else if (m->mHealth < RESIGN_HEALTH)
+    else if (winner == 'W')
     {
         printf("\n%s wins! %s resigns.\n", w->wName, m->mName);
     }
@@ -246,11 +262,11 @@ void printBattleReport(BattleRound *logs, Mage *m, Warrior *w, int roundNum)
     printf("+--------------+--------------------+--------------------+\n");
     printf("| %-12s | %-18d | %-18d |\n",
            "Total damage",
-           totalOf(logs, 'm'),
-           totalOf(logs, 'w'));
+           totalOf(logs, roundNum, 'm'),
+           totalOf(logs, roundNum, 'w'));
 
     // stores largest hit from battlerounds log for mage & warrrior
-    biggestOf(logs, &(m)->largestHit, &(w)->largestHit);
+    biggestOf(logs, roundNum, &m->largestHit, &w->largestHit);
 
     printf("| %-12s | %-18d | %-18d |\n",
            "Biggest hit",
@@ -262,22 +278,39 @@ void printBattleReport(BattleRound *logs, Mage *m, Warrior *w, int roundNum)
 //---------- Iteration Helper Methods ----------
 int initializeStat(const char *statPrompt)
 {
-    int input = 0;
+    char buffer[64];
+    int input = -1;
     do
     {
         printf("%s", statPrompt);
-        scanf("%i", &input);
-    } while (input < 0 || input > INT_MAX);
+        // read the whole line so bad input (e.g. "abc") isn't left in stdin
+        if (fgets(buffer, sizeof(buffer), stdin) == NULL)
+        {
+            fprintf(stderr, "\nNo more input.\n");
+            exit(EXIT_FAILURE);
+        }
+        if (sscanf(buffer, "%d", &input) != 1)
+        {
+            input = -1;
+        }
+    } while (input < 0);
     return input;
 }
 
 // Setter Method - for characterName
 void setName(char characterName[], char *message)
 {
+    char buffer[64];
     int valid_input = 0;
     do
     {
         printf("%s", message);
-        valid_input = scanf("%19s", characterName);
+        if (fgets(buffer, sizeof(buffer), stdin) == NULL)
+        {
+            fprintf(stderr, "\nNo more input.\n");
+            exit(EXIT_FAILURE);
+        }
+        // a comma would break the CSV columns in results.csv
+        valid_input = sscanf(buffer, "%19[^, \t\n]", characterName);
     } while (valid_input != 1);
 } // end setName

@@ -7,22 +7,23 @@
 CC      = gcc
 CFLAGS  = -Wall -Wextra -g
 
-GAME_SRC = main.c battle.c
+GAME_SRC = main.c battle.c logs.c
+LIB_SRC  = battle.c logs.c
 TESTS    = $(patsubst %.c,%,$(wildcard tests/test_*.c))
 
 .PHONY: all run test clean
 
 all: arena
 
-arena: $(GAME_SRC) battle.h
+arena: $(GAME_SRC) battle.h logs.h
 	$(CC) $(CFLAGS) $(GAME_SRC) -o $@
 
 run: arena
 	./arena
 
-# Each test file has its own main() and links against battle.c (not main.c).
-tests/test_%: tests/test_%.c battle.c battle.h
-	$(CC) $(CFLAGS) -I. $< battle.c -o $@
+# Each test file has its own main() and links against battle.c + logs.c (not main.c).
+tests/test_%: tests/test_%.c $(LIB_SRC) battle.h logs.h
+	$(CC) $(CFLAGS) -I. $< $(LIB_SRC) -o $@
 
 test: $(TESTS)
 	@if [ -z "$(TESTS)" ]; then \

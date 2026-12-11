@@ -17,3 +17,7 @@
 
 # ---------- Kept locally only ----------
 /Assignments/Case-Study/older-versions/
+
+# ---------- Arena Battle runtime data (written by ./arena) ----------
+/Assignments/Case-Study/*.csv
+/Assignments/Case-Study/tests/tmp_*
