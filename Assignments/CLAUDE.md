@@ -28,3 +28,22 @@ short (minimal sidebar reading).
   3 only if absolutely necessary.
 - Link back to the user's own earlier code when it shows the same idea
   (e.g. "you used `assert` in Wk16/names.c").
+
+## Case-Study (arena battle)
+
+- The main project lives in `Assignments/Case-Study/v3.0.0/`. Its source,
+  Makefile and tests all belong there.
+- All code goes inside `v3.0.0/` from now on. Never add source, headers,
+  tests or build files directly in `Case-Study/` (only `README.md`,
+  `older-versions/` and version folders live there).
+- Only work from the newest `Case-Study/vX.Y.Z/` folder (currently `v3.0.0`).
+  It's the current version and the one to prioritize.
+- Ignore the older arena battles in `Case-Study/older-versions/` (e.g. `v1.c`,
+  `v2.c`). Don't read, reference, or edit them unless explicitly asked.
+- Stick to proper version history using `vX.Y.Z` (MAJOR.MINOR.PATCH), and only
+  ever increase it as the project progresses:
+  - MAJOR (`v4.0.0`): big rework or breaking change to how the game works.
+  - MINOR (`v3.1.0`): new feature that doesn't break what's there.
+  - PATCH (`v3.0.1`): bug fix or small tweak.
+- A new version gets its own `Case-Study/vX.Y.Z/` folder; the previous one moves
+  into `older-versions/`. Never reuse or go back to an earlier number.
