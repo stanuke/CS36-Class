@@ -31,6 +31,8 @@ short (minimal sidebar reading).
 
 ## Case-Study (arena battle)
 
+- The main project lives in `Assignments/Case-Study/v3.0.0/`. Its source,
+  Makefile and tests all belong there.
 - Only work from the newest `Case-Study/vX.Y.Z/` folder (currently `v3.0.0`).
   It's the current version and the one to prioritize.
 - Ignore the older arena battles in `Case-Study/older-versions/` (e.g. `v1.c`,
