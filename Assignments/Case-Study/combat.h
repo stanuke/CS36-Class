@@ -1,0 +1,57 @@
+// Arena Battle: combat mechanics (issue #2)
+// combat.h: tuning constants and prototypes for accuracy, dodge, crits,
+//           death, stalemates (the tea party) and nuke().
+
+#ifndef COMBAT_H
+#define COMBAT_H
+
+#include "battle.h"
+
+//---------- Tuning constants ----------
+// Weight is fixed per class: the mage is light, the warrior is heavy.
+#define MAGE_WEIGHT 60
+#define WARRIOR_WEIGHT 90
+
+#define BASE_CRIT_CHANCE 0.05   // 5% of hits are crits
+#define BASE_CRIT_DAMAGE 100.0  // a crit adds +100%, i.e. 2x damage
+
+// attackCrit() returns this when the attack misses (0 would mean "hit for 0")
+#define MISSED -1
+
+#define NUKE_DAMAGE 9999999
+#define NUKE_CHANCE 0.001       // per round
+#define TEA_CUPS 3
+
+//---------- Character setup (pointer = the stat to set) ----------
+void setAccuracy(double *accuracy, int weight);
+void setDodgeChance(double *dodgeChance, int weight);
+void setCritChance(double *critChance, double chance);
+void setCritDamage(double *critDamage, double percent);
+
+//---------- One attack ----------
+/**
+ * @brief Decides whether an attack lands and whether it crits.
+ * @param damage     Damage before defence (spell power or attack).
+ * @param hitChance  Attacker's accuracy minus defender's dodge chance.
+ * @param critChance 0.0 to 1.0.
+ * @param critDamage Extra damage on a crit, in percent (100 = +100%).
+ * @param hitRoll    Random number in [0, 1): the hit lands if hitRoll < hitChance.
+ * @param critRoll   Random number in [0, 1): it crits if critRoll < critChance.
+ * @return MISSED, the normal damage, or the crit damage.
+ */
+int attackCrit(int damage, double hitChance, double critChance, double critDamage,
+               double hitRoll, double critRoll);
+
+//---------- Ending a fight ----------
+int dead(int health);
+int isStalemate(Mage *m, Warrior *w);
+char teaPartyWinner(char playerSide, int chosenCup, int poisonedCup);
+void nuke(Mage *m, Warrior *w);
+
+//---------- Round log that grows when a fight runs long ----------
+BattleRound *growLogs(BattleRound *logs, int *capacity);
+
+//---------- Randomness (already written) ----------
+double randomRoll(void);
+
+#endif // COMBAT_H

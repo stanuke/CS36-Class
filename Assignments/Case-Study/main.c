@@ -2,16 +2,23 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 
 #include "battle.h"
 #include "logs.h"
 
 int main(void)
 {
+    // Same seed = same fight. ARENA_SEED=42 ./arena replays a battle exactly
+    // (the UI tests rely on this); otherwise use the clock.
+    const char *seed = getenv("ARENA_SEED");
+    srand(seed != NULL ? (unsigned)atoi(seed) : (unsigned)time(NULL));
+
     // calloc zeroes everything, so unused rounds and largestHit start at 0
     Mage *m = calloc(1, sizeof(Mage));
     Warrior *w = calloc(1, sizeof(Warrior));
-    BattleRound *logs = calloc(MAX_ROUNDS, sizeof(BattleRound));
+    int capacity = MAX_ROUNDS;
+    BattleRound *logs = calloc(capacity, sizeof(BattleRound));
     if (m == NULL || w == NULL || logs == NULL)
     {
         fprintf(stderr, "Out of memory.\n");
@@ -24,7 +31,7 @@ int main(void)
     mageInit(m);
     warriorInit(w);
 
-    int roundNum = simulateRounds(0, logs, m, w);
+    int roundNum = simulateRounds(0, &logs, &capacity, m, w);
     printBattleReport(logs, m, w, roundNum);
 
     // ---------- Save this battle ----------
