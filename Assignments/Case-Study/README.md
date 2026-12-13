@@ -1,3 +1,65 @@
-# Important
+# Arena Battle
+
+A Mage vs Warrior battle game in C (the CS36 case study). You name both
+fighters and type their stats; they trade spells and attacks with
+accuracy, dodges and crits until one resigns. A stalemate ends in a
+poisoned tea party. Every battle is saved to CSV with a running
+bonus-point tally. Since v4.0.0 the fight plays in an SDL2 window with
+2-bit pixel sprites.
+
+The code lives in the newest version folder, currently [`v4.0.0/`](v4.0.0/).
+What changed in each version: [`CHANGELOG.md`](CHANGELOG.md).
+
+## Build, run, test
+
+From `v4.0.0/`:
+
+```bash
+./build.sh                 # build ./arena, then run every test (exits non-zero on failure)
+make                       # build ./arena only
+make test                  # build and run every test
+make clean                 # remove ./arena and test binaries
+
+./arena                    # play in an SDL2 window (default)
+./arena --no-gfx           # play in the terminal (--text also works)
+./arena history            # show every saved battle as tables
+ARENA_SEED=42 ./arena --no-gfx   # same seed = same fight
+```
+
+- **Graphics mode** needs SDL2 (`sudo apt-get install libsdl2-dev`).
+  Without it `./arena` prints an error and exits; use `--no-gfx`.
+  Stats are typed in the terminal first, then the window opens:
+  SPACE/ENTER plays a round, ESC/Q or closing the window ends the fight.
+  Sprites load from `./sprites`, so run it from `v4.0.0/`.
+- `ARENA_GFX_FRAMES=<n>` closes the window after n frames (CI uses it with
+  `SDL_VIDEODRIVER=dummy`).
+- Each game appends to `results.csv` and `rounds.csv` in the current
+  directory.
+
+## Files in `v4.0.0/`
+
+| File | What it does |
+|---|---|
+| `main.c` | Parses arguments, seeds `rand()`, runs one battle, saves it |
+| `battle.c/.h` | Fighter structs, stat prompts, rounds, battle report |
+| `combat.c/.h` | Accuracy, dodge, crits, death, stalemate/tea party, nuke, log growth |
+| `logs.c/.h` | CSV logging, bonus tally, `arena history` tables |
+| `gfx.c/.h` | Software framebuffer and raster primitives |
+| `sprite2b.c/.h` | 2-bit (4-color) sprite loader and blitter |
+| `scene.c/.h` | Battle scene: background, bobbing fighters, HP/mana bars |
+| `present_sdl.c/.h` | SDL2 window that shows the scene and plays rounds |
+| `present_ppm.c/.h` | Saves a framebuffer as a PPM image (tests, snapshots) |
+| `sprites/` | `<class>/idle.txt` sprite grids |
+| `tests/` | `test_*.c` unit tests; `ui/` terminal golden tests |
+| `build.sh`, `Makefile` | Two ways to build and test (same flags and sources) |
+
+## Version folders
+
+Only the newest `vX.Y.Z/` folder is worked on; older ones move to the
+gitignored `older-versions/` and stay on GitHub as releases. Rules for
+bumping MAJOR/MINOR/PATCH: see "Versioning" in [`AGENTS.md`](../../AGENTS.md).
+
+## Important
 
 Note for this i used: git config status.showUntrackedFiles no
+(so use `git status -uall` to see new files).

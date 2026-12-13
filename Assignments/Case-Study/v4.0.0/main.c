@@ -1,4 +1,8 @@
 // Arena Battle: main program
+//
+// Parses argv (default SDL2 window, --no-gfx/--text for the terminal, or
+// "history"), seeds rand() from $ARENA_SEED or the clock, runs one battle,
+// prints the report, appends it to the CSV logs and shows the bonus tally.
 
 #include <stdio.h>
 #include <stdlib.h>

@@ -17,12 +17,17 @@
 #define DRAW_NAME "draw"
 
 //---------- Writing ----------
+// Opens path for appending; writes header first if the file is new or empty.
 FILE *openLog(const char *path, const char *header);
+// Winner's bonus: 2x the health difference (never negative).
 int bonusPoints(int winnerHealth, int loserHealth);
+// Appends one rounds.csv row per round played.
 void logBattle(FILE *fptr, BattleRound *logs, int rounds);
+// Appends one results.csv row (a draw is written with DRAW_NAME as winner).
 void logResult(FILE *fptr, Mage *m, Warrior *w, int rounds);
 
 //---------- Reading ----------
+// Total bonus points name has won across every row of path (0 if no file).
 int readTally(const char *path, const char *name);
 
 /**
