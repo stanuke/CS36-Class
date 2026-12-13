@@ -12,6 +12,7 @@
 #include "present_sdl.h"
 #include "scene.h"
 #include "skills.h"
+#include "rest.h"
 #include "turn.h"
 #include "xp.h"
 
@@ -37,7 +38,7 @@ int present_sdl_available(void)
 // Returns 1 if the nuke dropped.
 static int step_one_round(Mage *m, Warrior *w, int *roundNum, BattleRound **logs,
                           int *capacity, char playerSide, int playerMove,
-                          int offers[MAX_OFFERS], int *offerCount)
+                          int offers[MAX_OFFERS], int *offerCount, int *restPending)
 {
     if (randomRoll() < NUKE_CHANCE)
     {
@@ -89,6 +90,24 @@ static int step_one_round(Mage *m, Warrior *w, int *roundNum, BattleRound **logs
             }
         }
     }
+
+    // Rest stop (issue #34): the AI chooses now, the player with keys 1/2
+    if (isRestStop(*roundNum) && !dead(m->mHealth) && !dead(w->wHealth))
+    {
+        printf("\n~~~ Round %d: rest stop ~~~\n", *roundNum);
+        const char sides[2] = {CLASS_MAGE, CLASS_WARRIOR};
+        for (int i = 0; i < 2; i++)
+        {
+            if (sides[i] == playerSide)
+            {
+                *restPending = 1;
+            }
+            else
+            {
+                doRestStop(sides[i], chooseRest(sides[i], playerSide, m, w), m, w);
+            }
+        }
+    }
     return 0;
 }
 
@@ -103,10 +122,21 @@ static int player_can_pick(const Mage *m, const Warrior *w, char playerSide)
 // Text box contents for this frame. buf holds the strings lines[] points at.
 static int build_textbox(const Mage *m, const Warrior *w, char playerSide, int over,
                          int roundNum, const BattleRound *logs, const int offers[],
-                         int offerCount, char buf[SCENE_TEXT_LINES][48], const char *lines[])
+                         int offerCount, int restPending, char buf[SCENE_TEXT_LINES][48],
+                         const char *lines[])
 {
     int n = 0;
-    if (!over && offerCount > 0)
+    if (!over && offerCount == 0 && restPending)
+    {
+        int isMage = playerSide == CLASS_MAGE;
+        snprintf(buf[n++], sizeof(buf[0]), "REST STOP! HP %d/%d",
+                 isMage ? m->mHealth : w->wHealth, isMage ? m->maxHealth : w->maxHealth);
+        snprintf(buf[n++], sizeof(buf[0]), "1 REST: HEAL %d%%, REFILL %s", REST_HEAL_PCT,
+                 isMage ? "MANA" : "STAMINA");
+        snprintf(buf[n++], sizeof(buf[0]), "2 SIDE BATTLE: +%d XP",
+                 sideBattleXp(isMage ? m->level : w->level));
+    }
+    else if (!over && offerCount > 0)
     {
         snprintf(buf[n++], sizeof(buf[0]), "NEW SKILL! PICK 1-%d, 0: SKIP", offerCount);
         for (int i = 0; i < offerCount && n < SCENE_TEXT_LINES; i++)
@@ -273,13 +303,15 @@ int present_run_battle_window(Mage *m, Warrior *w, int *roundNum,
     int rendered = 0;
     int nuked = 0;
     int offers[MAX_OFFERS];
-    int offerCount = 0; // the player's skill offers waiting for a pick
+    int offerCount = 0;  // the player's skill offers waiting for a pick
+    int restPending = 0; // the player's rest stop choice is waiting
     while (running)
     {
         int over = nuked || dead(m->mHealth) || dead(w->wHealth) || isStalemate(m, w);
         // The player picks with a number key only when they have a move to pay for
         int learning = !over && offerCount > 0;
-        int playerPicks = !over && !learning && player_can_pick(m, w, playerSide);
+        int resting = !over && !learning && restPending;
+        int playerPicks = !over && !learning && !resting && player_can_pick(m, w, playerSide);
 
         SDL_Event ev;
         while (SDL_PollEvent(&ev))
@@ -312,6 +344,13 @@ int present_run_battle_window(Mage *m, Warrior *w, int *roundNum,
                         break;
                     }
                 }
+                else if (resting && (key == SDLK_1 || key == SDLK_2))
+                {
+                    doRestStop(playerSide, key == SDLK_1 ? REST_CHOICE_REST : REST_CHOICE_SIDE,
+                               m, w);
+                    restPending = 0;
+                    break;
+                }
                 else if (playerPicks && key >= SDLK_1 && key <= SDLK_9)
                 {
                     int moves[MAX_KNOWN_MOVES];
@@ -324,15 +363,15 @@ int present_run_battle_window(Mage *m, Warrior *w, int *roundNum,
                     {
                         nuked = step_one_round(m, w, roundNum, logs, capacity,
                                                playerSide, moves[pick], offers,
-                                               &offerCount);
+                                               &offerCount, &restPending);
                         break; // re-check the state before reading more keys
                     }
                 }
-                else if (!learning && !playerPicks &&
+                else if (!learning && !resting && !playerPicks &&
                          (key == SDLK_SPACE || key == SDLK_RETURN))
                 {
                     nuked = step_one_round(m, w, roundNum, logs, capacity, playerSide,
-                                           NO_MOVE, offers, &offerCount);
+                                           NO_MOVE, offers, &offerCount, &restPending);
                     break;
                 }
             }
@@ -342,7 +381,7 @@ int present_run_battle_window(Mage *m, Warrior *w, int *roundNum,
         char buf[SCENE_TEXT_LINES][48] = {{0}};
         const char *lines[SCENE_TEXT_LINES];
         int n = build_textbox(m, w, playerSide, over, *roundNum, *logs, offers, offerCount,
-                              buf, lines);
+                              restPending, buf, lines);
 
         scene_render(fb, m, w, scene);
         scene_draw_textbox(fb, lines, n);

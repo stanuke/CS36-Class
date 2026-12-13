@@ -8,6 +8,7 @@
 
 #include "battle.h"
 #include "combat.h"
+#include "rest.h"
 #include "turn.h"
 #include "xp.h"
 
@@ -26,6 +27,7 @@ void mageInit(Mage *m)
     m->spellPower = mageInitSpellPower();
     m->defence = mageInitDefense();
     m->maxHealth = m->mHealth;
+    m->maxMana = m->mMana;
     m->level = 1;
     printf("\n");
 }
@@ -202,6 +204,7 @@ int simulateRounds(int roundNum, BattleRound **logs, int *capacity, Mage *m, War
             offerSkills(CLASS_MAGE, playerSide, m, w);
             offerSkills(CLASS_WARRIOR, playerSide, m, w);
         }
+        restStop(roundNum, playerSide, m, w); // every REST_EVERY rounds (issue #34)
     }
     return roundNum;
 }

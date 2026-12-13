@@ -45,6 +45,7 @@ typedef struct
     double critDamage;
     int mHealth;
     int mMana;
+    int maxMana; // starting mana (+ level bonuses): a rest refills up to it
     int spellPower;
     int defence;
     int largestHit; // anti-cheat - use later for damage calculation w respect to level

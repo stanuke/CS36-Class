@@ -5,6 +5,26 @@ All notable changes to Arena Battle. Format follows
 `vX.Y.Z` (see "Versioning" in [`AGENTS.md`](../../AGENTS.md)). Each version
 is a GitHub release tagged with its folder name.
 
+## [v5.3.0] - Unreleased
+
+MINOR: a rest stop every 5 rounds (#34, part 4 of epic #36).
+
+### Added
+- After rounds 5, 10, 15, ...: `1) Rest` heals 30% of max HP and refills
+  mana/stamina; `2) Side battle` fights a monster scaled to the
+  fighter's level (Slime, Goblin, Dire Wolf, Ogre, Wyvern, with ASCII
+  art) for `50 x level` XP. Damage carries over; losing gives no XP
+  (`rest.c`) (#34).
+- A fighter retreats from a side battle before dropping under 25% HP (and
+  never to `RESIGN_HEALTH`), so a side battle can't end the main fight.
+- The AI rests under 40% HP, otherwise side-battles (#34).
+- The mage keeps `maxMana` (with level bonuses) for the refill (#34).
+- Window: rest stop menu in the text box, keys 1/2 (#34).
+
+### Changed
+- `test_edge_cases.c`'s long-battle test uses 3000 HP fighters: XP from
+  side battles now levels them up and ends 800-HP fights early (#34).
+
 ## [v5.2.0] - Unreleased
 
 MINOR: XP, levels and saved character profiles (#33, part 3 of epic #36).

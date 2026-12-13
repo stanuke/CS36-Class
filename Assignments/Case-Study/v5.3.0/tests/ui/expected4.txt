@@ -106,6 +106,22 @@ Conan is stunned and loses the turn!
   Merlin              Lv 2 [##--------] 42/200 XP
   Conan               Lv 2 [#---------] 24/200 XP
 
+~~~ Round 5: rest stop ~~~
+
+=== Rest stop, Merlin (HP 127/230) ===
+  1) Rest: heal 30% and refill mana
+  2) Side battle: fight a monster for 100 XP (damage carries over)
+Choose (1-2): Merlin takes a side battle: Lv 2 Goblin (60 HP)
+     ,   ,
+     (o_o)
+     /| |\
+Merlin beats the Goblin in 3 exchange(s), losing 3 HP. +100 XP
+Conan takes a side battle: Lv 2 Goblin (60 HP)
+     ,   ,
+     (o_o)
+     /| |\
+Conan beats the Goblin in 3 exchange(s), losing 10 HP. +100 XP
+
 --- Round 6 ---
 
 Your move, Merlin (mana 123):
@@ -116,11 +132,12 @@ Your move, Merlin (mana 123):
   5) [RARE]      Frost Lance      20 mana     ~54   stun
 Pick a move (1-5): Pick a move (1-5): Merlin casts Frost Lance! Conan blocks some of it and takes 48 damage.
 Conan shrugs off the stun.
-Conan uses Heavy Strike... and Merlin dodges it!
-  Merlin              (Mage)    Health: 127  Mana: 103
-  Conan               (Warrior) Health: 72   Stamina: 10
-  Merlin              Lv 2 [####------] 90/200 XP
-  Conan               Lv 2 [#---------] 24/200 XP
+Conan uses Heavy Strike! Merlin blocks some of it and takes 30 damage.
+  Merlin              (Mage)    Health: 94   Mana: 103
+  Conan               (Warrior) Health: 62   Stamina: 10
+  Merlin              Lv 2 [#########-] 190/200 XP
+  Conan               Lv 2 [#######---] 154/200 XP
+Conan learns [UNCOMMON] Bloodthirst!
 
 --- Round 7 ---
 
@@ -133,25 +150,26 @@ Your move, Merlin (mana 103):
 Pick a move (1-5): Pick a move (1-5): Merlin casts Soul Drain! Conan blocks some of it and takes 45 damage.
 Merlin drains 22 health.
 Conan uses Jab! Merlin blocks some of it and takes 16 damage.
-  Merlin              (Mage)    Health: 133  Mana: 83
-  Conan               (Warrior) Health: 27   Stamina: 15
-  Merlin              Lv 2 [######----] 135/200 XP
-  Conan               Lv 2 [##--------] 40/200 XP
+*** Merlin reached level 3! (+10 HP, +10 mana, +2 spell power, +1 defence) ***
+  Merlin              (Mage)    Health: 110  Mana: 93
+  Conan               (Warrior) Health: 17   Stamina: 15
+  Merlin              Lv 3 [#---------] 35/300 XP
+  Conan               Lv 2 [########--] 170/200 XP
 
 --- Round 8 ---
 
-Your move, Merlin (mana 83):
-  1) [COMMON]    Arcane Bolt      10 mana     ~32  
-  2) [COMMON]    Fireball         25 mana     ~57  
-  3) [RARE]      Soul Drain       20 mana     ~51   lifesteal
-  4) [COMMON]    Frost Shard      12 mana     ~36  
-  5) [RARE]      Frost Lance      20 mana     ~54   stun
-Pick a move (1-5): Pick a move (1-5): Merlin casts Soul Drain! Conan blocks some of it and takes 27 damage.
-Merlin drains 13 health.
-  Merlin              (Mage)    Health: 146  Mana: 63
+Your move, Merlin (mana 93):
+  1) [COMMON]    Arcane Bolt      10 mana     ~34  
+  2) [COMMON]    Fireball         25 mana     ~61  
+  3) [RARE]      Soul Drain       20 mana     ~54   lifesteal
+  4) [COMMON]    Frost Shard      12 mana     ~39  
+  5) [RARE]      Frost Lance      20 mana     ~57   stun
+Pick a move (1-5): Pick a move (1-5): Merlin casts Soul Drain! Conan blocks some of it and takes 17 damage.
+Merlin drains 8 health.
+  Merlin              (Mage)    Health: 118  Mana: 73
   Conan               (Warrior) Health: 0    Stamina: 25
-  Merlin              Lv 2 [########--] 162/200 XP
-  Conan               Lv 2 [##--------] 40/200 XP
+  Merlin              Lv 3 [#---------] 52/300 XP
+  Conan               Lv 2 [########--] 170/200 XP
 
 Merlin wins! Conan resigns.
 
@@ -164,18 +182,17 @@ Merlin wins! Conan resigns.
 | 3            | 29                 | 0                  |
 | 4            | 25                 | 28                 |
 | 5            | 45                 | 0                  |
-| 6            | 48                 | 0                  |
+| 6            | 48                 | 30                 |
 | 7            | 45                 | 16                 |
-| 8            | 27                 | 0                  |
+| 8            | 17                 | 0                  |
 +--------------+--------------------+--------------------+
-| Total damage | 262                | 140                |
+| Total damage | 252                | 170                |
 | Biggest hit  | 48                 | 68                 |
 +--------------+--------------------+--------------------+
-Merlin earns 50 XP for the win.
-*** Merlin reached level 3! (+10 HP, +10 mana, +2 spell power, +1 defence) ***
-  Merlin              Lv 3 [----------] 12/300 XP
-  Conan               Lv 2 [##--------] 40/200 XP
-Merlin's bonus point tally: 292
+Merlin earns 75 XP for the win.
+  Merlin              Lv 3 [####------] 127/300 XP
+  Conan               Lv 2 [########--] 170/200 XP
+Merlin's bonus point tally: 236
 
 Run "./arena history" to see every saved battle.
 $ arena history
@@ -184,7 +201,7 @@ $ arena history
 +-----+---------------------+---------------------+-----------+----------+--------+-------+
 | #   | Winner              | Loser               | Winner HP | Loser HP | Rounds | Bonus |
 +-----+---------------------+---------------------+-----------+----------+--------+-------+
-| 1   | Merlin              | Conan               | 146       | 0        | 8      | 292   |
+| 1   | Merlin              | Conan               | 118       | 0        | 8      | 236   |
 +-----+---------------------+---------------------+-----------+----------+--------+-------+
 
 Battle 1: Merlin beat Conan, 8 rounds
@@ -196,13 +213,13 @@ Battle 1: Merlin beat Conan, 8 rounds
 | 3     | 29          | 0              |
 | 4     | 25          | 28             |
 | 5     | 45          | 0              |
-| 6     | 48          | 0              |
+| 6     | 48          | 30             |
 | 7     | 45          | 16             |
-| 8     | 27          | 0              |
+| 8     | 17          | 0              |
 +-------+-------------+----------------+
-| Total | 262         | 140            |
+| Total | 252         | 170            |
 +-------+-------------+----------------+
 $ cat profiles.csv
 name,class,level,xp,skills
-Merlin,M,3,12,Soul Drain|Frost Shard|Frost Lance
-Conan,W,2,40,Jab
+Merlin,M,3,127,Soul Drain|Frost Shard|Frost Lance
+Conan,W,2,170,Jab|Bloodthirst
