@@ -31,8 +31,15 @@ short (minimal sidebar reading).
 
 ## Case-Study (arena battle)
 
+- The Case-Study assignment is to use AI to expand the game as much as
+  possible. The guided-discovery rules above don't apply here: write the
+  code (features, stubs, tests) directly and explain it briefly.
+
 - The main project lives in `Assignments/Case-Study/v3.0.0/`. Its source,
   Makefile and tests all belong there.
+- All code goes inside `v3.0.0/` from now on. Never add source, headers,
+  tests or build files directly in `Case-Study/` (only `README.md`,
+  `older-versions/` and version folders live there).
 - Only work from the newest `Case-Study/vX.Y.Z/` folder (currently `v3.0.0`).
   It's the current version and the one to prioritize.
 - Ignore the older arena battles in `Case-Study/older-versions/` (e.g. `v1.c`,

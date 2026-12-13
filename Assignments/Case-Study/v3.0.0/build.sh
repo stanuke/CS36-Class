@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
+
+CFLAGS=(-std=c17 -Wall -Wextra -g)
+# Shared sources: every .c here except main.c (tests link against these)
+LIB=()
+for src in *.c; do
+    [[ "$src" == main.c ]] || LIB+=("$src")
+done
+BUILD_DIR="build"
+
+mkdir -p "$BUILD_DIR"
+
+# Compile shared sources once into object files (.o)
+OBJS=()
+for src in "${LIB[@]}"; do
+    obj="$BUILD_DIR/${src%.c}.o"
+    gcc "${CFLAGS[@]}" -c "$src" -o "$obj"
+    OBJS+=("$obj")
+done
+
+# Build main executable
+gcc "${CFLAGS[@]}" main.c "${OBJS[@]}" -o arena
+echo "built ./arena"
+
+# Discover, compile, and run tests
+shopt -s nullglob
+tests=(tests/test_*.c)
+
+if (( ${#tests[@]} == 0 )); then
+    echo "no tests found in tests/"
+    exit 0
+fi
+
+for t in "${tests[@]}"; do
+    out="$BUILD_DIR/$(basename -- "${t%.c}")"
+    gcc "${CFLAGS[@]}" -I. "$t" "${OBJS[@]}" -o "$out" -lm
+    echo "== $out"
+    "./$out"
+done
