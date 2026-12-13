@@ -97,6 +97,25 @@ the one to work in: always use the highest version.
 - Don't push, force-push, close issues, or delete branches unless the user
   asked for it.
 
+### Keep the user's checkout on `main`
+
+The user's terminal works in `/workspaces/ai-sandbox/CS36-Class`, and other
+agents share that same folder. Switching branches there pulls the floor out
+from under everyone (a commit can land on the wrong branch).
+
+- **Do branch work in your own git worktree**, never by switching branches in
+  the shared folder:
+  ```bash
+  git worktree add /tmp/cs36-<branch> -b <branch> origin/main   # new branch
+  git worktree add /tmp/cs36-<branch> <branch>                  # existing branch
+  ```
+  Build, commit and push from there. Remove it once the PR is merged
+  (`git worktree remove /tmp/cs36-<branch>`).
+- **When you finish**, and always after a push that changes `main`, leave
+  the shared folder on `main` and up to date:
+  `git checkout main && git pull --ff-only`. If that would fail (uncommitted
+  or untracked files in the way), stop and tell the user instead of forcing.
+
 ### Gotchas
 
 - This clone sets `status.showUntrackedFiles = no`, so `git status` hides new
