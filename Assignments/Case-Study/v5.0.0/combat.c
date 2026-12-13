@@ -9,6 +9,7 @@
 #include <string.h>
 
 #include "combat.h"
+#include "turn.h"
 
 // Keeps value inside [low, high].
 static double clamp(double value, double low, double high)
@@ -100,18 +101,28 @@ int dead(int health)
  * @brief Stalemate: NEITHER fighter can hurt the other any more, so the
  *        fight would never end. Then they sit down for tea.
  *
- *  The mage can't hurt the warrior if they're out of mana (less than
- *  SPELL_COST), or if even a crit spell is <= the warrior's defence.
- *  The warrior can't hurt the mage if even a crit attack is <= the
- *  mage's defence. A crit only counts if critChance > 0.
+ *  The mage can't hurt the warrior if it can't afford any move, or if
+ *  even a crit of its strongest affordable move is <= the warrior's
+ *  defence. The warrior can't hurt the mage if even a crit of its
+ *  strongest move (stamina refills, so any known move) is <= the mage's
+ *  defence. A crit only counts if critChance > 0.
  *
  * @return 1 if neither can hurt the other, else 0.
  */
 int isStalemate(Mage *m, Warrior *w)
 {
-    int mageBlocked = m->mMana < SPELL_COST ||
-                      biggestHit(m->spellPower, m->critChance, m->critDamage) <= w->defence;
-    int warriorBlocked = biggestHit(w->attack, w->critChance, w->critDamage) <= m->defence;
+    // Mana never comes back, so the mage only counts moves it can pay for now.
+    int mageMove = aiMoveFor(CLASS_MAGE, m, w);
+    int mageBlocked = mageMove == NO_MOVE ||
+                      biggestHit(moveDamage(mageMove, m->spellPower),
+                                 m->critChance, m->critDamage) <= w->defence;
+
+    // Stamina refills, so every move the warrior knows counts.
+    int moves[MAX_KNOWN_MOVES];
+    int count = knownMoves(CLASS_WARRIOR, w->moves, w->moveCount, moves);
+    int warriorBest = aiChooseMove(moves, count, w->maxStamina, w->attack);
+    int warriorBlocked = biggestHit(moveDamage(warriorBest, w->attack),
+                                    w->critChance, w->critDamage) <= m->defence;
 
     return mageBlocked && warriorBlocked; // one side blocked: the other still wins
 }

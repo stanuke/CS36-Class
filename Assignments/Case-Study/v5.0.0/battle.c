@@ -8,6 +8,7 @@
 
 #include "battle.h"
 #include "combat.h"
+#include "turn.h"
 
 // ---------- Mage creation: full function call ----------
 void mageInit(Mage *m)
@@ -130,23 +131,9 @@ int warriorTakeDamage(int *health, int defense, int damage)
     return damageTaken;
 }
 
-// Prints what one attack did and returns the damage actually taken.
-static int resolveAttack(const char *attacker, const char *verb, const char *defender,
-                         int hit, int baseDamage, int *health, int defence)
-{
-    if (hit == MISSED)
-    {
-        printf("%s %s... and %s dodges it!\n", attacker, verb, defender);
-        return 0;
-    }
-    int taken = mageTakeDamage(health, defence, hit); // same rule for both sides
-    printf("%s %s!%s %s blocks some of it and takes %d damage.\n",
-           attacker, verb, hit > baseDamage ? " CRITICAL HIT!" : "", defender, taken);
-    return taken;
-}
-
 // Round Simulation
-int simulateRounds(int roundNum, BattleRound **logs, int *capacity, Mage *m, Warrior *w)
+int simulateRounds(int roundNum, BattleRound **logs, int *capacity, Mage *m, Warrior *w,
+                   char playerSide)
 {
     printf("+-----------------------------+-----------------------------+\n");
     printf("|                      Character Stats                      |\n");
@@ -156,7 +143,7 @@ int simulateRounds(int roundNum, BattleRound **logs, int *capacity, Mage *m, War
     printf("| HP: %-23d | HP: %-23d |\n", m->mHealth, w->wHealth);
     printf("| Defence: %-18d | Defence: %-18d |\n", m->defence, w->defence);
     printf("| Spell Power: %-14d | Attack: %-19d |\n", m->spellPower, w->attack);
-    printf("| Mana: %-21d | %-27s |\n", m->mMana, "");
+    printf("| Mana: %-21d | Stamina: %-18d |\n", m->mMana, w->stamina);
     printf("| Accuracy: %-17.2f | Accuracy: %-17.2f |\n", m->accuracy, w->accuracy);
     printf("| Dodge: %-20.2f | Dodge: %-20.2f |\n", m->dodgeChance, w->dodgeChance);
     printf("+-----------------------------+-----------------------------+\n");
@@ -165,7 +152,7 @@ int simulateRounds(int roundNum, BattleRound **logs, int *capacity, Mage *m, War
     {
         if (isStalemate(m, w))
         {
-            teaParty(m, w);
+            teaParty(m, w, playerSide);
             break;
         }
         if (randomRoll() < NUKE_CHANCE)
@@ -189,43 +176,23 @@ int simulateRounds(int roundNum, BattleRound **logs, int *capacity, Mage *m, War
         round->round = roundNum + 1;
         printf("\n--- Round %d ---\n", roundNum + 1);
 
-        // Mage attack
-        if (m->mMana >= SPELL_COST)
-        {
-            int spell = mageCastSpell(&m->mMana, m->spellPower);
-            // Roll into named variables: C doesn't fix the order function
-            // arguments are evaluated in, so randomRoll(), randomRoll() as two
-            // arguments could swap hit and crit between compilers and CPUs,
-            // and the same ARENA_SEED would replay a different fight.
-            double hitRoll = randomRoll();
-            double critRoll = randomRoll();
-            int hit = attackCrit(spell, m->accuracy - w->dodgeChance,
-                                 m->critChance, m->critDamage, hitRoll, critRoll);
-            round->mageDamage = resolveAttack(m->mName, "casts a spell", w->wName,
-                                              hit, spell, &w->wHealth, w->defence);
-        }
-        else
-        {
-            printf("%s has run out of mana and cannot attack.\n", m->mName);
-        }
+        // Mage first; each side picks its move just before it acts.
+        round->mageDamage = mageTurn(m, w, chooseMove(CLASS_MAGE, playerSide, m, w));
 
-        // Warrior attack (a warrior who just went down doesn't swing)
+        // A warrior who just went down doesn't swing
         if (!dead(w->wHealth))
         {
-            double hitRoll = randomRoll();
-            double critRoll = randomRoll();
-            int hit = attackCrit(w->attack, w->accuracy - m->dodgeChance,
-                                 w->critChance, w->critDamage, hitRoll, critRoll);
-            round->warriorDamage = resolveAttack(w->wName, "swings a weapon", m->mName,
-                                                 hit, w->attack, &m->mHealth, m->defence);
+            round->warriorDamage =
+                warriorTurn(m, w, chooseMove(CLASS_WARRIOR, playerSide, m, w));
         }
+        regenStamina(w);
         displayStats(m, w);
         roundNum++;
     }
     return roundNum;
 }
 
-void teaParty(Mage *m, Warrior *w)
+void teaParty(Mage *m, Warrior *w, char playerSide)
 {
     printf("\nNeither %s nor %s can hurt the other.\n", m->mName, w->wName);
     printf("They sit down, drink tea, and make peace...\n");
@@ -236,7 +203,11 @@ void teaParty(Mage *m, Warrior *w)
         return;
     }
 
-    char side = askChoice("Who are you? (m = mage, w = warrior): ", "MW");
+    char side = playerSide;
+    if (side != 'M' && side != 'W')
+    {
+        side = askChoice("Who are you? (m = mage, w = warrior): ", "MW");
+    }
     int cup = 0;
     do
     {
@@ -299,8 +270,8 @@ void displayStats(Mage *m, Warrior *w)
 {
     printf("  %-19.19s (Mage)    Health: %-4d Mana: %d\n",
            m->mName, m->mHealth, m->mMana);
-    printf("  %-19.19s (Warrior) Health: %d\n",
-           w->wName, w->wHealth);
+    printf("  %-19.19s (Warrior) Health: %-4d Stamina: %d\n",
+           w->wName, w->wHealth, w->stamina);
 }
 
 char battleWinner(Mage *m, Warrior *w)

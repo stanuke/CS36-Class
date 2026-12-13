@@ -16,6 +16,11 @@
 #define SPELL_COST 10
 // Max length of Name
 #define MAX_LENGTH 20
+// Most moves one fighter can know (see moves.h)
+#define MAX_KNOWN_MOVES 16
+// Warrior stamina: strong attacks cost it, it refills a little every round
+#define WARRIOR_MAX_STAMINA 50
+#define STAMINA_REGEN 10
 
 // important data types
 typedef struct
@@ -32,6 +37,8 @@ typedef struct
     int spellPower;
     int defence;
     int largestHit; // anti-cheat - use later for damage calculation w respect to level
+    int moves[MAX_KNOWN_MOVES]; // move ids (moves.h); empty means the basic move only
+    int moveCount;
 } Mage;
 
 typedef struct
@@ -47,6 +54,10 @@ typedef struct
     int attack;
     int defence;
     int largestHit; // anti-cheat - use later for damage calculation w respect to level
+    int stamina;
+    int maxStamina;
+    int moves[MAX_KNOWN_MOVES]; // move ids (moves.h); empty means the basic move only
+    int moveCount;
 } Warrior;
 
 typedef struct
@@ -119,21 +130,25 @@ void setName(char characterName[], char *message);
 /**
  * @brief Stalemate scene: offers to poison the tea and runs the cup game.
  *        The loser's health is set to 0; peace leaves both alive (a draw).
+ * @param playerSide 'M' or 'W' if the player already picked a side, or 0 to ask.
  */
-void teaParty(Mage *m, Warrior *w);
+void teaParty(Mage *m, Warrior *w, char playerSide);
 
 /**
- * @brief Simulates attack dmg from characters and damage taken
- *        until someone is dead(): no round limit, and a stalemate goes
- *        to the tea party.
- * @param roundNum Round to start counting from (usually 0).
- * @param logs     Address of the caller's log pointer: growLogs may move it.
- * @param capacity Address of the log's current size.
- * @param m        Mage
- * @param w        Warrior
+ * @brief Plays the fight round by round until someone is dead(): no round
+ *        limit, and a stalemate goes to the tea party. Each round the mage
+ *        moves first, then the warrior (if still standing).
+ * @param roundNum   Round to start counting from (usually 0).
+ * @param logs       Address of the caller's log pointer: growLogs may move it.
+ * @param capacity   Address of the log's current size.
+ * @param m          Mage
+ * @param w          Warrior
+ * @param playerSide 'M' or 'W': that side picks moves from a menu, the other
+ *                   is the AI. 0: both sides are AI (auto-battle).
  * @return Number of rounds played.
  */
-int simulateRounds(int roundNum, BattleRound **logs, int *capacity, Mage *m, Warrior *w);
+int simulateRounds(int roundNum, BattleRound **logs, int *capacity, Mage *m, Warrior *w,
+                   char playerSide);
 // end of simulate Rounds protoype
 
 #endif // BATTLE_H

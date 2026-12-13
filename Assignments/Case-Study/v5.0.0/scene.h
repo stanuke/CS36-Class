@@ -44,9 +44,20 @@ int scene_bob_offset(int frame, int phase_offset);
 
 /**
  * @brief Renders the full battle environment, stationary shadows/platforms,
- *        vertically bobbing hero sprites, and HP/Mana HUD bars into fb.
+ *        vertically bobbing hero sprites, and HP/Mana/Stamina HUD bars into fb
+ *        (the stamina bar only when w->maxStamina > 0).
  */
 void scene_render(Framebuffer *fb, const Mage *m, const Warrior *w,
                   const BattleScene *scene);
+
+// Most lines the bottom text box holds (each line fits 38 characters)
+#define SCENE_TEXT_LINES 4
+
+/**
+ * @brief Draws a Pokemon-style text box along the bottom of fb with up to
+ *        SCENE_TEXT_LINES lines (menus, prompts, the battle result).
+ *        Lines past the limit are dropped; NULL lines are left blank.
+ */
+void scene_draw_textbox(Framebuffer *fb, const char *lines[], int count);
 
 #endif // SCENE_H

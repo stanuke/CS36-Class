@@ -4,6 +4,7 @@ Enter the mage's name (one word): Enter the mage's health: Enter the mage's mana
 
 === Create your Warrior ===
 Enter the warrior's name (one word): Enter the warrior's health: Enter the warrior's attack: Enter the warrior's defense: 
+Play as (m)age, (w)arrior, or (a)uto-battle? 
 +-----------------------------+-----------------------------+
 |                      Character Stats                      |
 +-----------------------------+-----------------------------+
@@ -12,40 +13,22 @@ Enter the warrior's name (one word): Enter the warrior's health: Enter the warri
 | HP: 100                     | HP: 120                     |
 | Defence: 5                  | Defence: 5                  |
 | Spell Power: 30             | Attack: 25                  |
-| Mana: 100                   |                             |
+| Mana: 100                   | Stamina: 50                 |
 | Accuracy: 0.90              | Accuracy: 1.00              |
 | Dodge: 0.20                 | Dodge: 0.05                 |
 +-----------------------------+-----------------------------+
 
 --- Round 1 ---
-Merlin casts a spell... and Conan dodges it!
-Conan swings a weapon! CRITICAL HIT! Merlin blocks some of it and takes 45 damage.
-  Merlin              (Mage)    Health: 55   Mana: 90
-  Conan               (Warrior) Health: 120
+Merlin casts Fireball... and Conan dodges it!
+Conan uses Heavy Strike! CRITICAL HIT! Merlin blocks some of it and takes 75 damage.
+  Merlin              (Mage)    Health: 25   Mana: 75
+  Conan               (Warrior) Health: 120  Stamina: 40
 
 --- Round 2 ---
-Merlin casts a spell... and Conan dodges it!
-Conan swings a weapon! Merlin blocks some of it and takes 20 damage.
-  Merlin              (Mage)    Health: 35   Mana: 80
-  Conan               (Warrior) Health: 120
-
---- Round 3 ---
-Merlin casts a spell! Conan blocks some of it and takes 25 damage.
-Conan swings a weapon... and Merlin dodges it!
-  Merlin              (Mage)    Health: 35   Mana: 70
-  Conan               (Warrior) Health: 95
-
---- Round 4 ---
-Merlin casts a spell! Conan blocks some of it and takes 25 damage.
-Conan swings a weapon! Merlin blocks some of it and takes 20 damage.
-  Merlin              (Mage)    Health: 15   Mana: 60
-  Conan               (Warrior) Health: 70
-
---- Round 5 ---
-Merlin casts a spell! Conan blocks some of it and takes 25 damage.
-Conan swings a weapon! CRITICAL HIT! Merlin blocks some of it and takes 15 damage.
+Merlin casts Fireball... and Conan dodges it!
+Conan uses Heavy Strike! Merlin blocks some of it and takes 25 damage.
   Merlin              (Mage)    Health: 0    Mana: 50
-  Conan               (Warrior) Health: 45
+  Conan               (Warrior) Health: 120  Stamina: 30
 
 Conan wins! Merlin resigns.
 
@@ -53,16 +36,13 @@ Conan wins! Merlin resigns.
 +--------------+--------------------+--------------------+
 | Round        | Merlin             | Conan              |
 +--------------+--------------------+--------------------+
-| 1            | 0                  | 45                 |
-| 2            | 0                  | 20                 |
-| 3            | 25                 | 0                  |
-| 4            | 25                 | 20                 |
-| 5            | 25                 | 15                 |
+| 1            | 0                  | 75                 |
+| 2            | 0                  | 25                 |
 +--------------+--------------------+--------------------+
-| Total damage | 75                 | 100                |
-| Biggest hit  | 25                 | 45                 |
+| Total damage | 0                  | 100                |
+| Biggest hit  | 0                  | 75                 |
 +--------------+--------------------+--------------------+
-Conan's bonus point tally: 90
+Conan's bonus point tally: 240
 
 Run "./arena history" to see every saved battle.
 $ arena history
@@ -71,18 +51,15 @@ $ arena history
 +-----+---------------------+---------------------+-----------+----------+--------+-------+
 | #   | Winner              | Loser               | Winner HP | Loser HP | Rounds | Bonus |
 +-----+---------------------+---------------------+-----------+----------+--------+-------+
-| 1   | Conan               | Merlin              | 45        | 0        | 5      | 90    |
+| 1   | Conan               | Merlin              | 120       | 0        | 2      | 240   |
 +-----+---------------------+---------------------+-----------+----------+--------+-------+
 
-Battle 1: Conan beat Merlin, 5 rounds
+Battle 1: Conan beat Merlin, 2 rounds
 +-------+-------------+----------------+
 | Round | Mage dmg    | Warrior dmg    |
 +-------+-------------+----------------+
-| 1     | 0           | 45             |
-| 2     | 0           | 20             |
-| 3     | 25          | 0              |
-| 4     | 25          | 20             |
-| 5     | 25          | 15             |
+| 1     | 0           | 75             |
+| 2     | 0           | 25             |
 +-------+-------------+----------------+
-| Total | 75          | 100            |
+| Total | 0           | 100            |
 +-------+-------------+----------------+

@@ -1,7 +1,8 @@
 // Arena Battle: main program
 //
 // Parses argv (default SDL2 window, --no-gfx/--text for the terminal, or
-// "history"), seeds rand() from $ARENA_SEED or the clock, runs one battle,
+// "history"), seeds rand() from $ARENA_SEED or the clock, asks which side
+// the player controls, runs one turn-based battle,
 // prints the report, appends it to the CSV logs and shows the bonus tally.
 
 #include <stdio.h>
@@ -12,6 +13,7 @@
 #include "battle.h"
 #include "logs.h"
 #include "present_sdl.h"
+#include "turn.h"
 
 // ./arena history: show every saved battle as tables, read from the CSV files.
 static int showHistory(void)
@@ -82,6 +84,8 @@ int main(int argc, char *argv[])
 
     mageInit(m);
     warriorInit(w);
+    giveStarterMoves(m, w);
+    char playerSide = askPlayerSide(); // 'M', 'W', or 0 for auto-battle
 
     int roundNum = 0;
     if (use_gfx)
@@ -89,7 +93,7 @@ int main(int argc, char *argv[])
         const char *frames_env = getenv("ARENA_GFX_FRAMES");
         int max_frames = frames_env != NULL ? atoi(frames_env) : 0;
         if (present_run_battle_window(m, w, &roundNum, &logs, &capacity,
-                                      "sprites", max_frames) != 0)
+                                      playerSide, "sprites", max_frames) != 0)
         {
             free(m);
             free(w);
@@ -99,7 +103,7 @@ int main(int argc, char *argv[])
     }
     else
     {
-        roundNum = simulateRounds(0, &logs, &capacity, m, w);
+        roundNum = simulateRounds(0, &logs, &capacity, m, w, playerSide);
     }
 
     printBattleReport(logs, m, w, roundNum);
