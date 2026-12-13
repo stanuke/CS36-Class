@@ -12,6 +12,7 @@
 #include "present_sdl.h"
 #include "scene.h"
 #include "skills.h"
+#include "gear.h"
 #include "rest.h"
 #include "turn.h"
 #include "xp.h"
@@ -38,7 +39,9 @@ int present_sdl_available(void)
 // Returns 1 if the nuke dropped.
 static int step_one_round(Mage *m, Warrior *w, int *roundNum, BattleRound **logs,
                           int *capacity, char playerSide, int playerMove,
-                          int offers[MAX_OFFERS], int *offerCount, int *restPending)
+                          int offers[MAX_OFFERS], int *offerCount,
+                          int gearOffers[MAX_GEAR_OFFERS], int *gearOfferCount,
+                          int *restPending)
 {
     if (randomRoll() < NUKE_CHANCE)
     {
@@ -89,6 +92,18 @@ static int step_one_round(Mage *m, Warrior *w, int *roundNum, BattleRound **logs
                 offerSkills(sides[i], playerSide, m, w);
             }
         }
+        // then gear (issue #35), same order as the terminal game
+        for (int i = 0; i < 2; i++)
+        {
+            if (sides[i] == playerSide)
+            {
+                *gearOfferCount = rollGearFor(sides[i], m, w, gearOffers);
+            }
+            else
+            {
+                offerGear(sides[i], playerSide, m, w);
+            }
+        }
     }
 
     // Rest stop (issue #34): the AI chooses now, the player with keys 1/2
@@ -122,11 +137,21 @@ static int player_can_pick(const Mage *m, const Warrior *w, char playerSide)
 // Text box contents for this frame. buf holds the strings lines[] points at.
 static int build_textbox(const Mage *m, const Warrior *w, char playerSide, int over,
                          int roundNum, const BattleRound *logs, const int offers[],
-                         int offerCount, int restPending, char buf[SCENE_TEXT_LINES][48],
-                         const char *lines[])
+                         int offerCount, const int gearOffers[], int gearOfferCount,
+                         int restPending, char buf[SCENE_TEXT_LINES][48], const char *lines[])
 {
     int n = 0;
-    if (!over && offerCount == 0 && restPending)
+    if (!over && offerCount == 0 && gearOfferCount > 0)
+    {
+        snprintf(buf[n++], sizeof(buf[0]), "NEW GEAR! PICK 1-%d, 0: SKIP", gearOfferCount);
+        for (int i = 0; i < gearOfferCount && n < SCENE_TEXT_LINES; i++)
+        {
+            const Gear *g = getGear(gearOffers[i]);
+            snprintf(buf[n++], sizeof(buf[0]), "%d %.7s %.16s %.4s", i + 1,
+                     slotName(g->slot), g->name, rarityName(g->rarity));
+        }
+    }
+    else if (!over && offerCount == 0 && restPending)
     {
         int isMage = playerSide == CLASS_MAGE;
         snprintf(buf[n++], sizeof(buf[0]), "REST STOP! HP %d/%d",
@@ -305,13 +330,17 @@ int present_run_battle_window(Mage *m, Warrior *w, int *roundNum,
     int offers[MAX_OFFERS];
     int offerCount = 0;  // the player's skill offers waiting for a pick
     int restPending = 0; // the player's rest stop choice is waiting
+    int gearOffers[MAX_GEAR_OFFERS];
+    int gearOfferCount = 0; // the player's gear offers waiting for a pick
     while (running)
     {
         int over = nuked || dead(m->mHealth) || dead(w->wHealth) || isStalemate(m, w);
         // The player picks with a number key only when they have a move to pay for
         int learning = !over && offerCount > 0;
-        int resting = !over && !learning && restPending;
-        int playerPicks = !over && !learning && !resting && player_can_pick(m, w, playerSide);
+        int equipping = !over && !learning && gearOfferCount > 0;
+        int resting = !over && !learning && !equipping && restPending;
+        int playerPicks =
+            !over && !learning && !equipping && !resting && player_can_pick(m, w, playerSide);
 
         SDL_Event ev;
         while (SDL_PollEvent(&ev))
@@ -344,6 +373,19 @@ int present_run_battle_window(Mage *m, Warrior *w, int *roundNum,
                         break;
                     }
                 }
+                else if (equipping && key >= SDLK_0 && key <= SDLK_9)
+                {
+                    int pick = (int)(key - SDLK_0);
+                    if (pick <= gearOfferCount)
+                    {
+                        if (pick > 0)
+                        {
+                            wearGear(playerSide, m, w, gearOffers[pick - 1]);
+                        }
+                        gearOfferCount = 0;
+                        break;
+                    }
+                }
                 else if (resting && (key == SDLK_1 || key == SDLK_2))
                 {
                     doRestStop(playerSide, key == SDLK_1 ? REST_CHOICE_REST : REST_CHOICE_SIDE,
@@ -363,15 +405,17 @@ int present_run_battle_window(Mage *m, Warrior *w, int *roundNum,
                     {
                         nuked = step_one_round(m, w, roundNum, logs, capacity,
                                                playerSide, moves[pick], offers,
-                                               &offerCount, &restPending);
+                                               &offerCount, gearOffers, &gearOfferCount,
+                                               &restPending);
                         break; // re-check the state before reading more keys
                     }
                 }
-                else if (!learning && !resting && !playerPicks &&
+                else if (!learning && !equipping && !resting && !playerPicks &&
                          (key == SDLK_SPACE || key == SDLK_RETURN))
                 {
                     nuked = step_one_round(m, w, roundNum, logs, capacity, playerSide,
-                                           NO_MOVE, offers, &offerCount, &restPending);
+                                           NO_MOVE, offers, &offerCount, gearOffers,
+                                           &gearOfferCount, &restPending);
                     break;
                 }
             }
@@ -381,7 +425,7 @@ int present_run_battle_window(Mage *m, Warrior *w, int *roundNum,
         char buf[SCENE_TEXT_LINES][48] = {{0}};
         const char *lines[SCENE_TEXT_LINES];
         int n = build_textbox(m, w, playerSide, over, *roundNum, *logs, offers, offerCount,
-                              restPending, buf, lines);
+                              gearOffers, gearOfferCount, restPending, buf, lines);
 
         scene_render(fb, m, w, scene);
         scene_draw_textbox(fb, lines, n);

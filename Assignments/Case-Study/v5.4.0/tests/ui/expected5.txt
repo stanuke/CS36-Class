@@ -16,6 +16,9 @@ Play as (m)age, (w)arrior, or (a)uto-battle?
 | Mana: 60                    | Stamina: 50                 |
 | Accuracy: 0.90              | Accuracy: 1.00              |
 | Dodge: 0.20                 | Dodge: 0.05                 |
+| Weapon: -                   | Weapon: -                   |
+| Armor: -                    | Armor: -                    |
+| Trinket: -                  | Trinket: -                  |
 +-----------------------------+-----------------------------+
 
 --- Round 1 ---
@@ -356,6 +359,6 @@ Battle 1: Zara beat Thorn, 16 rounds
 | Total | 190         | 256            |
 +-------+-------------+----------------+
 $ cat profiles.csv
-name,class,level,xp,skills
-Zara,M,2,190,Soul Drain|Frost Shard|Lightning Arc|Void Bolt
-Thorn,W,2,156,Jab|Cleave|Earthshaker|Executioner
+name,class,level,xp,skills,gear
+Zara,M,2,190,Soul Drain|Frost Shard|Lightning Arc|Void Bolt,
+Thorn,W,2,156,Jab|Cleave|Earthshaker|Executioner,

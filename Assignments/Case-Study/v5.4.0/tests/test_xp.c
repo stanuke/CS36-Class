@@ -111,7 +111,7 @@ static void test_parse_and_format(void)
                  .skillCount = 2};
     char line[128];
     formatProfileLine(&q, line, sizeof(line));
-    assert(strcmp(line, "Ann,W,2,7,Jab|Cleave\n") == 0);
+    assert(strcmp(line, "Ann,W,2,7,Jab|Cleave,\n") == 0); // empty gear column (v5.4.0)
     Profile back;
     assert(parseProfileLine(line, &back) == 1 && back.skillCount == 2 && back.xp == 7);
 }

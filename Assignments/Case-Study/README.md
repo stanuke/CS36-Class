@@ -11,17 +11,19 @@ skills in `profiles.csv`, so a fighter with the same name comes back
 stronger next battle. Every 5 rounds there's a rest stop: rest to heal
 30% and refill mana/stamina, or fight a quick side battle against a
 monster for XP (damage carries over; you retreat before it can knock you
-out). A stalemate ends in a
+out). Levels open gear slots (weapon at 3, armor at 5, trinket at 8);
+gear drops like skills, adds power, defence or crit, and is saved in
+your profile. A stalemate ends in a
 poisoned tea party. Every battle is saved to CSV with a running
 bonus-point tally. Since v4.0.0 the fight plays in an SDL2 window with
 2-bit pixel sprites.
 
-The code lives in the newest version folder, currently [`v5.3.0/`](v5.3.0/).
+The code lives in the newest version folder, currently [`v5.4.0/`](v5.4.0/).
 What changed in each version: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Build, run, test
 
-From `v5.3.0/`:
+From `v5.4.0/`:
 
 ```bash
 ./build.sh                 # build ./arena, then run every test (exits non-zero on failure)
@@ -38,17 +40,18 @@ ARENA_SEED=42 ./arena --no-gfx   # same seed = same fight
 - **Graphics mode** needs SDL2 (`sudo apt-get install libsdl2-dev`).
   Without it `./arena` prints an error and exits; use `--no-gfx`.
   Stats and your side are typed in the terminal first, then the window
-  opens: number keys pick a move (or a new skill, 0 skips; or 1/2 at a
-  rest stop) from the text box, SPACE/ENTER plays a
+  opens: number keys pick a move (or a new skill or piece of gear, 0
+  skips; or 1/2 at a rest stop) from the text box, SPACE/ENTER plays a
   round when there's nothing to pick (auto-battle, or out of
   mana/stamina), ESC/Q or closing the window ends the fight.
-  Sprites load from `./sprites`, so run it from `v5.3.0/`.
+  Sprites load from `./sprites`, so run it from `v5.4.0/`.
 - `ARENA_GFX_FRAMES=<n>` closes the window after n frames (CI uses it with
   `SDL_VIDEODRIVER=dummy`).
 - Each game appends to `results.csv` and `rounds.csv` in the current
-  directory, and updates `profiles.csv` (one row per name + class).
+  directory, and updates `profiles.csv` (one row per name + class:
+  `name,class,level,xp,skills,gear`; rows from older versions still load).
 
-## Files in `v5.3.0/`
+## Files in `v5.4.0/`
 
 | File | What it does |
 |---|---|
@@ -59,6 +62,7 @@ ARENA_SEED=42 ./arena --no-gfx   # same seed = same fight
 | `turn.c/.h` | Side picker, move menu, playing a move, effects, learn menu, stamina |
 | `xp.c/.h` | XP thresholds, level ups, the `Lv 3 [###-------] 140/300 XP` bar |
 | `profile.c/.h` | `profiles.csv`: load/save level, XP and skills per name + class |
+| `gear.c/.h` | Gear table, slots by level, offers, equipping (bonuses on/off) |
 | `rest.c/.h` | Rest stop every 5 rounds: rest, or a side battle vs a level-scaled monster |
 | `skills.c/.h` | Rarity chances, rolling skill offers, the AI's pick |
 | `logs.c/.h` | CSV logging, bonus tally, `arena history` tables |

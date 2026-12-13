@@ -5,7 +5,26 @@ All notable changes to Arena Battle. Format follows
 `vX.Y.Z` (see "Versioning" in [`AGENTS.md`](../../AGENTS.md)). Each version
 is a GitHub release tagged with its folder name.
 
-## [v5.3.0] - Unreleased
+## [v5.4.0] - Unreleased
+
+MINOR: gear slots unlocked by level (#35, last part of epic #36).
+
+### Added
+- 20 pieces of gear (`gear.c`) in 3 slots and the 5 rarity tiers:
+  class weapons (+power, +crit at Rare and up), armor (+defence) and
+  trinkets (+crit). Weapon opens at level 3, armor at 5, trinket at 8 (#35).
+- After each round, gear for open slots is offered like skills (same
+  tier chances, up to 3); the player equips 1 or skips, the AI takes the
+  biggest upgrade over what it wears (#35).
+- Equipping swaps bonuses: the old piece's come off, the new one's go
+  on (`equipGear`) (#35).
+- Weapon/Armor/Trinket rows in the stats table; gear menu in the window
+  (keys 0-9) (#35).
+- `profiles.csv` gains a `gear` column; rows and headers from v5.2.0 and
+  v5.3.0 still load (#35).
+- Golden 7: a level-8 warrior with saved gear swaps its weapon mid-fight.
+
+## [v5.3.0] - 2026-12-13
 
 MINOR: a rest stop every 5 rounds (#34, part 4 of epic #36).
 
@@ -25,7 +44,7 @@ MINOR: a rest stop every 5 rounds (#34, part 4 of epic #36).
 - `test_edge_cases.c`'s long-battle test uses 3000 HP fighters: XP from
   side battles now levels them up and ends 800-HP fights early (#34).
 
-## [v5.2.0] - Unreleased
+## [v5.2.0] - 2026-12-13
 
 MINOR: XP, levels and saved character profiles (#33, part 3 of epic #36).
 

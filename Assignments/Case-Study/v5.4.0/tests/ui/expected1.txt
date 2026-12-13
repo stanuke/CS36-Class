@@ -16,6 +16,9 @@ Play as (m)age, (w)arrior, or (a)uto-battle?
 | Mana: 100                   | Stamina: 50                 |
 | Accuracy: 0.90              | Accuracy: 1.00              |
 | Dodge: 0.20                 | Dodge: 0.05                 |
+| Weapon: -                   | Weapon: -                   |
+| Armor: -                    | Armor: -                    |
+| Trinket: -                  | Trinket: -                  |
 +-----------------------------+-----------------------------+
 
 --- Round 1 ---
@@ -74,6 +77,6 @@ Battle 1: Conan beat Merlin, 2 rounds
 | Total | 49          | 100            |
 +-------+-------------+----------------+
 $ cat profiles.csv
-name,class,level,xp,skills
-Merlin,M,1,49,Soul Drain
-Conan,W,2,50,Jab
+name,class,level,xp,skills,gear
+Merlin,M,1,49,Soul Drain,
+Conan,W,2,50,Jab,
