@@ -7,6 +7,7 @@
 
 #include "battle.h"
 #include "logs.h"
+#include "present_sdl.h"
 
 // ./arena history: show every saved battle as tables, read from the CSV files.
 static int showHistory(void)
@@ -28,22 +29,35 @@ static int showHistory(void)
     return EXIT_SUCCESS;
 }
 
+static void printUsage(const char *prog)
+{
+    fprintf(stderr,
+            "Usage: %s             play with SDL2 graphics (default)\n"
+            "       %s --no-gfx    play in text-only terminal mode\n"
+            "       %s --text      alias for --no-gfx\n"
+            "       %s history     show every saved battle\n",
+            prog, prog, prog, prog);
+}
+
 int main(int argc, char *argv[])
 {
-    // argv[0] is the program name; argv[1] is the first word typed after it.
+    int use_gfx = 1;
+
     if (argc == 2 && strcmp(argv[1], "history") == 0)
     {
         return showHistory();
     }
-    if (argc != 1)
+    if (argc == 2 && (strcmp(argv[1], "--no-gfx") == 0 || strcmp(argv[1], "--text") == 0))
     {
-        fprintf(stderr, "Usage: %s            play a battle\n"
-                        "       %s history    show every saved battle\n",
-                argv[0], argv[0]);
+        use_gfx = 0;
+    }
+    else if (argc != 1)
+    {
+        printUsage(argv[0]);
         return EXIT_FAILURE;
     }
 
-    // Same seed = same fight. ARENA_SEED=42 ./arena replays a battle exactly
+    // Same seed = same fight. ARENA_SEED=42 ./arena --no-gfx replays a battle exactly
     // (the UI tests rely on this); otherwise use the clock.
     const char *seed = getenv("ARENA_SEED");
     srand(seed != NULL ? (unsigned)atoi(seed) : (unsigned)time(NULL));
@@ -65,7 +79,25 @@ int main(int argc, char *argv[])
     mageInit(m);
     warriorInit(w);
 
-    int roundNum = simulateRounds(0, &logs, &capacity, m, w);
+    int roundNum = 0;
+    if (use_gfx)
+    {
+        const char *frames_env = getenv("ARENA_GFX_FRAMES");
+        int max_frames = frames_env != NULL ? atoi(frames_env) : 0;
+        if (present_run_battle_window(m, w, &roundNum, &logs, &capacity,
+                                      "sprites", max_frames) != 0)
+        {
+            free(m);
+            free(w);
+            free(logs);
+            return EXIT_FAILURE;
+        }
+    }
+    else
+    {
+        roundNum = simulateRounds(0, &logs, &capacity, m, w);
+    }
+
     printBattleReport(logs, m, w, roundNum);
 
     // ---------- Save this battle ----------

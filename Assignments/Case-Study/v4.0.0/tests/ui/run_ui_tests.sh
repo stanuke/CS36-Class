@@ -43,8 +43,8 @@ for input in "${inputs[@]}"; do
 
     tmp="$(mktemp -d)"
     status=0
-    # play the game, then ask for the history tables (built from the CSVs it saved)
-    (cd "$tmp" && ARENA_SEED=$SEED "$ARENA" <"$input" >output.txt 2>&1 &&
+    # play the game in text-only mode, then ask for the history tables (built from the CSVs it saved)
+    (cd "$tmp" && ARENA_SEED=$SEED "$ARENA" --no-gfx <"$input" >output.txt 2>&1 &&
         echo '$ arena history' >>output.txt &&
         "$ARENA" history >>output.txt 2>&1) || status=$?
     actual="$tmp/output.txt"
