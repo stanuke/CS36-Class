@@ -10,7 +10,7 @@
 static void test_totalOf_mage_and_warrior(void)
 {
     BattleRound logs[MAX_ROUNDS] = {{0, 10, 4}, {1, 20, 6}, {2, 5, 1}};
-    assert(totalOf(logs, 3, 'm') == 999); // intentional break to verify CI red check
+    assert(totalOf(logs, 3, 'm') == 35);
     assert(totalOf(logs, 3, 'M') == 35); // case doesn't matter
     assert(totalOf(logs, 3, 'w') == 11);
     assert(totalOf(logs, 3, 'W') == 11);
