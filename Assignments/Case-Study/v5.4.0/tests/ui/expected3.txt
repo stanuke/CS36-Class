@@ -16,6 +16,9 @@ Play as (m)age, (w)arrior, or (a)uto-battle?
 | Mana: 100                   | Stamina: 50                 |
 | Accuracy: 0.90              | Accuracy: 1.00              |
 | Dodge: 0.20                 | Dodge: 0.05                 |
+| Weapon: -                   | Weapon: -                   |
+| Armor: -                    | Armor: -                    |
+| Trinket: -                  | Trinket: -                  |
 +-----------------------------+-----------------------------+
 
 Neither Zed nor Bob can hurt the other.
@@ -34,6 +37,9 @@ Zed wins! Bob resigns.
 | Total damage | 0                  | 0                  |
 | Biggest hit  | 0                  | 0                  |
 +--------------+--------------------+--------------------+
+Zed earns 25 XP for the win.
+  Zed                 Lv 1 [##--------] 25/100 XP
+  Bob                 Lv 1 [----------] 0/100 XP
 Zed's bonus point tally: 200
 
 Run "./arena history" to see every saved battle.
@@ -48,3 +54,7 @@ $ arena history
 
 Battle 1: Zed beat Bob, 0 rounds
 (ended before any blows: tea party or nuke)
+$ cat profiles.csv
+name,class,level,xp,skills,gear
+Zed,M,1,25,,
+Bob,W,1,0,,

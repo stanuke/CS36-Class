@@ -1,5 +1,6 @@
 // Arena Battle: Pokemon-style battle environment and vertical bobbing scene
 
+#include <stdio.h>
 #include <stdlib.h>
 
 #include "font.h"
@@ -156,6 +157,13 @@ void scene_render(Framebuffer *fb, const Mage *m, const Warrior *w,
                       22, mage_y, SCENE_SPRITE_SCALE, 0);
     gfx_blit_sprite2b(fb, scene->warrior_sprite, scene->warrior_palette,
                       106, warrior_y, SCENE_SPRITE_SCALE, 1);
+
+    // Levels above each HUD panel (issue #33)
+    char lv[16];
+    snprintf(lv, sizeof(lv), "LV%d", w->level < 1 ? 1 : w->level);
+    font_draw_text(fb, 7, 0, lv, gfx_rgb(255, 255, 255), 1);
+    snprintf(lv, sizeof(lv), "LV%d", m->level < 1 ? 1 : m->level);
+    font_draw_text(fb, 93, 66, lv, gfx_rgb(255, 255, 255), 1);
 
     // HUD panels (Warrior top-left, Mage bottom-right)
     gfx_fill_rect(fb, 6, 6, 62, w->maxStamina > 0 ? 16 : 12, gfx_rgb(236, 232, 214));

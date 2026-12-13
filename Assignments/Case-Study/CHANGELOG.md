@@ -5,7 +5,64 @@ All notable changes to Arena Battle. Format follows
 `vX.Y.Z` (see "Versioning" in [`AGENTS.md`](../../AGENTS.md)). Each version
 is a GitHub release tagged with its folder name.
 
-## [v5.1.0] - Unreleased
+## [v5.4.0] - Unreleased
+
+MINOR: gear slots unlocked by level (#35, last part of epic #36).
+
+### Added
+- 20 pieces of gear (`gear.c`) in 3 slots and the 5 rarity tiers:
+  class weapons (+power, +crit at Rare and up), armor (+defence) and
+  trinkets (+crit). Weapon opens at level 3, armor at 5, trinket at 8 (#35).
+- After each round, gear for open slots is offered like skills (same
+  tier chances, up to 3); the player equips 1 or skips, the AI takes the
+  biggest upgrade over what it wears (#35).
+- Equipping swaps bonuses: the old piece's come off, the new one's go
+  on (`equipGear`) (#35).
+- Weapon/Armor/Trinket rows in the stats table; gear menu in the window
+  (keys 0-9) (#35).
+- `profiles.csv` gains a `gear` column; rows and headers from v5.2.0 and
+  v5.3.0 still load (#35).
+- Golden 7: a level-8 warrior with saved gear swaps its weapon mid-fight.
+
+## [v5.3.0] - 2026-12-13
+
+MINOR: a rest stop every 5 rounds (#34, part 4 of epic #36).
+
+### Added
+- After rounds 5, 10, 15, ...: `1) Rest` heals 30% of max HP and refills
+  mana/stamina; `2) Side battle` fights a monster scaled to the
+  fighter's level (Slime, Goblin, Dire Wolf, Ogre, Wyvern, with ASCII
+  art) for `50 x level` XP. Damage carries over; losing gives no XP
+  (`rest.c`) (#34).
+- A fighter retreats from a side battle before dropping under 25% HP (and
+  never to `RESIGN_HEALTH`), so a side battle can't end the main fight.
+- The AI rests under 40% HP, otherwise side-battles (#34).
+- The mage keeps `maxMana` (with level bonuses) for the refill (#34).
+- Window: rest stop menu in the text box, keys 1/2 (#34).
+
+### Changed
+- `test_edge_cases.c`'s long-battle test uses 3000 HP fighters: XP from
+  side battles now levels them up and ends 800-HP fights early (#34).
+
+## [v5.2.0] - 2026-12-13
+
+MINOR: XP, levels and saved character profiles (#33, part 3 of epic #36).
+
+### Added
+- XP = damage dealt each round, plus `25 x level` for a win; the next
+  level needs `100 x level` XP, and one gain can jump several levels
+  (`xp.c`) (#33).
+- Level ups raise base stats (mage: +10 HP, +10 mana, +2 spell power,
+  +1 defence; warrior: +12 HP, +2 attack, +1 defence) and are announced.
+- `Lv 3 [####------] 140/300 XP` bars every round; `LVn` above the HUD
+  panels in the window (#33).
+- `profiles.csv` (`name,class,level,xp,skills`, gitignored): loaded after
+  character creation, saved at the end; unknown skills, broken lines and
+  a missing file are handled (`profile.c`) (#33).
+- UI tests can start from a saved `profileN.csv` and print the saved
+  `profiles.csv` at the end (#33).
+
+## [v5.1.0] - 2026-12-13
 
 MINOR: learnable skills with rarity tiers (#32, part 2 of epic #36).
 
@@ -25,7 +82,7 @@ MINOR: learnable skills with rarity tiers (#32, part 2 of epic #36).
 ### Changed
 - A fighter knows at most 9 moves (number keys 1-9) (#32).
 
-## [v5.0.0] - Unreleased
+## [v5.0.0] - 2026-12-13
 
 MAJOR: the game is turn-based; the player picks moves instead of
 watching an auto-battle (#31, first part of epic #36).

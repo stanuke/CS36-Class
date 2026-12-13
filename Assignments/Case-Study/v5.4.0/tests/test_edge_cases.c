@@ -121,15 +121,17 @@ static void test_simulateRounds_edges(void)
     assert(simulateRounds(0, &logs, &cap, &deadMage, &w1, 0) == 0);
     free(logs);
 
-    // Long auto-battle (> MAX_ROUNDS) triggers growLogs inside simulateRounds
+    // Long auto-battle (> MAX_ROUNDS) triggers growLogs inside simulateRounds.
+    // 3000 HP each: since v5.3.0 XP from side battles levels fighters up mid-fight
+    // and ends 800-HP fights before round 21.
     srand(1);
     cap = MAX_ROUNDS;
     logs = calloc((size_t)cap, sizeof(BattleRound));
     assert(logs != NULL);
-    Mage tankMage = {.mName = "TankM", .mHealth = 800, .mMana = 2000, .spellPower = 15,
+    Mage tankMage = {.mName = "TankM", .mHealth = 3000, .mMana = 2000, .spellPower = 15,
                      .defence = 0, .accuracy = 1.0, .dodgeChance = 0.0,
                      .critChance = 0.0, .critDamage = 100.0};
-    Warrior tankWar = {.wName = "TankW", .wHealth = 800, .attack = 15, .defence = 0,
+    Warrior tankWar = {.wName = "TankW", .wHealth = 3000, .attack = 15, .defence = 0,
                        .accuracy = 1.0, .dodgeChance = 0.0,
                        .critChance = 0.0, .critDamage = 100.0};
     giveStarterMoves(&tankMage, &tankWar);

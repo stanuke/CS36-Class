@@ -4,6 +4,7 @@
 // it), so adding a move later means adding one row here.
 
 #include <stddef.h>
+#include <string.h>
 
 #include "moves.h"
 
@@ -80,6 +81,18 @@ int moveDamage(int id, int basePower)
         return 0;
     }
     return basePower * mv->powerPct / 100;
+}
+
+int findMoveByName(const char *name)
+{
+    for (int id = 0; name != NULL && id < MOVE_COUNT; id++)
+    {
+        if (strcmp(MOVES[id].name, name) == 0)
+        {
+            return id;
+        }
+    }
+    return NO_MOVE;
 }
 
 const char *rarityName(Rarity r)

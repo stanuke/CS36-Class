@@ -16,6 +16,9 @@ Play as (m)age, (w)arrior, or (a)uto-battle?
 | Mana: 80                    | Stamina: 50                 |
 | Accuracy: 0.90              | Accuracy: 1.00              |
 | Dodge: 0.20                 | Dodge: 0.05                 |
+| Weapon: -                   | Weapon: -                   |
+| Armor: -                    | Armor: -                    |
+| Trinket: -                  | Trinket: -                  |
 +-----------------------------+-----------------------------+
 
 --- Round 1 ---
@@ -23,6 +26,8 @@ Morgana casts Fireball... and Brutus dodges it!
 Brutus uses Heavy Strike! CRITICAL HIT! Morgana blocks some of it and takes 59 damage.
   Morgana             (Mage)    Health: 31   Mana: 55
   Brutus              (Warrior) Health: 100  Stamina: 40
+  Morgana             Lv 1 [----------] 0/100 XP
+  Brutus              Lv 1 [#####-----] 59/100 XP
 Morgana learns [RARE] Soul Drain!
 Brutus learns [COMMON] Jab!
 
@@ -31,6 +36,8 @@ Morgana casts Fireball! Brutus blocks some of it and takes 41 damage.
 Brutus uses Heavy Strike! Morgana blocks some of it and takes 27 damage.
   Morgana             (Mage)    Health: 4    Mana: 30
   Brutus              (Warrior) Health: 59   Stamina: 30
+  Morgana             Lv 1 [####------] 41/100 XP
+  Brutus              Lv 1 [########--] 86/100 XP
 
 Brutus wins! Morgana resigns.
 
@@ -44,6 +51,10 @@ Brutus wins! Morgana resigns.
 | Total damage | 41                 | 86                 |
 | Biggest hit  | 41                 | 59                 |
 +--------------+--------------------+--------------------+
+Brutus earns 25 XP for the win.
+*** Brutus reached level 2! (+12 HP, +2 attack, +1 defence) ***
+  Morgana             Lv 1 [####------] 41/100 XP
+  Brutus              Lv 2 [----------] 11/200 XP
 Brutus's bonus point tally: 110
 
 Run "./arena history" to see every saved battle.
@@ -65,3 +76,7 @@ Battle 1: Brutus beat Morgana, 2 rounds
 +-------+-------------+----------------+
 | Total | 41          | 86             |
 +-------+-------------+----------------+
+$ cat profiles.csv
+name,class,level,xp,skills,gear
+Morgana,M,1,41,Soul Drain,
+Brutus,W,2,11,Jab,

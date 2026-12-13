@@ -3,6 +3,8 @@
 #
 # For every inputN.txt here: play one game with those answers on stdin and
 # compare everything printed to expectedN.txt. Any difference fails the run.
+# If profileN.csv exists, the game starts with it as profiles.csv (saved
+# levels and skills); the saved profiles.csv is printed at the end.
 #
 #   tests/ui/run_ui_tests.sh            run the tests (needs ./arena built)
 #   tests/ui/run_ui_tests.sh --update   rewrite expectedN.txt from the current
@@ -42,11 +44,17 @@ for input in "${inputs[@]}"; do
     expected="$HERE/expected$num.txt"
 
     tmp="$(mktemp -d)"
+    # profileN.csv (optional) is the saved profiles the game starts with
+    if [[ -f "$HERE/profile$num.csv" ]]; then
+        cp "$HERE/profile$num.csv" "$tmp/profiles.csv"
+    fi
     status=0
     # play the game in text-only mode, then ask for the history tables (built from the CSVs it saved)
     (cd "$tmp" && ARENA_SEED=$SEED "$ARENA" --no-gfx <"$input" >output.txt 2>&1 &&
         echo '$ arena history' >>output.txt &&
-        "$ARENA" history >>output.txt 2>&1) || status=$?
+        "$ARENA" history >>output.txt 2>&1 &&
+        echo '$ cat profiles.csv' >>output.txt &&
+        cat profiles.csv >>output.txt) || status=$?
     actual="$tmp/output.txt"
 
     if (( status != 0 )); then

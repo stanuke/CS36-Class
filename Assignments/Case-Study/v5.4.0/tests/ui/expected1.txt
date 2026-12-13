@@ -16,6 +16,9 @@ Play as (m)age, (w)arrior, or (a)uto-battle?
 | Mana: 100                   | Stamina: 50                 |
 | Accuracy: 0.90              | Accuracy: 1.00              |
 | Dodge: 0.20                 | Dodge: 0.05                 |
+| Weapon: -                   | Weapon: -                   |
+| Armor: -                    | Armor: -                    |
+| Trinket: -                  | Trinket: -                  |
 +-----------------------------+-----------------------------+
 
 --- Round 1 ---
@@ -23,14 +26,19 @@ Merlin casts Fireball... and Conan dodges it!
 Conan uses Heavy Strike! CRITICAL HIT! Merlin blocks some of it and takes 75 damage.
   Merlin              (Mage)    Health: 25   Mana: 75
   Conan               (Warrior) Health: 120  Stamina: 40
+  Merlin              Lv 1 [----------] 0/100 XP
+  Conan               Lv 1 [#######---] 75/100 XP
 Merlin learns [RARE] Soul Drain!
 Conan learns [COMMON] Jab!
 
 --- Round 2 ---
 Merlin casts Fireball! Conan blocks some of it and takes 49 damage.
 Conan uses Heavy Strike! Merlin blocks some of it and takes 25 damage.
+*** Conan reached level 2! (+12 HP, +2 attack, +1 defence) ***
   Merlin              (Mage)    Health: 0    Mana: 50
-  Conan               (Warrior) Health: 71   Stamina: 30
+  Conan               (Warrior) Health: 83   Stamina: 30
+  Merlin              Lv 1 [####------] 49/100 XP
+  Conan               Lv 2 [----------] 0/200 XP
 
 Conan wins! Merlin resigns.
 
@@ -44,7 +52,10 @@ Conan wins! Merlin resigns.
 | Total damage | 49                 | 100                |
 | Biggest hit  | 49                 | 75                 |
 +--------------+--------------------+--------------------+
-Conan's bonus point tally: 142
+Conan earns 50 XP for the win.
+  Merlin              Lv 1 [####------] 49/100 XP
+  Conan               Lv 2 [##--------] 50/200 XP
+Conan's bonus point tally: 166
 
 Run "./arena history" to see every saved battle.
 $ arena history
@@ -53,7 +64,7 @@ $ arena history
 +-----+---------------------+---------------------+-----------+----------+--------+-------+
 | #   | Winner              | Loser               | Winner HP | Loser HP | Rounds | Bonus |
 +-----+---------------------+---------------------+-----------+----------+--------+-------+
-| 1   | Conan               | Merlin              | 71        | 0        | 2      | 142   |
+| 1   | Conan               | Merlin              | 83        | 0        | 2      | 166   |
 +-----+---------------------+---------------------+-----------+----------+--------+-------+
 
 Battle 1: Conan beat Merlin, 2 rounds
@@ -65,3 +76,7 @@ Battle 1: Conan beat Merlin, 2 rounds
 +-------+-------------+----------------+
 | Total | 49          | 100            |
 +-------+-------------+----------------+
+$ cat profiles.csv
+name,class,level,xp,skills,gear
+Merlin,M,1,49,Soul Drain,
+Conan,W,2,50,Jab,

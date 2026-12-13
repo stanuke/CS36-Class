@@ -8,7 +8,10 @@
 
 #include "battle.h"
 #include "combat.h"
+#include "gear.h"
+#include "rest.h"
 #include "turn.h"
+#include "xp.h"
 
 // ---------- Mage creation: full function call ----------
 void mageInit(Mage *m)
@@ -25,6 +28,8 @@ void mageInit(Mage *m)
     m->spellPower = mageInitSpellPower();
     m->defence = mageInitDefense();
     m->maxHealth = m->mHealth;
+    m->maxMana = m->mMana;
+    m->level = 1;
     printf("\n");
 }
 
@@ -41,6 +46,7 @@ void warriorInit(Warrior *w)
     w->attack = warriorInitAttack();
     w->defence = warriorInitDefense();
     w->maxHealth = w->wHealth;
+    w->level = 1;
     printf("\n");
 }
 
@@ -148,6 +154,12 @@ int simulateRounds(int roundNum, BattleRound **logs, int *capacity, Mage *m, War
     printf("| Mana: %-21d | Stamina: %-18d |\n", m->mMana, w->stamina);
     printf("| Accuracy: %-17.2f | Accuracy: %-17.2f |\n", m->accuracy, w->accuracy);
     printf("| Dodge: %-20.2f | Dodge: %-20.2f |\n", m->dodgeChance, w->dodgeChance);
+    printf("| Weapon: %-19.19s | Weapon: %-19.19s |\n", gearNameOrDash(m->gear[SLOT_WEAPON]),
+           gearNameOrDash(w->gear[SLOT_WEAPON]));
+    printf("| Armor: %-20.20s | Armor: %-20.20s |\n", gearNameOrDash(m->gear[SLOT_ARMOR]),
+           gearNameOrDash(w->gear[SLOT_ARMOR]));
+    printf("| Trinket: %-18.18s | Trinket: %-18.18s |\n", gearNameOrDash(m->gear[SLOT_TRINKET]),
+           gearNameOrDash(w->gear[SLOT_TRINKET]));
     printf("+-----------------------------+-----------------------------+\n");
 
     while (!dead(m->mHealth) && !dead(w->wHealth))
@@ -188,7 +200,9 @@ int simulateRounds(int roundNum, BattleRound **logs, int *capacity, Mage *m, War
                 warriorTurn(m, w, chooseMove(CLASS_WARRIOR, playerSide, m, w));
         }
         endRound(m, w, round);
+        awardRoundXp(m, w, round); // XP = damage dealt (issue #33)
         displayStats(m, w);
+        printXpBars(m, w);
         roundNum++;
 
         // Both still standing: each side may learn a new skill (issue #32)
@@ -196,7 +210,10 @@ int simulateRounds(int roundNum, BattleRound **logs, int *capacity, Mage *m, War
         {
             offerSkills(CLASS_MAGE, playerSide, m, w);
             offerSkills(CLASS_WARRIOR, playerSide, m, w);
+            offerGear(CLASS_MAGE, playerSide, m, w); // from level 3 (issue #35)
+            offerGear(CLASS_WARRIOR, playerSide, m, w);
         }
+        restStop(roundNum, playerSide, m, w); // every REST_EVERY rounds (issue #34)
     }
     return roundNum;
 }

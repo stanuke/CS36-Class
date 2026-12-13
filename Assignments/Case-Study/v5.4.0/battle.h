@@ -21,6 +21,8 @@
 // Warrior stamina: strong attacks cost it, it refills a little every round
 #define WARRIOR_MAX_STAMINA 50
 #define STAMINA_REGEN 10
+// Gear slots: weapon, armor, trinket (gear.h checks it matches GEAR_SLOT_COUNT)
+#define GEAR_SLOTS 3
 
 // important data types
 
@@ -35,7 +37,8 @@ typedef struct
 
 typedef struct
 {
-    int exp_point;
+    int exp_point; // XP toward the next level (xp.h)
+    int level;     // 1 and up (0 in a struct made with {0} counts as 1)
     char mName[MAX_LENGTH];
     int weight;
     double accuracy;
@@ -44,6 +47,7 @@ typedef struct
     double critDamage;
     int mHealth;
     int mMana;
+    int maxMana; // starting mana (+ level bonuses): a rest refills up to it
     int spellPower;
     int defence;
     int largestHit; // anti-cheat - use later for damage calculation w respect to level
@@ -51,11 +55,13 @@ typedef struct
     int moveCount;
     int maxHealth; // starting health: lifesteal heals up to it (0 = no cap)
     Status status;
+    int gear[GEAR_SLOTS]; // equipped gear ids by slot (gear.h); 0 = empty
 } Mage;
 
 typedef struct
 {
-    int exp_point; 
+    int exp_point; // XP toward the next level (xp.h)
+    int level;     // 1 and up (0 in a struct made with {0} counts as 1)
     char wName[MAX_LENGTH];
     int weight;
     double accuracy;
@@ -72,6 +78,7 @@ typedef struct
     int moveCount;
     int maxHealth; // starting health: lifesteal heals up to it (0 = no cap)
     Status status;
+    int gear[GEAR_SLOTS]; // equipped gear ids by slot (gear.h); 0 = empty
 } Warrior;
 
 typedef struct
