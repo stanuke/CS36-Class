@@ -31,7 +31,7 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 
 | Date | Release | Branch | Issue | PR | Status | Summary |
 |---|---|---|---|---|---|---|
-| 2026-12-13 | — | `docs/changes-tracker` | none | this PR | open | Add this tracker; point agents to it from AGENTS.md, CLAUDE.md, GEMINI.md |
+| 2026-12-13 | — | `docs/changes-tracker` | none | [#38](https://github.com/stanuke/CS36-Class/pull/38) | open | Add this tracker; point agents to it from AGENTS.md, CLAUDE.md, GEMINI.md |
 | 2026-12-13 | — (merged after the v4.0.0 release) | `docs/version-history` | none | [#37](https://github.com/stanuke/CS36-Class/pull/37) | merged | Header doc comments, `-std=c17` Makefile, CHANGELOG.md, README for v4.0.0 |
 | 2026-12-13 | v4.0.0 | `feat/27-sdl2-window` | [#27](https://github.com/stanuke/CS36-Class/issues/27) | [#30](https://github.com/stanuke/CS36-Class/pull/30) | merged | SDL2 window presenter, graphics by default, `--no-gfx` for text mode |
 | 2026-12-13 | v4.0.0 | `feat/26-bobbing-scene` | [#26](https://github.com/stanuke/CS36-Class/issues/26) | [#29](https://github.com/stanuke/CS36-Class/pull/29) | merged | Pokemon-style battle environment and vertical bobbing scene |
