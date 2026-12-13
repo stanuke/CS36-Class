@@ -1,0 +1,64 @@
+# CHANGES.md: work tracker
+
+What is being worked on, in which branch, under which issue and PR.
+What each version *adds to the game* is in
+[`Assignments/Case-Study/CHANGELOG.md`](Assignments/Case-Study/CHANGELOG.md);
+this file does not repeat it.
+
+**How to update:** every agent updates this file in the same PR as its change
+(when a PR opens or merges, an issue closes, or a release is published).
+Dates are UTC: merge/close date, or open date for open PRs.
+
+## Active version
+
+| Version | Issue | Branch | PR |
+|---|---|---|---|
+| **v5.0.0** (in progress; newest folder on `main` is still `v4.0.0`) | [#31](https://github.com/stanuke/CS36-Class/issues/31) | `feat/31-turn-based-combat` | not opened |
+
+## Releases
+
+| Version | Release | Date | PRs in it |
+|---|---|---|---|
+| v4.0.0 | [v4.0.0](https://github.com/stanuke/CS36-Class/releases/tag/v4.0.0) | 2026-12-13 | [#24](https://github.com/stanuke/CS36-Class/pull/24), [#28](https://github.com/stanuke/CS36-Class/pull/28), [#29](https://github.com/stanuke/CS36-Class/pull/29), [#30](https://github.com/stanuke/CS36-Class/pull/30) |
+| v3.1.0 | [v3.1.0](https://github.com/stanuke/CS36-Class/releases/tag/v3.1.0) | 2026-12-13 | [#22](https://github.com/stanuke/CS36-Class/pull/22) |
+| v3.0.0 | [v3.0.0](https://github.com/stanuke/CS36-Class/releases/tag/v3.0.0) | 2026-12-13 | [#9](https://github.com/stanuke/CS36-Class/pull/9), [#10](https://github.com/stanuke/CS36-Class/pull/10), [#14](https://github.com/stanuke/CS36-Class/pull/14), [#16](https://github.com/stanuke/CS36-Class/pull/16), [#17](https://github.com/stanuke/CS36-Class/pull/17), [#18](https://github.com/stanuke/CS36-Class/pull/18), [#19](https://github.com/stanuke/CS36-Class/pull/19), [#23](https://github.com/stanuke/CS36-Class/pull/23) |
+
+Versions before v3.0.0 have no release (see CHANGELOG.md).
+
+## Changes (newest first)
+
+"Release" is the release that contains the change; "—" means none.
+
+| Date | Release | Branch | Issue | PR | Status | Summary |
+|---|---|---|---|---|---|---|
+| 2026-12-13 | — | `docs/changes-tracker` | none | [#38](https://github.com/stanuke/CS36-Class/pull/38) | open | Add this tracker; point agents to it from AGENTS.md, CLAUDE.md, GEMINI.md |
+| 2026-12-13 | — (merged after the v4.0.0 release) | `docs/version-history` | none | [#37](https://github.com/stanuke/CS36-Class/pull/37) | merged | Header doc comments, `-std=c17` Makefile, CHANGELOG.md, README for v4.0.0 |
+| 2026-12-13 | v4.0.0 | `feat/27-sdl2-window` | [#27](https://github.com/stanuke/CS36-Class/issues/27) | [#30](https://github.com/stanuke/CS36-Class/pull/30) | merged | SDL2 window presenter, graphics by default, `--no-gfx` for text mode |
+| 2026-12-13 | v4.0.0 | `feat/26-bobbing-scene` | [#26](https://github.com/stanuke/CS36-Class/issues/26) | [#29](https://github.com/stanuke/CS36-Class/pull/29) | merged | Pokemon-style battle environment and vertical bobbing scene |
+| 2026-12-13 | v4.0.0 | `feat/25-rasterizer-sprites` | [#25](https://github.com/stanuke/CS36-Class/issues/25) | [#28](https://github.com/stanuke/CS36-Class/pull/28) | merged | C17 software rasterizer, PPM exporter, 2-bit class sprites |
+| 2026-12-13 | v4.0.0 | `docs/owner-table-cleanup` | none | [#24](https://github.com/stanuke/CS36-Class/pull/24) | merged | Remove closed issues #20, #21 from the AGENTS.md owner table |
+| 2026-12-13 | v3.1.0 | `feat/20-history-command` | [#20](https://github.com/stanuke/CS36-Class/issues/20) | [#22](https://github.com/stanuke/CS36-Class/pull/22) | merged | Battle history only via `./arena history`, as tables |
+| 2026-12-13 | v3.0.0 | `ci/21-release-on-version` | [#21](https://github.com/stanuke/CS36-Class/issues/21) | [#23](https://github.com/stanuke/CS36-Class/pull/23) | merged | Release workflow: every version folder on `main` becomes a GitHub release |
+| 2026-12-13 | v3.0.0 | `docs/agent-guides` | none | [#19](https://github.com/stanuke/CS36-Class/pull/19) | merged | Agent guides: worktrees, succinct PR text, `Agents/MERGING.md` |
+| 2026-12-13 | v3.0.0 | `test/7-ui-golden` | [#7](https://github.com/stanuke/CS36-Class/issues/7) | [#18](https://github.com/stanuke/CS36-Class/pull/18) | merged | Terminal UI golden tests (seeded battle vs expected output) |
+| 2026-12-13 | v3.0.0 | `feat/2-combat-mechanics` | [#2](https://github.com/stanuke/CS36-Class/issues/2) | [#16](https://github.com/stanuke/CS36-Class/pull/16) | merged | Combat mechanics: accuracy, dodge, crits, no draws, tea party, nuke |
+| 2026-12-13 | v3.0.0 | `ci/8-build-workflow` | [#8](https://github.com/stanuke/CS36-Class/issues/8) | [#17](https://github.com/stanuke/CS36-Class/pull/17) | merged | CI runs `./build.sh` and `make test` on every PR |
+| 2026-12-13 | — | `test/5-stats-tests` | [#5](https://github.com/stanuke/CS36-Class/issues/5) | [#13](https://github.com/stanuke/CS36-Class/pull/13) | closed unmerged | Superseded: the tests landed on `main` directly in `7a64bb0`; #5 closed as done |
+| 2026-12-13 | — | `feat/2-csv-logging` | [#2](https://github.com/stanuke/CS36-Class/issues/2) | [#11](https://github.com/stanuke/CS36-Class/pull/11) | closed unmerged | CSV logging + round count / resign fixes (not merged as a PR) |
+| 2026-12-11 | — | `feat/2-combat-mechanics` | [#2](https://github.com/stanuke/CS36-Class/issues/2) | [#12](https://github.com/stanuke/CS36-Class/pull/12) | closed unmerged | Combat scaffold stacked on #11; replaced by #16 |
+| 2026-12-11 | v3.0.0 | `test/6-damage-tests` | [#6](https://github.com/stanuke/CS36-Class/issues/6) | [#14](https://github.com/stanuke/CS36-Class/pull/14) | merged | Unit tests for spell casting and take-damage edge cases |
+| 2026-12-09 | v3.0.0 | `refactor/4-split-battle-makefile` | [#4](https://github.com/stanuke/CS36-Class/issues/4) | [#10](https://github.com/stanuke/CS36-Class/pull/10) | merged | Split into `battle.h` / `battle.c` / `main.c`; add Makefile |
+| 2026-12-09 | v3.0.0 | `chore/3-gitignore-binaries` | [#3](https://github.com/stanuke/CS36-Class/issues/3) | [#9](https://github.com/stanuke/CS36-Class/pull/9) | merged | Ignore compiled binaries; untrack committed ones |
+
+## Open issues
+
+All are sub-issues of epic [#36](https://github.com/stanuke/CS36-Class/issues/36), done in this order.
+Versions are planned (MAJOR for #31, MINOR for the rest, per each issue), not final.
+
+| Issue | Title | Depends on | Planned version |
+|---|---|---|---|
+| [#31](https://github.com/stanuke/CS36-Class/issues/31) | Turn-based combat: pick a side, choose moves from a menu vs AI | — | v5.0.0 |
+| [#32](https://github.com/stanuke/CS36-Class/issues/32) | Learnable spells and attacks with rarity tiers | #31 | v5.1.0 |
+| [#33](https://github.com/stanuke/CS36-Class/issues/33) | XP bar, levels and saved character profiles | #32 | v5.2.0 |
+| [#34](https://github.com/stanuke/CS36-Class/issues/34) | Rest stop every 5 rounds: rest or side battle for XP | #33 | v5.3.0 |
+| [#35](https://github.com/stanuke/CS36-Class/issues/35) | Gear slots unlocked by level | #33 | v5.4.0 |
