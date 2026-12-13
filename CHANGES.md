@@ -13,12 +13,15 @@ Dates are UTC: merge/close date, or open date for open PRs.
 
 | Version | Issue | Branch | PR |
 |---|---|---|---|
-| **v5.0.0** (in progress; newest folder on `main` is still `v4.0.0`) | [#31](https://github.com/stanuke/CS36-Class/issues/31) | `feat/31-turn-based-combat` | [#39](https://github.com/stanuke/CS36-Class/pull/39) (open) |
+| **v5.1.0** (newest folder on `main`; released) | [#32](https://github.com/stanuke/CS36-Class/issues/32) | `feat/32-learnable-skills` | [#42](https://github.com/stanuke/CS36-Class/pull/42) (merged) |
+| v5.2.0 (next, planned) | [#33](https://github.com/stanuke/CS36-Class/issues/33) | not created | not opened |
 
 ## Releases
 
 | Version | Release | Date | PRs in it |
 |---|---|---|---|
+| v5.1.0 | [v5.1.0](https://github.com/stanuke/CS36-Class/releases/tag/v5.1.0) | 2026-12-13 | [#40](https://github.com/stanuke/CS36-Class/pull/40), [#41](https://github.com/stanuke/CS36-Class/pull/41), [#42](https://github.com/stanuke/CS36-Class/pull/42) |
+| v5.0.0 | [v5.0.0](https://github.com/stanuke/CS36-Class/releases/tag/v5.0.0) | 2026-12-13 | [#37](https://github.com/stanuke/CS36-Class/pull/37), [#38](https://github.com/stanuke/CS36-Class/pull/38), [#39](https://github.com/stanuke/CS36-Class/pull/39) |
 | v4.0.0 | [v4.0.0](https://github.com/stanuke/CS36-Class/releases/tag/v4.0.0) | 2026-12-13 | [#24](https://github.com/stanuke/CS36-Class/pull/24), [#28](https://github.com/stanuke/CS36-Class/pull/28), [#29](https://github.com/stanuke/CS36-Class/pull/29), [#30](https://github.com/stanuke/CS36-Class/pull/30) |
 | v3.1.0 | [v3.1.0](https://github.com/stanuke/CS36-Class/releases/tag/v3.1.0) | 2026-12-13 | [#22](https://github.com/stanuke/CS36-Class/pull/22) |
 | v3.0.0 | [v3.0.0](https://github.com/stanuke/CS36-Class/releases/tag/v3.0.0) | 2026-12-13 | [#9](https://github.com/stanuke/CS36-Class/pull/9), [#10](https://github.com/stanuke/CS36-Class/pull/10), [#14](https://github.com/stanuke/CS36-Class/pull/14), [#16](https://github.com/stanuke/CS36-Class/pull/16), [#17](https://github.com/stanuke/CS36-Class/pull/17), [#18](https://github.com/stanuke/CS36-Class/pull/18), [#19](https://github.com/stanuke/CS36-Class/pull/19), [#23](https://github.com/stanuke/CS36-Class/pull/23) |
@@ -31,11 +34,13 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 
 | Date | Release | Branch | Issue | PR | Status | Summary |
 |---|---|---|---|---|---|---|
-| 2026-12-13 | — | `test/v4-edge-cases` | none | [#41](https://github.com/stanuke/CS36-Class/pull/41) | open | Edge-case unit tests for combat, moves, logs, gfx, font, sprites and scene (`v5.0.0`) |
-| 2026-12-13 | — | `docs/changes-update-1` | none | [#40](https://github.com/stanuke/CS36-Class/pull/40) | open | Tracker update: #38 merged, #39 open |
-| 2026-12-13 | — | `docs/changes-tracker` | none | [#38](https://github.com/stanuke/CS36-Class/pull/38) | merged | Add this tracker; point agents to it from AGENTS.md, CLAUDE.md, GEMINI.md |
-| 2026-12-13 | v5.0.0 (on merge) | `feat/31-turn-based-combat` | [#31](https://github.com/stanuke/CS36-Class/issues/31) | [#39](https://github.com/stanuke/CS36-Class/pull/39) | open | Turn-based combat: side picker, move menu, AI move choice, Warrior stamina; folder `v4.0.0/` → `v5.0.0/` |
-| 2026-12-13 | — (merged after the v4.0.0 release) | `docs/version-history` | none | [#37](https://github.com/stanuke/CS36-Class/pull/37) | merged | Header doc comments, `-std=c17` Makefile, CHANGELOG.md, README for v4.0.0 |
+| 2026-12-13 | — | `docs/changes-update-2` | none | [#43](https://github.com/stanuke/CS36-Class/pull/43) | open | Tracker update: #39–#42 merged, releases v5.0.0 and v5.1.0 |
+| 2026-12-13 | v5.1.0 | `feat/32-learnable-skills` | [#32](https://github.com/stanuke/CS36-Class/issues/32) | [#42](https://github.com/stanuke/CS36-Class/pull/42) | merged | Learnable skills with 5 rarity tiers (burn, stun, lifesteal); folder `v5.0.0/` → `v5.1.0/` |
+| 2026-12-13 | v5.1.0 | `test/v4-edge-cases` | none | [#41](https://github.com/stanuke/CS36-Class/pull/41) | merged | Edge-case unit tests across combat, moves, logs, graphics, sprites (`tests/test_edge_cases.c`) |
+| 2026-12-13 | v5.1.0 | `docs/changes-update-1` | none | [#40](https://github.com/stanuke/CS36-Class/pull/40) | merged | Tracker update: #38 merged, #39 open |
+| 2026-12-13 | v5.0.0 | `docs/changes-tracker` | none | [#38](https://github.com/stanuke/CS36-Class/pull/38) | merged | Add this tracker; point agents to it from AGENTS.md, CLAUDE.md, GEMINI.md |
+| 2026-12-13 | v5.0.0 | `feat/31-turn-based-combat` | [#31](https://github.com/stanuke/CS36-Class/issues/31) | [#39](https://github.com/stanuke/CS36-Class/pull/39) | merged | Turn-based combat: side picker, move menu, AI move choice, Warrior stamina; folder `v4.0.0/` → `v5.0.0/` |
+| 2026-12-13 | v5.0.0 | `docs/version-history` | none | [#37](https://github.com/stanuke/CS36-Class/pull/37) | merged | Header doc comments, `-std=c17` Makefile, CHANGELOG.md, README for v4.0.0 |
 | 2026-12-13 | v4.0.0 | `feat/27-sdl2-window` | [#27](https://github.com/stanuke/CS36-Class/issues/27) | [#30](https://github.com/stanuke/CS36-Class/pull/30) | merged | SDL2 window presenter, graphics by default, `--no-gfx` for text mode |
 | 2026-12-13 | v4.0.0 | `feat/26-bobbing-scene` | [#26](https://github.com/stanuke/CS36-Class/issues/26) | [#29](https://github.com/stanuke/CS36-Class/pull/29) | merged | Pokemon-style battle environment and vertical bobbing scene |
 | 2026-12-13 | v4.0.0 | `feat/25-rasterizer-sprites` | [#25](https://github.com/stanuke/CS36-Class/issues/25) | [#28](https://github.com/stanuke/CS36-Class/pull/28) | merged | C17 software rasterizer, PPM exporter, 2-bit class sprites |
@@ -55,13 +60,11 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 
 ## Open issues
 
-All are sub-issues of epic [#36](https://github.com/stanuke/CS36-Class/issues/36), done in this order.
-Versions are planned (MAJOR for #31, MINOR for the rest, per each issue), not final.
+All are sub-issues of epic [#36](https://github.com/stanuke/CS36-Class/issues/36), done in this order
+(#31 → v5.0.0 and #32 → v5.1.0 are closed). Versions are planned (MINOR, per each issue), not final.
 
 | Issue | Title | Depends on | Planned version |
 |---|---|---|---|
-| [#31](https://github.com/stanuke/CS36-Class/issues/31) | Turn-based combat: pick a side, choose moves from a menu vs AI | — | v5.0.0 |
-| [#32](https://github.com/stanuke/CS36-Class/issues/32) | Learnable spells and attacks with rarity tiers | #31 | v5.1.0 |
-| [#33](https://github.com/stanuke/CS36-Class/issues/33) | XP bar, levels and saved character profiles | #32 | v5.2.0 |
+| [#33](https://github.com/stanuke/CS36-Class/issues/33) | XP bar, levels and saved character profiles | #32 (closed) | v5.2.0 |
 | [#34](https://github.com/stanuke/CS36-Class/issues/34) | Rest stop every 5 rounds: rest or side battle for XP | #33 | v5.3.0 |
 | [#35](https://github.com/stanuke/CS36-Class/issues/35) | Gear slots unlocked by level | #33 | v5.4.0 |
