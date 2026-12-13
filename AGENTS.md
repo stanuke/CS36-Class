@@ -144,8 +144,7 @@ take an unassigned one, ask the user and add yourself here in your PR.
 
 | Issue | Owner | Branch | Notes |
 |---|---|---|---|
-| #20 | Claude Code | `feat/20-history-command` | `./arena history` tables |
-| #21 | Claude Code | `ci/21-release-on-version` | Release workflow + docs |
+| _none open_ | | | All issues so far (#2–#8, #20, #21) are closed. |
 
 When an issue closes, remove its row in your next PR.
 
