@@ -7,11 +7,12 @@
 CC      = gcc
 SDL_CFLAGS := $(shell pkg-config --cflags sdl2 2>/dev/null)
 SDL_LIBS   := $(shell pkg-config --libs sdl2 2>/dev/null)
-CFLAGS  = -Wall -Wextra -g $(SDL_CFLAGS)
+CFLAGS  = -std=c17 -Wall -Wextra -g $(SDL_CFLAGS)
 
-GAME_SRC = main.c battle.c logs.c combat.c gfx.c present_ppm.c present_sdl.c sprite2b.c scene.c
-LIB_SRC  = battle.c logs.c combat.c gfx.c present_ppm.c present_sdl.c sprite2b.c scene.c
-HEADERS  = battle.h logs.h combat.h gfx.h present_ppm.h present_sdl.h sprite2b.h scene.h
+# Same sources as build.sh: every .c here; tests link all of them except main.c
+GAME_SRC = $(wildcard *.c)
+LIB_SRC  = $(filter-out main.c,$(GAME_SRC))
+HEADERS  = $(wildcard *.h)
 TESTS    = $(patsubst %.c,%,$(wildcard tests/test_*.c))
 
 .PHONY: all run test clean
