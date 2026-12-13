@@ -8,6 +8,7 @@
 
 #include "battle.h"
 #include "combat.h"
+#include "gear.h"
 #include "rest.h"
 #include "turn.h"
 #include "xp.h"
@@ -153,6 +154,12 @@ int simulateRounds(int roundNum, BattleRound **logs, int *capacity, Mage *m, War
     printf("| Mana: %-21d | Stamina: %-18d |\n", m->mMana, w->stamina);
     printf("| Accuracy: %-17.2f | Accuracy: %-17.2f |\n", m->accuracy, w->accuracy);
     printf("| Dodge: %-20.2f | Dodge: %-20.2f |\n", m->dodgeChance, w->dodgeChance);
+    printf("| Weapon: %-19.19s | Weapon: %-19.19s |\n", gearNameOrDash(m->gear[SLOT_WEAPON]),
+           gearNameOrDash(w->gear[SLOT_WEAPON]));
+    printf("| Armor: %-20.20s | Armor: %-20.20s |\n", gearNameOrDash(m->gear[SLOT_ARMOR]),
+           gearNameOrDash(w->gear[SLOT_ARMOR]));
+    printf("| Trinket: %-18.18s | Trinket: %-18.18s |\n", gearNameOrDash(m->gear[SLOT_TRINKET]),
+           gearNameOrDash(w->gear[SLOT_TRINKET]));
     printf("+-----------------------------+-----------------------------+\n");
 
     while (!dead(m->mHealth) && !dead(w->wHealth))
@@ -203,6 +210,8 @@ int simulateRounds(int roundNum, BattleRound **logs, int *capacity, Mage *m, War
         {
             offerSkills(CLASS_MAGE, playerSide, m, w);
             offerSkills(CLASS_WARRIOR, playerSide, m, w);
+            offerGear(CLASS_MAGE, playerSide, m, w); // from level 3 (issue #35)
+            offerGear(CLASS_WARRIOR, playerSide, m, w);
         }
         restStop(roundNum, playerSide, m, w); // every REST_EVERY rounds (issue #34)
     }

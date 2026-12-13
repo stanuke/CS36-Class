@@ -10,7 +10,7 @@
 #include "battle.h"
 
 #define PROFILES_FILE "profiles.csv"
-#define PROFILES_HEADER "name,class,level,xp,skills\n"
+#define PROFILES_HEADER "name,class,level,xp,skills,gear\n"
 // Skill names in the skills column are joined with this character
 #define SKILL_SEPARATOR '|'
 
@@ -22,11 +22,13 @@ typedef struct
     int xp;
     int skills[MAX_KNOWN_MOVES]; // move ids
     int skillCount;
+    int gear[GEAR_SLOTS]; // equipped gear ids by slot, 0 = empty (issue #35)
 } Profile;
 
 /**
- * @brief Reads one CSV row into p. Skill names that no longer exist are
- *        skipped (an old file still loads).
+ * @brief Reads one CSV row into p. Skill and gear names that no longer
+ *        exist are skipped, and rows from before v5.4.0 (no gear column)
+ *        still load.
  * @return 1 if the line is a valid row, 0 if not (header, blank, malformed).
  */
 int parseProfileLine(const char *line, Profile *p);
@@ -46,11 +48,11 @@ int loadProfile(const char *path, const char *name, char cls, Profile *out);
 int saveProfile(const char *path, const Profile *p);
 
 //---------- Fighters <-> profiles ----------
-// Copies level, XP and learned skills (every move but the two starters).
+// Copies level, XP, learned skills (every move but the two starters) and gear.
 void profileFromMage(const Mage *m, Profile *p);
 void profileFromWarrior(const Warrior *w, Profile *p);
 // Applies a loaded profile: level bonuses on top of the typed stats, XP,
-// and the saved skills after the starters.
+// the saved skills after the starters, and equips the saved gear.
 void applyProfileToMage(Mage *m, const Profile *p);
 void applyProfileToWarrior(Warrior *w, const Profile *p);
 // Loads both fighters' profiles from path, says who's back, applies them.

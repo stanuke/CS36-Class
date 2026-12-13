@@ -16,6 +16,9 @@ Play as (m)age, (w)arrior, or (a)uto-battle?
 | Mana: 200                   | Stamina: 50                 |
 | Accuracy: 0.90              | Accuracy: 1.00              |
 | Dodge: 0.20                 | Dodge: 0.05                 |
+| Weapon: -                   | Weapon: -                   |
+| Armor: -                    | Armor: -                    |
+| Trinket: -                  | Trinket: -                  |
 +-----------------------------+-----------------------------+
 
 --- Round 1 ---
@@ -156,6 +159,11 @@ Conan uses Jab! Merlin blocks some of it and takes 16 damage.
   Merlin              Lv 3 [#---------] 35/300 XP
   Conan               Lv 2 [########--] 170/200 XP
 
+New gear for Merlin:
+  1) [UNCOMMON]  Weapon  Runed Staff      +5 power (now: -)
+  2) [COMMON]    Weapon  Oak Staff        +2 power (now: -)
+  0) Skip
+Equip which? (0-2): 
 --- Round 8 ---
 
 Your move, Merlin (mana 93):
@@ -164,7 +172,7 @@ Your move, Merlin (mana 93):
   3) [RARE]      Soul Drain       20 mana     ~54   lifesteal
   4) [COMMON]    Frost Shard      12 mana     ~39  
   5) [RARE]      Frost Lance      20 mana     ~57   stun
-Pick a move (1-5): Pick a move (1-5): Merlin casts Soul Drain! Conan blocks some of it and takes 17 damage.
+Pick a move (1-5): Merlin casts Soul Drain! Conan blocks some of it and takes 17 damage.
 Merlin drains 8 health.
   Merlin              (Mage)    Health: 118  Mana: 73
   Conan               (Warrior) Health: 0    Stamina: 25
@@ -220,6 +228,6 @@ Battle 1: Merlin beat Conan, 8 rounds
 | Total | 252         | 170            |
 +-------+-------------+----------------+
 $ cat profiles.csv
-name,class,level,xp,skills
-Merlin,M,3,127,Soul Drain|Frost Shard|Frost Lance
-Conan,W,2,170,Jab|Bloodthirst
+name,class,level,xp,skills,gear
+Merlin,M,3,127,Soul Drain|Frost Shard|Frost Lance,
+Conan,W,2,170,Jab|Bloodthirst,

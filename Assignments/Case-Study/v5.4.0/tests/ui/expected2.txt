@@ -16,6 +16,9 @@ Play as (m)age, (w)arrior, or (a)uto-battle?
 | Mana: 80                    | Stamina: 50                 |
 | Accuracy: 0.90              | Accuracy: 1.00              |
 | Dodge: 0.20                 | Dodge: 0.05                 |
+| Weapon: -                   | Weapon: -                   |
+| Armor: -                    | Armor: -                    |
+| Trinket: -                  | Trinket: -                  |
 +-----------------------------+-----------------------------+
 
 --- Round 1 ---
@@ -74,6 +77,6 @@ Battle 1: Brutus beat Morgana, 2 rounds
 | Total | 41          | 86             |
 +-------+-------------+----------------+
 $ cat profiles.csv
-name,class,level,xp,skills
-Morgana,M,1,41,Soul Drain
-Brutus,W,2,11,Jab
+name,class,level,xp,skills,gear
+Morgana,M,1,41,Soul Drain,
+Brutus,W,2,11,Jab,

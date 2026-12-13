@@ -65,7 +65,8 @@ the one to work in: always use the highest version.
 
 - Files: `main.c` (game loop), `battle.c/.h` (fighters, rounds), `moves.c/.h`,
   `turn.c/.h`, `skills.c/.h` (moves, menus, AI, skills), `xp.c/.h`,
-  `profile.c/.h` (XP, levels, `profiles.csv`), `rest.c/.h` (rest stop), `combat.c/.h`
+  `profile.c/.h` (XP, levels, `profiles.csv`), `rest.c/.h` (rest stop),
+  `gear.c/.h` (gear slots), `combat.c/.h`
   (accuracy, dodge, crits, death, tea party, nuke), `logs.c/.h` (CSV logging).
 - Build and test from the version folder:
   - `./build.sh` builds `./arena`, then compiles and runs every

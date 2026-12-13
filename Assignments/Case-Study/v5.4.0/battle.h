@@ -21,6 +21,8 @@
 // Warrior stamina: strong attacks cost it, it refills a little every round
 #define WARRIOR_MAX_STAMINA 50
 #define STAMINA_REGEN 10
+// Gear slots: weapon, armor, trinket (gear.h checks it matches GEAR_SLOT_COUNT)
+#define GEAR_SLOTS 3
 
 // important data types
 
@@ -53,6 +55,7 @@ typedef struct
     int moveCount;
     int maxHealth; // starting health: lifesteal heals up to it (0 = no cap)
     Status status;
+    int gear[GEAR_SLOTS]; // equipped gear ids by slot (gear.h); 0 = empty
 } Mage;
 
 typedef struct
@@ -75,6 +78,7 @@ typedef struct
     int moveCount;
     int maxHealth; // starting health: lifesteal heals up to it (0 = no cap)
     Status status;
+    int gear[GEAR_SLOTS]; // equipped gear ids by slot (gear.h); 0 = empty
 } Warrior;
 
 typedef struct
