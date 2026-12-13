@@ -1,0 +1,72 @@
+# Changelog
+
+All notable changes to Arena Battle. Format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
+`vX.Y.Z` (see "Versioning" in [`AGENTS.md`](../../AGENTS.md)). Each version
+is a GitHub release tagged with its folder name.
+
+## [v4.0.0] - Unreleased
+
+MAJOR: the default way to play changed (an SDL2 window instead of the
+terminal). Lands as one stack: #25, #26 and #27 must merge together so
+`main` goes straight from v3.1.0 to v4.0.0.
+
+### Added
+- C17 software framebuffer and clipped raster primitives (`gfx.c`), a PPM
+  snapshot writer (`present_ppm.c`) and a 2-bit sprite loader/blitter
+  (`sprite2b.c`) with mage and warrior idle sprites (#25).
+- Battle scene with a background, bobbing fighters and HP/mana bars
+  (`scene.c`) (#26).
+- SDL2 window presenter (`present_sdl.c`): SPACE/ENTER plays a round,
+  ESC/Q or closing the window ends the fight (#27).
+- `--no-gfx` / `--text` flags for the old terminal mode, and
+  `ARENA_GFX_FRAMES=<n>` to close the window after n frames (#27).
+- CI installs `libsdl2-dev` and smoke-tests graphics mode with SDL's dummy
+  video driver (#27).
+
+### Changed
+- **Breaking:** `./arena` with no arguments opens the SDL2 window. Without
+  SDL2 it prints an error and exits; use `--no-gfx`.
+- `build.sh` and the Makefile link SDL2 when `pkg-config` finds it.
+- Makefile builds with `-std=c17` and globs its sources, matching `build.sh`.
+
+## [v3.1.0] - 2026-12-13
+
+### Added
+- `./arena history` prints every saved battle as tables: a summary from
+  `results.csv` and each battle's rounds from `rounds.csv` (#22).
+
+### Changed
+- The game no longer dumps `results.csv` at the end of every battle (#22).
+
+## [v3.0.0] - 2026-12-13
+
+First version kept in its own folder (`v3.0.0/`).
+
+### Added
+- Combat mechanics: accuracy and dodge from class weight, crits, no round
+  limit, a tea party (poisoned cup) on stalemates, and a rare nuke (#16).
+- CSV logging to `results.csv` / `rounds.csv` with a running bonus-point
+  tally.
+- `ARENA_SEED` to replay a fight exactly.
+- Unit tests (`tests/test_*.c`), `build.sh`, and terminal UI golden tests
+  in `tests/ui/` (#14, #18).
+- GitHub Actions CI running `./build.sh` and `make test` (#17), and a
+  release workflow that publishes each version folder (#23).
+
+### Changed
+- Split into `main.c`, `battle.c/.h` and a Makefile (#10).
+- Input is read with `fgets` + `sscanf`, so bad input re-prompts.
+
+### Fixed
+- Hit and crit are rolled in a fixed order, so a seeded fight replays the
+  same on every platform (#18).
+
+## v2 and v1
+
+Single-file versions (`v2.c`, `v1.c`) from before the repo used version
+folders. Kept locally in the gitignored `older-versions/`; not on GitHub.
+
+[v4.0.0]: https://github.com/stanuke/CS36-Class/compare/v3.1.0...feat/27-sdl2-window
+[v3.1.0]: https://github.com/stanuke/CS36-Class/releases/tag/v3.1.0
+[v3.0.0]: https://github.com/stanuke/CS36-Class/releases/tag/v3.0.0
