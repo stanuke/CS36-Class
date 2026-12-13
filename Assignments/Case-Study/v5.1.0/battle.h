@@ -16,13 +16,23 @@
 #define SPELL_COST 10
 // Max length of Name
 #define MAX_LENGTH 20
-// Most moves one fighter can know (see moves.h)
-#define MAX_KNOWN_MOVES 16
+// Most moves one fighter can know (see moves.h): number keys 1-9 pick them
+#define MAX_KNOWN_MOVES 9
 // Warrior stamina: strong attacks cost it, it refills a little every round
 #define WARRIOR_MAX_STAMINA 50
 #define STAMINA_REGEN 10
 
 // important data types
+
+// Lasting effects of skills (issue #32), the same for both classes
+typedef struct
+{
+    int burnTurns;  // rounds of burn left
+    int burnDamage; // damage per burn tick (ignores defence)
+    int stunned;      // 1: skips its next move
+    int stunCooldown; // > 0: can't be stunned again yet (no stun-lock)
+} Status;
+
 typedef struct
 {
     int exp_point;
@@ -39,6 +49,8 @@ typedef struct
     int largestHit; // anti-cheat - use later for damage calculation w respect to level
     int moves[MAX_KNOWN_MOVES]; // move ids (moves.h); empty means the basic move only
     int moveCount;
+    int maxHealth; // starting health: lifesteal heals up to it (0 = no cap)
+    Status status;
 } Mage;
 
 typedef struct
@@ -58,6 +70,8 @@ typedef struct
     int maxStamina;
     int moves[MAX_KNOWN_MOVES]; // move ids (moves.h); empty means the basic move only
     int moveCount;
+    int maxHealth; // starting health: lifesteal heals up to it (0 = no cap)
+    Status status;
 } Warrior;
 
 typedef struct

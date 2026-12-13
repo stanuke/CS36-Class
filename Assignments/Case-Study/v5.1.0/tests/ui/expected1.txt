@@ -23,12 +23,14 @@ Merlin casts Fireball... and Conan dodges it!
 Conan uses Heavy Strike! CRITICAL HIT! Merlin blocks some of it and takes 75 damage.
   Merlin              (Mage)    Health: 25   Mana: 75
   Conan               (Warrior) Health: 120  Stamina: 40
+Merlin learns [RARE] Soul Drain!
+Conan learns [COMMON] Jab!
 
 --- Round 2 ---
-Merlin casts Fireball... and Conan dodges it!
+Merlin casts Fireball! Conan blocks some of it and takes 49 damage.
 Conan uses Heavy Strike! Merlin blocks some of it and takes 25 damage.
   Merlin              (Mage)    Health: 0    Mana: 50
-  Conan               (Warrior) Health: 120  Stamina: 30
+  Conan               (Warrior) Health: 71   Stamina: 30
 
 Conan wins! Merlin resigns.
 
@@ -37,12 +39,12 @@ Conan wins! Merlin resigns.
 | Round        | Merlin             | Conan              |
 +--------------+--------------------+--------------------+
 | 1            | 0                  | 75                 |
-| 2            | 0                  | 25                 |
+| 2            | 49                 | 25                 |
 +--------------+--------------------+--------------------+
-| Total damage | 0                  | 100                |
-| Biggest hit  | 0                  | 75                 |
+| Total damage | 49                 | 100                |
+| Biggest hit  | 49                 | 75                 |
 +--------------+--------------------+--------------------+
-Conan's bonus point tally: 240
+Conan's bonus point tally: 142
 
 Run "./arena history" to see every saved battle.
 $ arena history
@@ -51,7 +53,7 @@ $ arena history
 +-----+---------------------+---------------------+-----------+----------+--------+-------+
 | #   | Winner              | Loser               | Winner HP | Loser HP | Rounds | Bonus |
 +-----+---------------------+---------------------+-----------+----------+--------+-------+
-| 1   | Conan               | Merlin              | 120       | 0        | 2      | 240   |
+| 1   | Conan               | Merlin              | 71        | 0        | 2      | 142   |
 +-----+---------------------+---------------------+-----------+----------+--------+-------+
 
 Battle 1: Conan beat Merlin, 2 rounds
@@ -59,7 +61,7 @@ Battle 1: Conan beat Merlin, 2 rounds
 | Round | Mage dmg    | Warrior dmg    |
 +-------+-------------+----------------+
 | 1     | 0           | 75             |
-| 2     | 0           | 25             |
+| 2     | 49          | 25             |
 +-------+-------------+----------------+
-| Total | 0           | 100            |
+| Total | 49          | 100            |
 +-------+-------------+----------------+

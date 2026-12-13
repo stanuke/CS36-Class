@@ -35,12 +35,12 @@ GitHub: `stanuke/CS36-Class`, default branch `main`.
 |---|---|
 | `Assignments/WeekN/`, `Wk14-bst/`, `Wk16/`, `Wk17-cpp/` | Weekly labs. Finished work; don't change it unless asked. |
 | `Assignments/Case-Study/` | The main project, **Arena Battle** (a text battle game in C). |
-| `Assignments/Case-Study/v5.0.0/` | **All Arena Battle code lives here**: source, headers, `sprites/`, `Makefile`, `build.sh`, `tests/`. |
+| `Assignments/Case-Study/v5.1.0/` | **All Arena Battle code lives here**: source, headers, `sprites/`, `Makefile`, `build.sh`, `tests/`. |
 | `Assignments/Case-Study/older-versions/` | Old versions. Gitignored, local only. Ignore unless asked. |
 | `Agents/` | Agent guidance: tutoring style, concept-check template, `MERGING.md` (how to merge PRs and fix merge problems). |
 | `tmp/` | Scratch files. |
 
-If a newer `Case-Study/vX.Y.Z/` folder exists, it replaces `v5.0.0/` as
+If a newer `Case-Study/vX.Y.Z/` folder exists, it replaces `v5.1.0/` as
 the one to work in: always use the highest version.
 
 ## What you may do
@@ -63,8 +63,8 @@ the one to work in: always use the highest version.
 
 ## Arena Battle quick facts
 
-- Files: `main.c` (game loop), `battle.c/.h` (fighters, rounds), `moves.c/.h` +
-  `turn.c/.h` (move table, menu, AI), `combat.c/.h`
+- Files: `main.c` (game loop), `battle.c/.h` (fighters, rounds), `moves.c/.h`,
+  `turn.c/.h`, `skills.c/.h` (moves, menus, AI, skills), `combat.c/.h`
   (accuracy, dodge, crits, death, tea party, nuke), `logs.c/.h` (CSV logging).
 - Build and test from the version folder:
   - `./build.sh` builds `./arena`, then compiles and runs every
