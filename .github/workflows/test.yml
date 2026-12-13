@@ -1,0 +1,35 @@
+name: Arena Battle Tests
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Locate newest Arena Battle version
+        id: version
+        run: |
+          set -euo pipefail
+          dir=$(ls -d Assignments/Case-Study/v*/ | sort -V | tail -n 1)
+          if [ -z "$dir" ]; then
+            echo "No Assignments/Case-Study/v*/ directory found" >&2
+            exit 1
+          fi
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
+          echo "Using $dir"
+
+      - name: Run build.sh
+        working-directory: ${{ steps.version.outputs.dir }}
+        run: ./build.sh
+
+      - name: Run make test
+        working-directory: ${{ steps.version.outputs.dir }}
+        run: make test
