@@ -1,11 +1,8 @@
 // Arena Battle: combat mechanics (issue #2)
 //
-// YOUR TURN: every function marked TODO is a stub that compiles but returns
-// a placeholder. `make test` runs tests/test_combat.c, which fails until each
-// one follows its rules below. Work top to bottom; each one is a few lines.
-//
-// The game already calls these (battle.c), so once the tests pass the game
-// plays with misses, crits, no-draw fights and the tea party.
+// Accuracy, dodge, crits, death, stalemates (the tea party), nuke() and the
+// growable round log. battle.c calls these every round; tests/test_combat.c
+// checks each one.
 
 #include <stdlib.h>
 #include <ctype.h>
@@ -13,17 +10,40 @@
 
 #include "combat.h"
 
+// Keeps value inside [low, high].
+static double clamp(double value, double low, double high)
+{
+    if (value < low)
+    {
+        return low;
+    }
+    if (value > high)
+    {
+        return high;
+    }
+    return value;
+}
+
+// Damage after a crit: damage * (1 + bonus%). Done in double, truncated to int.
+static int critHit(int damage, double critDamage)
+{
+    return (int)(damage * (1.0 + critDamage / 100.0));
+}
+
+// The most a hit can do: the crit value if crits are possible, else the base.
+static int biggestHit(int damage, double critChance, double critDamage)
+{
+    return critChance > 0.0 ? critHit(damage, critDamage) : damage;
+}
+
 /**
  * @brief accuracy = 0.70 + weight / 300.0, kept between 0.0 and 1.0.
  *        Mage (60) -> 0.90, Warrior (90) -> 1.00.
  */
 void setAccuracy(double *accuracy, int weight)
 {
-    // TODO
-    // - Why does `weight / 300` (no .0) give 0 for every weight under 300?
-    // - "kept between 0.0 and 1.0": what should weight 150 give?
-    (void)accuracy;
-    (void)weight;
+    // weight / 300.0, not / 300: integer division would give 0 below 300
+    *accuracy = clamp(0.70 + weight / 300.0, 0.0, 1.0);
 }
 
 /**
@@ -32,9 +52,7 @@ void setAccuracy(double *accuracy, int weight)
  */
 void setDodgeChance(double *dodgeChance, int weight)
 {
-    // TODO: same shape as setAccuracy. What does weight 120 give before clamping?
-    (void)dodgeChance;
-    (void)weight;
+    *dodgeChance = clamp((100 - weight) / 200.0, 0.0, 0.5);
 }
 
 /**
@@ -42,9 +60,7 @@ void setDodgeChance(double *dodgeChance, int weight)
  */
 void setCritChance(double *critChance, double chance)
 {
-    // TODO: you're writing through a pointer. Which do you assign to: critChance or *critChance?
-    (void)critChance;
-    (void)chance;
+    *critChance = clamp(chance, 0.0, 1.0);
 }
 
 /**
@@ -52,28 +68,23 @@ void setCritChance(double *critChance, double chance)
  */
 void setCritDamage(double *critDamage, double percent)
 {
-    // TODO
-    (void)critDamage;
-    (void)percent;
+    *critDamage = percent < 0.0 ? 0.0 : percent;
 }
 
 /** See combat.h for the full contract. */
 int attackCrit(int damage, double hitChance, double critChance, double critDamage,
                double hitRoll, double critRoll)
 {
-    // TODO
-    // 1. Miss first: if the hit doesn't land, the crit roll doesn't matter.
-    // 2. Crit damage is damage * (1 + critDamage / 100). Work in double,
-    //    then convert to int at the end. Crit of 15 at +100%: 30.
-    // 3. Why do the rolls come in as parameters instead of calling
-    //    randomRoll() in here? (Look at how tests/test_combat.c calls this.)
-    (void)damage;
-    (void)hitChance;
-    (void)critChance;
-    (void)critDamage;
-    (void)hitRoll;
-    (void)critRoll;
-    return 0;
+    // Rolls come in as parameters so tests can pick them; battle.c passes randomRoll().
+    if (hitRoll >= hitChance)
+    {
+        return MISSED; // a miss can't crit
+    }
+    if (critRoll < critChance)
+    {
+        return critHit(damage, critDamage);
+    }
+    return damage;
 }
 
 /**
@@ -82,10 +93,7 @@ int attackCrit(int damage, double hitChance, double critChance, double critDamag
  */
 int dead(int health)
 {
-    // TODO: one line. battleWinner() and the round loop in battle.c call this,
-    // so the "< vs <=" disagreement from before can't come back.
-    (void)health;
-    return 0;
+    return health <= RESIGN_HEALTH;
 }
 
 /**
@@ -101,12 +109,11 @@ int dead(int health)
  */
 int isStalemate(Mage *m, Warrior *w)
 {
-    // TODO
-    // - A small helper for "biggest possible hit" saves writing the crit math twice.
-    // - Only one side blocked is NOT a stalemate: the other side still wins.
-    (void)m;
-    (void)w;
-    return 0;
+    int mageBlocked = m->mMana < SPELL_COST ||
+                      biggestHit(m->spellPower, m->critChance, m->critDamage) <= w->defence;
+    int warriorBlocked = biggestHit(w->attack, w->critChance, w->critDamage) <= m->defence;
+
+    return mageBlocked && warriorBlocked; // one side blocked: the other still wins
 }
 
 /**
@@ -117,11 +124,10 @@ int isStalemate(Mage *m, Warrior *w)
  */
 char teaPartyWinner(char playerSide, int chosenCup, int poisonedCup)
 {
-    // TODO: man 3 toupper. Write it so 'm' and 'M' both work.
-    (void)playerSide;
-    (void)chosenCup;
-    (void)poisonedCup;
-    return 0;
+    char player = (char)toupper((unsigned char)playerSide);
+    char other = (player == 'M') ? 'W' : 'M';
+
+    return (chosenCup == poisonedCup) ? other : player;
 }
 
 /**
@@ -130,10 +136,10 @@ char teaPartyWinner(char playerSide, int chosenCup, int poisonedCup)
  */
 void nuke(Mage *m, Warrior *w)
 {
-    // TODO: reuse mageTakeDamage / warriorTakeDamage (battle.c) instead of
-    // setting health directly. What does defence do against 9999999?
-    (void)m;
-    (void)w;
+    // Defence is subtracted first, but 9999999 is far beyond any defence,
+    // and TakeDamage caps the damage at current health, so both end at 0.
+    mageTakeDamage(&m->mHealth, m->defence, NUKE_DAMAGE);
+    warriorTakeDamage(&w->wHealth, w->defence, NUKE_DAMAGE);
 }
 
 /**
@@ -145,14 +151,21 @@ void nuke(Mage *m, Warrior *w)
  */
 BattleRound *growLogs(BattleRound *logs, int *capacity)
 {
-    // TODO: man 3 realloc
-    // - What size do you grow to when *capacity is 0? (MAX_ROUNDS is a good start.)
-    // - Why is `logs = realloc(logs, ...)` a memory leak when realloc fails?
-    // - realloc doesn't zero the new part. man 3 memset, and work out the
-    //   address of the first new slot.
-    (void)logs;
-    (void)capacity;
-    return NULL;
+    int oldCapacity = *capacity;
+    int newCapacity = (oldCapacity == 0) ? MAX_ROUNDS : oldCapacity * 2;
+
+    // Keep realloc's result in a new pointer: on failure it returns NULL and
+    // the old block is still ours (and still the caller's to free).
+    BattleRound *bigger = realloc(logs, (size_t)newCapacity * sizeof(BattleRound));
+    if (bigger == NULL)
+    {
+        return NULL;
+    }
+
+    // realloc doesn't zero the new part; totalOf adds every slot.
+    memset(bigger + oldCapacity, 0, (size_t)(newCapacity - oldCapacity) * sizeof(BattleRound));
+    *capacity = newCapacity;
+    return bigger;
 }
 
 // ---------- Already written ----------
