@@ -69,6 +69,7 @@ void levelUpMage(Mage *m, int levels)
     m->mHealth += MAGE_LEVEL_HP * levels;
     m->maxHealth += MAGE_LEVEL_HP * levels;
     m->mMana += MAGE_LEVEL_MANA * levels;
+    m->maxMana += MAGE_LEVEL_MANA * levels;
     m->spellPower += MAGE_LEVEL_POWER * levels;
     m->defence += LEVEL_DEFENCE * levels;
 }
