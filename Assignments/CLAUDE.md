@@ -24,8 +24,11 @@ short (minimal sidebar reading).
 
 - Every PR or issue Claude creates gets a "📘 Concepts" comment explaining the
   core technical idea(s) in it (e.g. what `assert.h` does, include guards).
-- Keep it minimal: mostly short prose and bullets. At most 1-2 code blocks,
-  3 only if absolutely necessary.
+- Keep every issue, PR body and comment succinct; no walls of text.
+  - Issue / PR body: one-line summary, `Closes #N`, at most 5 short bullets
+    of what changed, one line on how it was tested.
+  - 📘 Concepts comment: 2-4 bullets, one line each, at most one small code
+    block.
 - Link back to the user's own earlier code when it shows the same idea
   (e.g. "you used `assert` in Wk16/names.c").
 

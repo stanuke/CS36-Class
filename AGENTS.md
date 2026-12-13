@@ -54,7 +54,8 @@ the one to work in: always use the highest version.
   Add or update tests for anything you build.
 - Work from GitHub issues. For a new idea, open an issue first (what, why,
   "Done when" checklist, size) so other agents can see it and not duplicate it.
-- Explain what you built in the PR so the student can follow and present it.
+- Explain what you built in the PR so the student can follow and present it,
+  but keep it short (see the length rules in `Assignments/CLAUDE.md`).
   The 📘 Concepts comment is where the C ideas get taught.
 
 ## Arena Battle quick facts
