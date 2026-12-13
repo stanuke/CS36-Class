@@ -139,22 +139,128 @@ int readTally(const char *path, const char *name)
     return tally;
 }
 
-/**
- * @brief Copies an open file to the screen, character by character.
- * @return 0 on success, 1 if fp is NULL.
- */
-int printLogs(FILE *fp)
+// One row of results.csv
+typedef struct
 {
-    if (fp == NULL)
-    {
-        fprintf(stderr, "printLogs: no file to print\n");
-        return 1;
-    }
+    char winner[MAX_LENGTH];
+    char loser[2 * MAX_LENGTH]; // a draw stores "mage/warrior" here
+    int winnerHP;
+    int loserHP;
+    int rounds;
+    int bonus;
+} ResultRow;
 
-    int c; // int, not char, so EOF (-1) can't be mistaken for a real byte
-    while ((c = fgetc(fp)) != EOF)
+// Reads the next valid row; skips lines that don't parse. 1 = got one, 0 = end.
+static int nextResult(FILE *fp, ResultRow *r)
+{
+    char line[128];
+    while (fgets(line, sizeof(line), fp) != NULL)
     {
-        putchar(c);
+        if (sscanf(line, "%19[^,],%39[^,],%d,%d,%d,%d", r->winner, r->loser,
+                   &r->winnerHP, &r->loserHP, &r->rounds, &r->bonus) == 6)
+        {
+            return 1;
+        }
     }
     return 0;
+}
+
+#define SUMMARY_LINE "+-----+---------------------+---------------------+-----------+----------+--------+-------+\n"
+#define ROUNDS_LINE "+-------+-------------+----------------+\n"
+
+static void printSummaryTable(FILE *results)
+{
+    ResultRow r;
+    int n = 0;
+
+    printf(SUMMARY_LINE);
+    printf("| %-3s | %-19s | %-19s | %-9s | %-8s | %-6s | %-5s |\n",
+           "#", "Winner", "Loser", "Winner HP", "Loser HP", "Rounds", "Bonus");
+    printf(SUMMARY_LINE);
+    while (nextResult(results, &r))
+    {
+        printf("| %-3d | %-19.19s | %-19.19s | %-9d | %-8d | %-6d | %-5d |\n",
+               ++n, r.winner, r.loser, r.winnerHP, r.loserHP, r.rounds, r.bonus);
+    }
+    printf(SUMMARY_LINE);
+}
+
+// Prints the next `count` rows of rounds.csv as one battle's table.
+static void printRoundTable(FILE *rounds, int count)
+{
+    char line[128];
+    int mageTotal = 0;
+    int warriorTotal = 0;
+
+    printf(ROUNDS_LINE);
+    printf("| %-5s | %-11s | %-14s |\n", "Round", "Mage dmg", "Warrior dmg");
+    printf(ROUNDS_LINE);
+    for (int i = 0; i < count && fgets(line, sizeof(line), rounds) != NULL; i++)
+    {
+        int round, mageDamage, warriorDamage;
+        if (sscanf(line, "%d,%d,%d", &round, &mageDamage, &warriorDamage) == 3)
+        {
+            printf("| %-5d | %-11d | %-14d |\n", round, mageDamage, warriorDamage);
+            mageTotal += mageDamage;
+            warriorTotal += warriorDamage;
+        }
+    }
+    printf(ROUNDS_LINE);
+    printf("| %-5s | %-11d | %-14d |\n", "Total", mageTotal, warriorTotal);
+    printf(ROUNDS_LINE);
+}
+
+/** See logs.h. */
+int printHistory(FILE *results, FILE *rounds)
+{
+    if (results == NULL)
+    {
+        return -1;
+    }
+
+    char header[128];
+    if (fgets(header, sizeof(header), results) == NULL)
+    {
+        return 0; // empty file: no battles
+    }
+    long firstRow = ftell(results); // where the data starts, to read it twice
+
+    printf("\n=================== Battle History (%s) ===================\n", RESULTS_FILE);
+    printSummaryTable(results);
+
+    // rounds.csv has no battle number: battle N owns the next `rounds` rows,
+    // in the same order the battles appear in results.csv.
+    if (rounds != NULL && fgets(header, sizeof(header), rounds) == NULL)
+    {
+        rounds = NULL;
+    }
+
+    fseek(results, firstRow, SEEK_SET);
+    ResultRow r;
+    int n = 0;
+    while (nextResult(results, &r))
+    {
+        n++;
+        if (rounds == NULL)
+        {
+            continue;
+        }
+        if (strcmp(r.winner, DRAW_NAME) == 0)
+        {
+            printf("\nBattle %d: draw (%s), %d rounds\n", n, r.loser, r.rounds);
+        }
+        else
+        {
+            printf("\nBattle %d: %s beat %s, %d rounds\n", n, r.winner, r.loser, r.rounds);
+        }
+        if (r.rounds > 0)
+        {
+            printRoundTable(rounds, r.rounds);
+        }
+        else
+        {
+            printf("(ended before any blows: tea party or nuke)\n");
+        }
+    }
+    return n;
 }
