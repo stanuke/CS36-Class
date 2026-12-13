@@ -35,6 +35,15 @@ Zed wins! Bob resigns.
 +--------------+--------------------+--------------------+
 Zed's bonus point tally: 200
 
-=== Battle history (results.csv) ===
-winner,loser,winnerHP,loserHP,rounds,bonusPts
-Zed,Bob,100,0,0,200
+Run "./arena history" to see every saved battle.
+$ arena history
+
+=================== Battle History (results.csv) ===================
++-----+---------------------+---------------------+-----------+----------+--------+-------+
+| #   | Winner              | Loser               | Winner HP | Loser HP | Rounds | Bonus |
++-----+---------------------+---------------------+-----------+----------+--------+-------+
+| 1   | Zed                 | Bob                 | 100       | 0        | 0      | 200   |
++-----+---------------------+---------------------+-----------+----------+--------+-------+
+
+Battle 1: Zed beat Bob, 0 rounds
+(ended before any blows: tea party or nuke)

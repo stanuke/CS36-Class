@@ -90,7 +90,20 @@ static void testLogAndTally(void)
     fclose(f);
     assert(strcmp(buf, ROUNDS_HEADER "1,5,7\n2,9,2\n") == 0);
 
-    assert(printLogs(NULL) == 1);
+    assert(printHistory(NULL, NULL) == -1);
+
+    // two battles: 2 rounds then 1 round
+    f = fopen(TEST_RESULTS, "w");
+    fputs(RESULTS_HEADER "Ann,Bob,40,5,2,70\n" DRAW_NAME ",Ann/Bob,0,0,1,0\n", f);
+    fclose(f);
+    f = fopen(TEST_ROUNDS, "w");
+    fputs(ROUNDS_HEADER "1,5,7\n2,9,2\n1,0,0\n", f);
+    fclose(f);
+    FILE *res = fopen(TEST_RESULTS, "r");
+    FILE *rnd = fopen(TEST_ROUNDS, "r");
+    assert(printHistory(res, rnd) == 2);
+    fclose(res);
+    fclose(rnd);
 
     remove(TEST_RESULTS);
     remove(TEST_ROUNDS);

@@ -11,7 +11,7 @@
 # Repeatable output needs two things:
 #   - ARENA_SEED fixes every random roll (hits, crits, dodges, poison cup).
 #   - Each game runs in a fresh temp directory, so no old results.csv
-#     changes the bonus-point tally or the battle history it prints.
+#     changes the bonus-point tally or the history `arena history` prints.
 # Note: the seed gives the same rolls only with the same C library (glibc on
 # Linux and in CI). On macOS rand() differs, so run these in Linux/Docker.
 
@@ -43,7 +43,10 @@ for input in "${inputs[@]}"; do
 
     tmp="$(mktemp -d)"
     status=0
-    (cd "$tmp" && ARENA_SEED=$SEED "$ARENA" <"$input" >output.txt 2>&1) || status=$?
+    # play the game, then ask for the history tables (built from the CSVs it saved)
+    (cd "$tmp" && ARENA_SEED=$SEED "$ARENA" <"$input" >output.txt 2>&1 &&
+        echo '$ arena history' >>output.txt &&
+        "$ARENA" history >>output.txt 2>&1) || status=$?
     actual="$tmp/output.txt"
 
     if (( status != 0 )); then

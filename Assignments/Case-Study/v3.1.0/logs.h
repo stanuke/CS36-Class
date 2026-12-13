@@ -24,6 +24,14 @@ void logResult(FILE *fptr, Mage *m, Warrior *w, int rounds);
 
 //---------- Reading ----------
 int readTally(const char *path, const char *name);
-int printLogs(FILE *fp);
+
+/**
+ * @brief Prints every saved battle as tables: one summary table from
+ *        results.csv, then each battle's rounds from rounds.csv.
+ * @param results Open results.csv (read mode), or NULL.
+ * @param rounds  Open rounds.csv (read mode), or NULL to skip round tables.
+ * @return Number of battles printed, or -1 if results is NULL.
+ */
+int printHistory(FILE *results, FILE *rounds);
 
 #endif // LOGS_H
