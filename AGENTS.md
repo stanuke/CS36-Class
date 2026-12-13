@@ -34,7 +34,7 @@ GitHub: `stanuke/CS36-Class`, default branch `main`.
 | `Assignments/Case-Study/` | The main project, **Arena Battle** (a text battle game in C). |
 | `Assignments/Case-Study/v3.0.0/` | **All Arena Battle code lives here**: source, headers, `Makefile`, `build.sh`, `tests/`. |
 | `Assignments/Case-Study/older-versions/` | Old versions. Gitignored, local only. Ignore unless asked. |
-| `Agents/` | Agent guidance (tutoring style, concept-check template). |
+| `Agents/` | Agent guidance: tutoring style, concept-check template, `MERGING.md` (how to merge PRs and fix merge problems). |
 | `tmp/` | Scratch files. |
 
 If a newer `Case-Study/vX.Y.Z/` folder exists, it replaces `v3.0.0/` as
@@ -93,7 +93,9 @@ the one to work in: always use the highest version.
 - PR body includes `Closes #N`. After opening it, add a **📘 Concepts**
   comment (see `Assignments/CLAUDE.md`).
 - Never merge your own PR, and don't push to a branch another agent or the
-  student is working on. The student reviews and merges.
+  student is working on. The student reviews and merges, unless they ask an
+  agent to merge; then follow **`Agents/MERGING.md`** (one PR at a time,
+  conflicts resolved keeping both sides' intent, troubleshooting).
 - Delete a branch only after its PR is merged.
 - Don't push, force-push, close issues, or delete branches unless the user
   asked for it.
@@ -135,9 +137,7 @@ take an unassigned one, ask the user and add yourself here in your PR.
 
 | Issue | Owner | Branch | Notes |
 |---|---|---|---|
-| #2 Combat mechanics | **Claude Code** | `feat/2-combat-mechanics` | |
-| #8 CI: run tests on every PR | **Gemini (Antigravity)** | `ci/8-build-workflow` | Do first. Run `./build.sh` and `make test` in the newest version folder. |
-| #7 Terminal output (golden) test | **Gemini (Antigravity)** | `test/7-ui-golden` | Start after #8 merges. Fixed `ARENA_SEED`, fresh temp dir. Wire into `build.sh` and `make test`. |
+| _none open_ | | | All issues so far (#2–#8) are closed. |
 
 When an issue closes, remove its row in your next PR.
 
