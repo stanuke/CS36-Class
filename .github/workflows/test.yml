@@ -6,16 +6,26 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Install SDL2 development libraries
-        run: sudo apt-get update && sudo apt-get install -y libsdl2-dev pkg-config
+      - name: Install SDL2 and README test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libsdl2-dev pkg-config python3-markdown-it python3-pil
+          pkg-config --modversion sdl2
+
+      - name: Check local README links and images
+        run: /usr/bin/python3 .github/scripts/check_readme.py
 
       - name: Locate newest Arena Battle version
         id: version
@@ -33,16 +43,18 @@ jobs:
         working-directory: ${{ steps.version.outputs.dir }}
         run: ./build.sh
 
-      - name: Run make test
+      - name: Rebuild and test with Make
         working-directory: ${{ steps.version.outputs.dir }}
-        run: make test
+        run: make clean && make test
 
       - name: Smoke-test SDL2 graphics mode (dummy driver)
         working-directory: ${{ steps.version.outputs.dir }}
         run: |
-          if [ -x ./arena ] && pkg-config --exists sdl2; then
-            tmp=$(mktemp -d)
-            cp -r sprites "$tmp/"
-            (cd "$tmp" && SDL_VIDEODRIVER=dummy ARENA_GFX_FRAMES=5 "$OLDPWD/arena" < "$OLDPWD/tests/ui/input1.txt" >/dev/null)
-            rm -rf "$tmp"
-          fi
+          set -euo pipefail
+          game=$PWD
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          cp -r sprites "$tmp/"
+          cd "$tmp"
+          SDL_VIDEODRIVER=dummy ARENA_GFX_FRAMES=5 ARENA_SEED=7 \
+            timeout 20s "$game/arena" < "$game/tests/ui/input1.txt" >/dev/null
