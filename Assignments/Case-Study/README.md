@@ -1,8 +1,9 @@
 # Arena Battle
 
 A Mage vs Warrior battle game in C (the CS36 case study). You name both
-fighters and type their stats; they trade spells and attacks with
-accuracy, dodges and crits until one resigns. A stalemate ends in a
+fighters and type their stats, then play one side (or watch an
+auto-battle): each round you pick a spell or attack from a menu and the
+AI answers, with accuracy, dodges and crits, until one resigns. A stalemate ends in a
 poisoned tea party. Every battle is saved to CSV with a running
 bonus-point tally. Since v4.0.0 the fight plays in an SDL2 window with
 2-bit pixel sprites.
@@ -28,8 +29,10 @@ ARENA_SEED=42 ./arena --no-gfx   # same seed = same fight
 
 - **Graphics mode** needs SDL2 (`sudo apt-get install libsdl2-dev`).
   Without it `./arena` prints an error and exits; use `--no-gfx`.
-  Stats are typed in the terminal first, then the window opens:
-  SPACE/ENTER plays a round, ESC/Q or closing the window ends the fight.
+  Stats and your side are typed in the terminal first, then the window
+  opens: number keys pick a move from the text box, SPACE/ENTER plays a
+  round when there's nothing to pick (auto-battle, or out of
+  mana/stamina), ESC/Q or closing the window ends the fight.
   Sprites load from `./sprites`, so run it from `v5.0.0/`.
 - `ARENA_GFX_FRAMES=<n>` closes the window after n frames (CI uses it with
   `SDL_VIDEODRIVER=dummy`).
@@ -43,11 +46,14 @@ ARENA_SEED=42 ./arena --no-gfx   # same seed = same fight
 | `main.c` | Parses arguments, seeds `rand()`, runs one battle, saves it |
 | `battle.c/.h` | Fighter structs, stat prompts, rounds, battle report |
 | `combat.c/.h` | Accuracy, dodge, crits, death, stalemate/tea party, nuke, log growth |
+| `moves.c/.h` | Move table (cost, power), known moves, the AI's move choice |
+| `turn.c/.h` | Side picker, move menu, playing a move, stamina refill |
 | `logs.c/.h` | CSV logging, bonus tally, `arena history` tables |
 | `gfx.c/.h` | Software framebuffer and raster primitives |
 | `sprite2b.c/.h` | 2-bit (4-color) sprite loader and blitter |
-| `scene.c/.h` | Battle scene: background, bobbing fighters, HP/mana bars |
-| `present_sdl.c/.h` | SDL2 window that shows the scene and plays rounds |
+| `scene.c/.h` | Battle scene: background, bobbing fighters, HP/mana/stamina bars, text box |
+| `font.c/.h` | 3x5 pixel font for the window's text box |
+| `present_sdl.c/.h` | SDL2 window: shows the scene, the move menu, plays rounds |
 | `present_ppm.c/.h` | Saves a framebuffer as a PPM image (tests, snapshots) |
 | `sprites/` | `<class>/idle.txt` sprite grids |
 | `tests/` | `test_*.c` unit tests; `ui/` terminal golden tests |

@@ -5,7 +5,35 @@ All notable changes to Arena Battle. Format follows
 `vX.Y.Z` (see "Versioning" in [`AGENTS.md`](../../AGENTS.md)). Each version
 is a GitHub release tagged with its folder name.
 
-## [v4.0.0] - Unreleased
+## [v5.0.0] - Unreleased
+
+MAJOR: the game is turn-based; the player picks moves instead of
+watching an auto-battle (#31, first part of epic #36).
+
+### Added
+- Side picker after character creation: play the mage, the warrior, or
+  `a` for the old auto-battle (#31).
+- Move table (`moves.c`): Arcane Bolt (10 mana), Fireball (25 mana,
+  180%), Swing (free), Heavy Strike (20 stamina, 160%). A numbered menu
+  shows cost and damage; bad or unaffordable picks re-prompt (#31).
+- AI picks its strongest affordable move (`aiChooseMove`) (#31).
+- Warrior stamina (50 max, +10 per round), shown in the stats table and
+  as an orange bar in the window (#31).
+- SDL2 window: bottom text box with a 3x5 pixel font (`font.c`); number
+  keys pick moves (#31).
+
+### Changed
+- Stalemate counts every known move (stamina refills; mana doesn't) (#31).
+- A stalemate in the window now goes to the tea party in the terminal
+  after the window closes (#31).
+- `simulateRounds()` and `teaParty()` take the player's side (#31).
+
+### Fixed
+- The window passed two `randomRoll()` calls as arguments of one call, so
+  the same seed could replay a different fight on another compiler; text
+  and window now share `mageTurn()`/`warriorTurn()` (#31).
+
+## [v4.0.0] - 2026-12-13
 
 MAJOR: the default way to play changed (an SDL2 window instead of the
 terminal). Lands as one stack: #25, #26 and #27 must merge together so
