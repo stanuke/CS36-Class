@@ -5,6 +5,26 @@ All notable changes to Arena Battle. Format follows
 `vX.Y.Z` (see "Versioning" in [`AGENTS.md`](../../AGENTS.md)). Each version
 is a GitHub release tagged with its folder name.
 
+## [v5.1.0] - Unreleased
+
+MINOR: learnable skills with rarity tiers (#32, part 2 of epic #36).
+
+### Added
+- 30 skills (3 per tier per class) in the move table, with rarity
+  Common/Uncommon/Rare/Epic/Legendary and an effect: burn (20% of the hit
+  for 3 rounds), stun (skip the next move; can't be stunned two rounds
+  running) or lifesteal (heal 50% of the damage) (#32).
+- After each round each tier shows up with its chance (40/20/8/3/1%);
+  up to 3 offers, rarest first. The player learns 1 or skips (`0`), the
+  AI takes the rarest/strongest (`skills.c`) (#32).
+- Menus show rarity and effect, e.g. `[RARE] Frost Lance ... stun`; the
+  window shows offers in its text box (#32).
+- Fighters keep their starting health (`maxHealth`) and a `Status`
+  (burn, stun) shown as `[burning]` / `[stunned]` (#32).
+
+### Changed
+- A fighter knows at most 9 moves (number keys 1-9) (#32).
+
 ## [v5.0.0] - Unreleased
 
 MAJOR: the game is turn-based; the player picks moves instead of

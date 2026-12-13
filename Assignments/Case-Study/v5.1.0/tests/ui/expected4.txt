@@ -10,97 +10,150 @@ Play as (m)age, (w)arrior, or (a)uto-battle?
 +-----------------------------+-----------------------------+
 | Mage: Merlin                | Warrior: Conan              |
 +-----------------------------+-----------------------------+
-| HP: 220                     | HP: 120                     |
+| HP: 220                     | HP: 250                     |
 | Defence: 12                 | Defence: 5                  |
 | Spell Power: 30             | Attack: 25                  |
-| Mana: 100                   | Stamina: 50                 |
+| Mana: 200                   | Stamina: 50                 |
 | Accuracy: 0.90              | Accuracy: 1.00              |
 | Dodge: 0.20                 | Dodge: 0.05                 |
 +-----------------------------+-----------------------------+
 
 --- Round 1 ---
 
-Your move, Merlin (mana 100):
-  1) Arcane Bolt     10 mana     ~30 dmg
-  2) Fireball        25 mana     ~54 dmg
+Your move, Merlin (mana 200):
+  1) [COMMON]    Arcane Bolt      10 mana     ~30  
+  2) [COMMON]    Fireball         25 mana     ~54  
 Pick a move (1-2): Pick a move (1-2): Pick a move (1-2): Merlin casts Fireball... and Conan dodges it!
 Conan uses Heavy Strike! CRITICAL HIT! Merlin blocks some of it and takes 68 damage.
-  Merlin              (Mage)    Health: 152  Mana: 75
-  Conan               (Warrior) Health: 120  Stamina: 40
+  Merlin              (Mage)    Health: 152  Mana: 175
+  Conan               (Warrior) Health: 250  Stamina: 40
+
+New skills for Merlin:
+  1) [RARE]      Soul Drain       20 mana     ~48   lifesteal
+  0) Skip
+Learn which? (0-1): Merlin learns [RARE] Soul Drain!
+Conan learns [COMMON] Jab!
 
 --- Round 2 ---
 
-Your move, Merlin (mana 75):
-  1) Arcane Bolt     10 mana     ~30 dmg
-  2) Fireball        25 mana     ~54 dmg
-Pick a move (1-2): Merlin casts Fireball... and Conan dodges it!
+Your move, Merlin (mana 175):
+  1) [COMMON]    Arcane Bolt      10 mana     ~30  
+  2) [COMMON]    Fireball         25 mana     ~54  
+  3) [RARE]      Soul Drain       20 mana     ~48   lifesteal
+Pick a move (1-3): Merlin casts Soul Drain! Conan blocks some of it and takes 43 damage.
+Merlin drains 21 health.
 Conan uses Heavy Strike! Merlin blocks some of it and takes 28 damage.
-  Merlin              (Mage)    Health: 124  Mana: 50
-  Conan               (Warrior) Health: 120  Stamina: 30
+  Merlin              (Mage)    Health: 145  Mana: 155
+  Conan               (Warrior) Health: 207  Stamina: 30
+
+New skills for Merlin:
+  1) [COMMON]    Frost Shard      12 mana     ~34  
+  0) Skip
+Learn which? (0-1): Merlin learns [COMMON] Frost Shard!
 
 --- Round 3 ---
 
-Your move, Merlin (mana 50):
-  1) Arcane Bolt     10 mana     ~30 dmg
-  2) Fireball        25 mana     ~54 dmg
-Pick a move (1-2): Merlin casts Fireball! Conan blocks some of it and takes 49 damage.
+Your move, Merlin (mana 155):
+  1) [COMMON]    Arcane Bolt      10 mana     ~30  
+  2) [COMMON]    Fireball         25 mana     ~54  
+  3) [RARE]      Soul Drain       20 mana     ~48   lifesteal
+  4) [COMMON]    Frost Shard      12 mana     ~34  
+Pick a move (1-4): Merlin casts Frost Shard! Conan blocks some of it and takes 29 damage.
 Conan uses Heavy Strike... and Merlin dodges it!
-  Merlin              (Mage)    Health: 124  Mana: 25
-  Conan               (Warrior) Health: 71   Stamina: 20
+  Merlin              (Mage)    Health: 145  Mana: 143
+  Conan               (Warrior) Health: 178  Stamina: 20
 
 --- Round 4 ---
 
-Your move, Merlin (mana 25):
-  1) Arcane Bolt     10 mana     ~30 dmg
-  2) Fireball        25 mana     ~54 dmg
-Pick a move (1-2): Merlin casts Fireball! Conan blocks some of it and takes 49 damage.
+Your move, Merlin (mana 143):
+  1) [COMMON]    Arcane Bolt      10 mana     ~30  
+  2) [COMMON]    Fireball         25 mana     ~54  
+  3) [RARE]      Soul Drain       20 mana     ~48   lifesteal
+  4) [COMMON]    Frost Shard      12 mana     ~34  
+Pick a move (1-4): Merlin casts Arcane Bolt! Conan blocks some of it and takes 25 damage.
 Conan uses Heavy Strike! Merlin blocks some of it and takes 28 damage.
-  Merlin              (Mage)    Health: 96   Mana: 0
-  Conan               (Warrior) Health: 22   Stamina: 10
+  Merlin              (Mage)    Health: 117  Mana: 133
+  Conan               (Warrior) Health: 153  Stamina: 10
+
+New skills for Merlin:
+  1) [RARE]      Frost Lance      20 mana     ~51   stun
+  0) Skip
+Learn which? (0-1): Merlin learns [RARE] Frost Lance!
 
 --- Round 5 ---
-Merlin has run out of mana and cannot attack.
-Conan uses Swing! Merlin blocks some of it and takes 13 damage.
-  Merlin              (Mage)    Health: 83   Mana: 0
-  Conan               (Warrior) Health: 22   Stamina: 20
+
+Your move, Merlin (mana 133):
+  1) [COMMON]    Arcane Bolt      10 mana     ~30  
+  2) [COMMON]    Fireball         25 mana     ~54  
+  3) [RARE]      Soul Drain       20 mana     ~48   lifesteal
+  4) [COMMON]    Frost Shard      12 mana     ~34  
+  5) [RARE]      Frost Lance      20 mana     ~51   stun
+Pick a move (1-5): Merlin casts Frost Lance! Conan blocks some of it and takes 46 damage.
+Conan is stunned!
+Conan is stunned and loses the turn!
+  Merlin              (Mage)    Health: 117  Mana: 113
+  Conan               (Warrior) Health: 107  Stamina: 20
 
 --- Round 6 ---
-Merlin has run out of mana and cannot attack.
-Conan uses Heavy Strike! Merlin blocks some of it and takes 28 damage.
-  Merlin              (Mage)    Health: 55   Mana: 0
-  Conan               (Warrior) Health: 22   Stamina: 10
+
+Your move, Merlin (mana 113):
+  1) [COMMON]    Arcane Bolt      10 mana     ~30  
+  2) [COMMON]    Fireball         25 mana     ~54  
+  3) [RARE]      Soul Drain       20 mana     ~48   lifesteal
+  4) [COMMON]    Frost Shard      12 mana     ~34  
+  5) [RARE]      Frost Lance      20 mana     ~51   stun
+Pick a move (1-5): Pick a move (1-5): Merlin casts Frost Lance! Conan blocks some of it and takes 46 damage.
+Conan shrugs off the stun.
+Conan uses Heavy Strike... and Merlin dodges it!
+  Merlin              (Mage)    Health: 117  Mana: 93
+  Conan               (Warrior) Health: 61   Stamina: 10
 
 --- Round 7 ---
-Merlin has run out of mana and cannot attack.
-Conan uses Swing! CRITICAL HIT! Merlin blocks some of it and takes 38 damage.
-  Merlin              (Mage)    Health: 17   Mana: 0
-  Conan               (Warrior) Health: 22   Stamina: 20
+
+Your move, Merlin (mana 93):
+  1) [COMMON]    Arcane Bolt      10 mana     ~30  
+  2) [COMMON]    Fireball         25 mana     ~54  
+  3) [RARE]      Soul Drain       20 mana     ~48   lifesteal
+  4) [COMMON]    Frost Shard      12 mana     ~34  
+  5) [RARE]      Frost Lance      20 mana     ~51   stun
+Pick a move (1-5): Pick a move (1-5): Merlin casts Soul Drain! Conan blocks some of it and takes 43 damage.
+Merlin drains 21 health.
+Conan uses Jab! Merlin blocks some of it and takes 15 damage.
+  Merlin              (Mage)    Health: 123  Mana: 73
+  Conan               (Warrior) Health: 18   Stamina: 15
 
 --- Round 8 ---
-Merlin has run out of mana and cannot attack.
-Conan uses Heavy Strike! Merlin blocks some of it and takes 17 damage.
-  Merlin              (Mage)    Health: 0    Mana: 0
-  Conan               (Warrior) Health: 22   Stamina: 10
 
-Conan wins! Merlin resigns.
+Your move, Merlin (mana 73):
+  1) [COMMON]    Arcane Bolt      10 mana     ~30  
+  2) [COMMON]    Fireball         25 mana     ~54  
+  3) [RARE]      Soul Drain       20 mana     ~48   lifesteal
+  4) [COMMON]    Frost Shard      12 mana     ~34  
+  5) [RARE]      Frost Lance      20 mana     ~51   stun
+Pick a move (1-5): Pick a move (1-5): Merlin casts Soul Drain! Conan blocks some of it and takes 18 damage.
+Merlin drains 9 health.
+  Merlin              (Mage)    Health: 132  Mana: 53
+  Conan               (Warrior) Health: 0    Stamina: 25
+
+Merlin wins! Conan resigns.
 
 ================== Battle Report ==================
 +--------------+--------------------+--------------------+
 | Round        | Merlin             | Conan              |
 +--------------+--------------------+--------------------+
 | 1            | 0                  | 68                 |
-| 2            | 0                  | 28                 |
-| 3            | 49                 | 0                  |
-| 4            | 49                 | 28                 |
-| 5            | 0                  | 13                 |
-| 6            | 0                  | 28                 |
-| 7            | 0                  | 38                 |
-| 8            | 0                  | 17                 |
+| 2            | 43                 | 28                 |
+| 3            | 29                 | 0                  |
+| 4            | 25                 | 28                 |
+| 5            | 46                 | 0                  |
+| 6            | 46                 | 0                  |
+| 7            | 43                 | 15                 |
+| 8            | 18                 | 0                  |
 +--------------+--------------------+--------------------+
-| Total damage | 98                 | 220                |
-| Biggest hit  | 49                 | 68                 |
+| Total damage | 250                | 139                |
+| Biggest hit  | 46                 | 68                 |
 +--------------+--------------------+--------------------+
-Conan's bonus point tally: 44
+Merlin's bonus point tally: 264
 
 Run "./arena history" to see every saved battle.
 $ arena history
@@ -109,21 +162,21 @@ $ arena history
 +-----+---------------------+---------------------+-----------+----------+--------+-------+
 | #   | Winner              | Loser               | Winner HP | Loser HP | Rounds | Bonus |
 +-----+---------------------+---------------------+-----------+----------+--------+-------+
-| 1   | Conan               | Merlin              | 22        | 0        | 8      | 44    |
+| 1   | Merlin              | Conan               | 132       | 0        | 8      | 264   |
 +-----+---------------------+---------------------+-----------+----------+--------+-------+
 
-Battle 1: Conan beat Merlin, 8 rounds
+Battle 1: Merlin beat Conan, 8 rounds
 +-------+-------------+----------------+
 | Round | Mage dmg    | Warrior dmg    |
 +-------+-------------+----------------+
 | 1     | 0           | 68             |
-| 2     | 0           | 28             |
-| 3     | 49          | 0              |
-| 4     | 49          | 28             |
-| 5     | 0           | 13             |
-| 6     | 0           | 28             |
-| 7     | 0           | 38             |
-| 8     | 0           | 17             |
+| 2     | 43          | 28             |
+| 3     | 29          | 0              |
+| 4     | 25          | 28             |
+| 5     | 46          | 0              |
+| 6     | 46          | 0              |
+| 7     | 43          | 15             |
+| 8     | 18          | 0              |
 +-------+-------------+----------------+
-| Total | 98          | 220            |
+| Total | 250         | 139            |
 +-------+-------------+----------------+

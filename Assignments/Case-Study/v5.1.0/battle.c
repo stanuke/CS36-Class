@@ -24,6 +24,7 @@ void mageInit(Mage *m)
     m->mMana = mageInitMana();
     m->spellPower = mageInitSpellPower();
     m->defence = mageInitDefense();
+    m->maxHealth = m->mHealth;
     printf("\n");
 }
 
@@ -39,6 +40,7 @@ void warriorInit(Warrior *w)
     w->wHealth = warriorInitHealth();
     w->attack = warriorInitAttack();
     w->defence = warriorInitDefense();
+    w->maxHealth = w->wHealth;
     printf("\n");
 }
 
@@ -185,9 +187,16 @@ int simulateRounds(int roundNum, BattleRound **logs, int *capacity, Mage *m, War
             round->warriorDamage =
                 warriorTurn(m, w, chooseMove(CLASS_WARRIOR, playerSide, m, w));
         }
-        regenStamina(w);
+        endRound(m, w, round);
         displayStats(m, w);
         roundNum++;
+
+        // Both still standing: each side may learn a new skill (issue #32)
+        if (!dead(m->mHealth) && !dead(w->wHealth))
+        {
+            offerSkills(CLASS_MAGE, playerSide, m, w);
+            offerSkills(CLASS_WARRIOR, playerSide, m, w);
+        }
     }
     return roundNum;
 }
@@ -268,10 +277,12 @@ void biggestOf(BattleRound *logs, int rounds, int *mLargest, int *wLargest)
 
 void displayStats(Mage *m, Warrior *w)
 {
-    printf("  %-19.19s (Mage)    Health: %-4d Mana: %d\n",
-           m->mName, m->mHealth, m->mMana);
-    printf("  %-19.19s (Warrior) Health: %-4d Stamina: %d\n",
-           w->wName, w->wHealth, w->stamina);
+    printf("  %-19.19s (Mage)    Health: %-4d Mana: %d%s%s\n",
+           m->mName, m->mHealth, m->mMana,
+           m->status.burnTurns > 0 ? " [burning]" : "", m->status.stunned ? " [stunned]" : "");
+    printf("  %-19.19s (Warrior) Health: %-4d Stamina: %d%s%s\n",
+           w->wName, w->wHealth, w->stamina,
+           w->status.burnTurns > 0 ? " [burning]" : "", w->status.stunned ? " [stunned]" : "");
 }
 
 char battleWinner(Mage *m, Warrior *w)

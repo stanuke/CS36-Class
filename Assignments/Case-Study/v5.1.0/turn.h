@@ -6,6 +6,7 @@
 
 #include "battle.h"
 #include "moves.h"
+#include "skills.h"
 
 //---------- Setup ----------
 /**
@@ -22,6 +23,10 @@ int resourceOf(char cls, const Mage *m, const Warrior *w);
 int basePowerOf(char cls, const Mage *m, const Warrior *w);
 // "mana" or "stamina"
 const char *resourceName(char cls);
+// The fighter's burn/stun status
+const Status *statusOf(char cls, const Mage *m, const Warrior *w);
+// "[COMMON]" ... "[LEGENDARY]"
+const char *rarityTag(Rarity r);
 
 //---------- Choosing ----------
 // The AI's move for that side (aiChooseMove on the fighter's known moves).
@@ -39,13 +44,41 @@ int chooseMove(char cls, char playerSide, const Mage *m, const Warrior *w);
 //---------- Playing ----------
 /**
  * @brief The mage uses move (NO_MOVE: out of mana, says so): pays the
- *        cost, rolls hit and crit, damages the warrior, prints it.
+ *        cost, rolls hit and crit, damages the warrior, applies the
+ *        move's effect, prints it. A stunned mage loses the move instead.
  * @return Damage the warrior actually took.
  */
 int mageTurn(Mage *m, Warrior *w, int move);
 // Same for the warrior's move against the mage.
 int warriorTurn(Mage *m, Warrior *w, int move);
-// End of round: the warrior gets STAMINA_REGEN stamina back (up to max).
+// The warrior gets STAMINA_REGEN stamina back (up to max).
 void regenStamina(Warrior *w);
+
+/**
+ * @brief A move's effect after it hit (nothing if hit == MISSED): burn and
+ *        stun go on the defender's status, lifesteal heals the attacker by
+ *        LIFESTEAL_PCT% of taken, never above attackerMax (if > 0).
+ */
+void applyEffect(Effect effect, int hit, int taken, const char *attackerName,
+                 int *attackerHealth, int attackerMax, const char *defenderName,
+                 Status *defender);
+// One round of burn: loses burnDamage (no defence), one turn fewer. Returns the damage.
+int burnTick(const char *name, int *health, Status *status);
+// End of round: burn ticks (counted for the side that set the fire), stamina
+// refill, and stun cooldowns count down (a stunned fighter can't be stunned
+// again the round after it lost a turn).
+void endRound(Mage *m, Warrior *w, BattleRound *round);
+
+//---------- Learning skills (issue #32) ----------
+// Rolls this round's skill offers for one side (0 if its move list is full).
+int rollSkillOffers(char cls, const Mage *m, const Warrior *w, int offers[MAX_OFFERS]);
+// Adds the skill to that side's moves and says so.
+void learnSkill(char cls, Mage *m, Warrior *w, int id);
+/**
+ * @brief After a round: rolls offers for cls; the player picks one or 0 to
+ *        skip from a menu, the AI takes aiPickOffer().
+ * @return The skill learned, or NO_MOVE.
+ */
+int offerSkills(char cls, char playerSide, Mage *m, Warrior *w);
 
 #endif // TURN_H

@@ -8,6 +8,7 @@
 #include <stdio.h>
 
 #include "combat.h"
+#include "skills.h"
 #include "turn.h"
 
 char askPlayerSide(void)
@@ -42,6 +43,18 @@ static int movesFor(char cls, const Mage *m, const Warrior *w, int out[MAX_KNOWN
     return knownMoves(cls, w->moves, w->moveCount, out);
 }
 
+const Status *statusOf(char cls, const Mage *m, const Warrior *w)
+{
+    return cls == CLASS_MAGE ? &m->status : &w->status;
+}
+
+const char *rarityTag(Rarity r)
+{
+    static const char *TAGS[RARITY_COUNT] = {"[COMMON]", "[UNCOMMON]", "[RARE]", "[EPIC]",
+                                             "[LEGENDARY]"};
+    return (r >= 0 && r < RARITY_COUNT) ? TAGS[r] : "[?]";
+}
+
 int aiMoveFor(char cls, const Mage *m, const Warrior *w)
 {
     int moves[MAX_KNOWN_MOVES];
@@ -51,8 +64,8 @@ int aiMoveFor(char cls, const Mage *m, const Warrior *w)
 
 int askPlayerMove(char cls, const Mage *m, const Warrior *w)
 {
-    // Nothing affordable: there is no choice to make, so don't ask.
-    if (aiMoveFor(cls, m, w) == NO_MOVE)
+    // Stunned, or nothing affordable: there is no choice to make, so don't ask.
+    if (statusOf(cls, m, w)->stunned || aiMoveFor(cls, m, w) == NO_MOVE)
     {
         return NO_MOVE;
     }
@@ -68,9 +81,10 @@ int askPlayerMove(char cls, const Mage *m, const Warrior *w)
     for (int i = 0; i < count; i++)
     {
         const Move *mv = getMove(moves[i]);
-        printf("  %d) %-14s %3d %-8s ~%d dmg%s\n", i + 1, mv->name, mv->cost, unit,
-               moveDamage(moves[i], power),
-               mv->cost > resource ? "  (not enough)" : "");
+        printf("  %d) %-11s %-15s %3d %-8s ~%-4d%s%s%s\n", i + 1, rarityTag(mv->rarity),
+               mv->name, mv->cost, unit, moveDamage(moves[i], power),
+               mv->effect != EFFECT_NONE ? " " : "", effectName(mv->effect),
+               mv->cost > resource ? " (not enough)" : "");
     }
 
     char prompt[32];
@@ -117,8 +131,72 @@ static int resolveAttack(const char *attacker, const char *verb, const char *mov
     return taken;
 }
 
+void applyEffect(Effect effect, int hit, int taken, const char *attackerName,
+                 int *attackerHealth, int attackerMax, const char *defenderName,
+                 Status *defender)
+{
+    if (hit == MISSED)
+    {
+        return; // a dodged move has no effect either
+    }
+    switch (effect)
+    {
+    case EFFECT_BURN:
+    {
+        int tick = hit * BURN_PCT / 100;
+        defender->burnTurns = BURN_TURNS;
+        defender->burnDamage = tick > 0 ? tick : 1;
+        printf("%s is burning (%d a round for %d rounds).\n", defenderName,
+               defender->burnDamage, BURN_TURNS);
+        break;
+    }
+    case EFFECT_STUN:
+        if (defender->stunCooldown > 0)
+        {
+            printf("%s shrugs off the stun.\n", defenderName);
+            break;
+        }
+        defender->stunned = 1;
+        printf("%s is stunned!\n", defenderName);
+        break;
+    case EFFECT_LIFESTEAL:
+    {
+        int heal = taken * LIFESTEAL_PCT / 100;
+        if (attackerMax > 0 && *attackerHealth + heal > attackerMax)
+        {
+            heal = attackerMax - *attackerHealth;
+        }
+        if (heal > 0)
+        {
+            *attackerHealth += heal;
+            printf("%s drains %d health.\n", attackerName, heal);
+        }
+        break;
+    }
+    default:
+        break;
+    }
+}
+
+// A stunned fighter loses this move (and the stun).
+static int loseTurnToStun(const char *name, Status *status)
+{
+    if (!status->stunned)
+    {
+        return 0;
+    }
+    status->stunned = 0;
+    status->stunCooldown = 2; // this round and the next: endRound counts it down
+    printf("%s is stunned and loses the turn!\n", name);
+    return 1;
+}
+
 int mageTurn(Mage *m, Warrior *w, int move)
 {
+    if (loseTurnToStun(m->mName, &m->status))
+    {
+        return 0;
+    }
     const Move *mv = getMove(move);
     if (mv == NULL || mv->cost > m->mMana)
     {
@@ -135,12 +213,19 @@ int mageTurn(Mage *m, Warrior *w, int move)
     double critRoll = randomRoll();
     int hit = attackCrit(damage, m->accuracy - w->dodgeChance, m->critChance,
                          m->critDamage, hitRoll, critRoll);
-    return resolveAttack(m->mName, "casts", mv->name, w->wName, hit, damage,
-                         &w->wHealth, w->defence);
+    int taken = resolveAttack(m->mName, "casts", mv->name, w->wName, hit, damage,
+                              &w->wHealth, w->defence);
+    applyEffect(mv->effect, hit, taken, m->mName, &m->mHealth, m->maxHealth, w->wName,
+                &w->status);
+    return taken;
 }
 
 int warriorTurn(Mage *m, Warrior *w, int move)
 {
+    if (loseTurnToStun(w->wName, &w->status))
+    {
+        return 0;
+    }
     const Move *mv = getMove(move);
     if (mv == NULL || mv->cost > w->stamina)
     {
@@ -154,8 +239,107 @@ int warriorTurn(Mage *m, Warrior *w, int move)
     double critRoll = randomRoll();
     int hit = attackCrit(damage, w->accuracy - m->dodgeChance, w->critChance,
                          w->critDamage, hitRoll, critRoll);
-    return resolveAttack(w->wName, "uses", mv->name, m->mName, hit, damage,
-                         &m->mHealth, m->defence);
+    int taken = resolveAttack(w->wName, "uses", mv->name, m->mName, hit, damage,
+                              &m->mHealth, m->defence);
+    applyEffect(mv->effect, hit, taken, w->wName, &w->wHealth, w->maxHealth, m->mName,
+                &m->status);
+    return taken;
+}
+
+int burnTick(const char *name, int *health, Status *status)
+{
+    if (status->burnTurns <= 0)
+    {
+        return 0;
+    }
+    int dmg = status->burnDamage < *health ? status->burnDamage : *health;
+    *health -= dmg;
+    status->burnTurns--;
+    printf("%s burns for %d damage.\n", name, dmg);
+    return dmg;
+}
+
+void endRound(Mage *m, Warrior *w, BattleRound *round)
+{
+    // Burn damage counts for the side that set the fire
+    round->mageDamage += burnTick(w->wName, &w->wHealth, &w->status);
+    round->warriorDamage += burnTick(m->mName, &m->mHealth, &m->status);
+    regenStamina(w);
+    if (m->status.stunCooldown > 0)
+    {
+        m->status.stunCooldown--;
+    }
+    if (w->status.stunCooldown > 0)
+    {
+        w->status.stunCooldown--;
+    }
+}
+
+//---------- Learning skills (issue #32) ----------
+int rollSkillOffers(char cls, const Mage *m, const Warrior *w, int offers[MAX_OFFERS])
+{
+    const int *known = cls == CLASS_MAGE ? m->moves : w->moves;
+    int count = cls == CLASS_MAGE ? m->moveCount : w->moveCount;
+    if (count >= MAX_KNOWN_MOVES)
+    {
+        return 0; // no room: nothing to offer
+    }
+    return randomOffers(cls, known, count, offers);
+}
+
+void learnSkill(char cls, Mage *m, Warrior *w, int id)
+{
+    const Move *mv = getMove(id);
+    int added = cls == CLASS_MAGE ? learnMove(m->moves, &m->moveCount, id)
+                                  : learnMove(w->moves, &w->moveCount, id);
+    if (mv != NULL && added)
+    {
+        printf("%s learns %s %s!\n", cls == CLASS_MAGE ? m->mName : w->wName,
+               rarityTag(mv->rarity), mv->name);
+    }
+}
+
+int offerSkills(char cls, char playerSide, Mage *m, Warrior *w)
+{
+    int offers[MAX_OFFERS];
+    int n = rollSkillOffers(cls, m, w, offers);
+    if (n == 0)
+    {
+        return NO_MOVE;
+    }
+    int power = basePowerOf(cls, m, w);
+
+    if (cls != playerSide)
+    {
+        int pick = aiPickOffer(offers, n, power);
+        learnSkill(cls, m, w, pick);
+        return pick;
+    }
+
+    const char *unit = resourceName(cls);
+    printf("\nNew skills for %s:\n", cls == CLASS_MAGE ? m->mName : w->wName);
+    for (int i = 0; i < n; i++)
+    {
+        const Move *mv = getMove(offers[i]);
+        printf("  %d) %-11s %-15s %3d %-8s ~%-4d%s%s\n", i + 1, rarityTag(mv->rarity),
+               mv->name, mv->cost, unit, moveDamage(offers[i], power),
+               mv->effect != EFFECT_NONE ? " " : "", effectName(mv->effect));
+    }
+    printf("  0) Skip\n");
+
+    char prompt[32];
+    snprintf(prompt, sizeof(prompt), "Learn which? (0-%d): ", n);
+    int pick;
+    do
+    {
+        pick = initializeStat(prompt);
+    } while (pick > n);
+    if (pick == 0)
+    {
+        return NO_MOVE;
+    }
+    learnSkill(cls, m, w, offers[pick - 1]);
+    return offers[pick - 1];
 }
 
 void regenStamina(Warrior *w)

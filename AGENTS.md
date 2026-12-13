@@ -60,8 +60,8 @@ the one to work in: always use the highest version.
 
 ## Arena Battle quick facts
 
-- Files: `main.c` (game loop), `battle.c/.h` (fighters, rounds), `moves.c/.h` +
-  `turn.c/.h` (move table, menu, AI), `combat.c/.h`
+- Files: `main.c` (game loop), `battle.c/.h` (fighters, rounds), `moves.c/.h`,
+  `turn.c/.h`, `skills.c/.h` (moves, menus, AI, skills), `combat.c/.h`
   (accuracy, dodge, crits, death, tea party, nuke), `logs.c/.h` (CSV logging).
 - Build and test from the version folder:
   - `./build.sh` builds `./arena`, then compiles and runs every
