@@ -57,6 +57,7 @@ typedef struct
 } BattleRound;
 
 //---------- Full Character creations: calls every function ----------
+// Prompt for name and stats; also set the class's fixed weight, accuracy, dodge and crit.
 void mageInit(Mage *m);
 void warriorInit(Warrior *w);
 
@@ -72,15 +73,22 @@ int warriorInitAttack(void);
 int warriorInitDefense(void);
 
 //---------- Actions (pointer parameters change the caller's variables) ----------
+// Spends SPELL_COST mana; returns spellPower, or 0 if there isn't enough mana.
 int mageCastSpell(int *mana, int spellPower);
+// Subtracts (damage - defense) from *health, never below 0; returns the health lost.
 int mageTakeDamage(int *health, int defense, int damage);
 int warriorTakeDamage(int *health, int defense, int damage);
 
 //---------- Battle report (arrays) ----------
+// Sum of the mage's ('m') or warrior's ('w') damage over the first rounds entries.
 int totalOf(BattleRound *logs, int rounds, char c);
+// Raises *mLargest / *wLargest to each side's biggest single-round damage.
 void biggestOf(BattleRound *logs, int rounds, int *mLargest, int *wLargest);
+// Prints both fighters' name, health (and the mage's mana).
 void displayStats(Mage *m, Warrior *w);
+// Prints the winner, then a per-round damage table with totals and biggest hits.
 void printBattleReport(BattleRound *logs, Mage *m, Warrior *w, int roundNum);
+// Prints who won and who resigned, or that the battle is a draw.
 void printWinner(Mage *m, Warrior *w);
 
 /**
@@ -105,6 +113,7 @@ int initializeStat(const char statPrompt[]);
 char askChoice(const char *prompt, const char *allowed);
 
 //---------- Setter methods: intialize variables/pointer values ----------
+// Re-prompts until a name is typed; keeps the first word, cut at a comma (max 19 chars).
 void setName(char characterName[], char *message);
 
 /**
