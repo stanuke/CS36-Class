@@ -1,0 +1,58 @@
+name: Arena Battle Release
+
+# Every new Arena Battle version folder (Assignments/Case-Study/vX.Y.Z/) that
+# lands on main becomes a GitHub release tagged with the folder name.
+# A variant (a folder name with a suffix, e.g. v3.2.0-chaos) is a pre-release.
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write   # needed to create tags and releases
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Find version folders without a release
+        id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          todo=""
+          for dir in $(ls -d Assignments/Case-Study/v*/ | sort -V); do
+            tag=$(basename "$dir")
+            if ! gh release view "$tag" >/dev/null 2>&1; then
+              todo="$todo $tag"
+            fi
+          done
+          echo "tags=${todo# }" >> "$GITHUB_OUTPUT"
+          echo "Versions to release: ${todo:-none}"
+
+      - name: Build, test and release
+        if: steps.find.outputs.tags != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for tag in ${{ steps.find.outputs.tags }}; do
+            dir="Assignments/Case-Study/$tag"
+            (cd "$dir" && ./build.sh)          # never release a version that fails its tests
+            (cd "$dir" && make clean >/dev/null && rm -rf build)
+            (cd Assignments/Case-Study && zip -qr "$GITHUB_WORKSPACE/arena-$tag.zip" "$tag")
+
+            flags=()
+            [[ "$tag" == *-* ]] && flags+=(--prerelease)
+            gh release create "$tag" "arena-$tag.zip" \
+              --target "$GITHUB_SHA" \
+              --title "Arena Battle $tag" \
+              --generate-notes "${flags[@]}"
+          done

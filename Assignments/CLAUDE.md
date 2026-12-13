@@ -54,3 +54,7 @@ short (minimal sidebar reading).
   - PATCH (`v3.0.1`): bug fix or small tweak.
 - A new version gets its own `Case-Study/vX.Y.Z/` folder; the previous one moves
   into `older-versions/`. Never reuse or go back to an earlier number.
+- Every new version or variant becomes a GitHub release tagged with its folder
+  name (variants like `v3.2.0-chaos` are pre-releases). The release workflow
+  (`.github/workflows/release.yml`) does it when the folder reaches `main`;
+  check `gh release list` after merging, and create it by hand if missing.

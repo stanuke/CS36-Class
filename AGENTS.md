@@ -82,6 +82,13 @@ the one to work in: always use the highest version.
 - Never hardcode `v3.0.0` in scripts or CI. Find the newest folder, e.g.
   `ls -d Assignments/Case-Study/v*/ | sort -V | tail -1`.
 - Don't bump the version or rename folders yourself. Propose it to the user.
+- **Every new version or variant is a GitHub release**, tagged with its
+  folder name (`v3.1.0`; a variant such as `v3.2.0-chaos` is a pre-release).
+  `.github/workflows/release.yml` creates it when the folder lands on `main`
+  (after build.sh passes, with a zip of the folder attached). After a
+  version PR merges, check `gh release list`; if it's missing, create it with
+  `gh release create <tag> --generate-notes`. Releases also keep old versions
+  on GitHub, since `older-versions/` is gitignored.
 
 ## Version control rules
 
@@ -137,7 +144,8 @@ take an unassigned one, ask the user and add yourself here in your PR.
 
 | Issue | Owner | Branch | Notes |
 |---|---|---|---|
-| _none open_ | | | All issues so far (#2–#8) are closed. |
+| #20 | Claude Code | `feat/20-history-command` | `./arena history` tables |
+| #21 | Claude Code | `ci/21-release-on-version` | Release workflow + docs |
 
 When an issue closes, remove its row in your next PR.
 
