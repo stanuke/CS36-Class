@@ -2,7 +2,7 @@
 
 ## AI credits
 
-I used these tools to generate parts of the code for [Arena Battle](Assignments/Case-Study/).
+Claude, ChatGPT, Gemini, and I collaborated on the code for [Arena Battle](Assignments/Case-Study/).
 
 <!-- Avatars from https://github.com/lobehub/lobe-icons (see .github/credits/LICENSE). -->
 <p>
