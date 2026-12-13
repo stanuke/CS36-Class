@@ -1,0 +1,69 @@
+
+=== Create your Mage ===
+Enter the mage's name (one word): Enter the mage's name (one word): Enter the mage's name (one word): Enter the mage's health: Enter the mage's health: Enter the mage's health: Enter the mage's mana: Enter the mage's mana: Enter the mage's spell power: Enter the mage's defense: 
+
+=== Create your Warrior ===
+Enter the warrior's name (one word): Enter the warrior's name (one word): Enter the warrior's health: Enter the warrior's health: Enter the warrior's attack: Enter the warrior's defense: 
++-----------------------------+-----------------------------+
+|                      Character Stats                      |
++-----------------------------+-----------------------------+
+| Mage: Morgana               | Warrior: Brutus             |
++-----------------------------+-----------------------------+
+| HP: 90                      | HP: 100                     |
+| Defence: 5                  | Defence: 4                  |
+| Spell Power: 25             | Attack: 20                  |
+| Mana: 80                    |                             |
+| Accuracy: 0.90              | Accuracy: 1.00              |
+| Dodge: 0.20                 | Dodge: 0.05                 |
++-----------------------------+-----------------------------+
+
+--- Round 1 ---
+Morgana casts a spell... and Brutus dodges it!
+Brutus swings a weapon! CRITICAL HIT! Morgana blocks some of it and takes 35 damage.
+  Morgana             (Mage)    Health: 55   Mana: 70
+  Brutus              (Warrior) Health: 100
+
+--- Round 2 ---
+Morgana casts a spell... and Brutus dodges it!
+Brutus swings a weapon! Morgana blocks some of it and takes 15 damage.
+  Morgana             (Mage)    Health: 40   Mana: 60
+  Brutus              (Warrior) Health: 100
+
+--- Round 3 ---
+Morgana casts a spell! Brutus blocks some of it and takes 21 damage.
+Brutus swings a weapon... and Morgana dodges it!
+  Morgana             (Mage)    Health: 40   Mana: 50
+  Brutus              (Warrior) Health: 79
+
+--- Round 4 ---
+Morgana casts a spell! Brutus blocks some of it and takes 21 damage.
+Brutus swings a weapon! Morgana blocks some of it and takes 15 damage.
+  Morgana             (Mage)    Health: 25   Mana: 40
+  Brutus              (Warrior) Health: 58
+
+--- Round 5 ---
+Morgana casts a spell! Brutus blocks some of it and takes 21 damage.
+Brutus swings a weapon! CRITICAL HIT! Morgana blocks some of it and takes 25 damage.
+  Morgana             (Mage)    Health: 0    Mana: 30
+  Brutus              (Warrior) Health: 37
+
+Brutus wins! Morgana resigns.
+
+================== Battle Report ==================
++--------------+--------------------+--------------------+
+| Round        | Morgana            | Brutus             |
++--------------+--------------------+--------------------+
+| 1            | 0                  | 35                 |
+| 2            | 0                  | 15                 |
+| 3            | 21                 | 0                  |
+| 4            | 21                 | 15                 |
+| 5            | 21                 | 25                 |
++--------------+--------------------+--------------------+
+| Total damage | 63                 | 90                 |
+| Biggest hit  | 21                 | 35                 |
++--------------+--------------------+--------------------+
+Brutus's bonus point tally: 74
+
+=== Battle history (results.csv) ===
+winner,loser,winnerHP,loserHP,rounds,bonusPts
+Brutus,Morgana,37,0,5,74

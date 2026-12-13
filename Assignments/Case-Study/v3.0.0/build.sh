@@ -40,3 +40,7 @@ for t in "${tests[@]}"; do
     echo "== $out"
     "./$out"
 done
+
+# Terminal UI (golden) tests: play scripted games, compare the output
+echo "== tests/ui"
+tests/ui/run_ui_tests.sh

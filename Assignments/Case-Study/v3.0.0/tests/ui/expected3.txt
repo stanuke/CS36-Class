@@ -1,0 +1,40 @@
+
+=== Create your Mage ===
+Enter the mage's name (one word): Enter the mage's health: Enter the mage's mana: Enter the mage's spell power: Enter the mage's defense: 
+
+=== Create your Warrior ===
+Enter the warrior's name (one word): Enter the warrior's health: Enter the warrior's attack: Enter the warrior's defense: 
++-----------------------------+-----------------------------+
+|                      Character Stats                      |
++-----------------------------+-----------------------------+
+| Mage: Zed                   | Warrior: Bob                |
++-----------------------------+-----------------------------+
+| HP: 100                     | HP: 100                     |
+| Defence: 50                 | Defence: 50                 |
+| Spell Power: 10             | Attack: 10                  |
+| Mana: 100                   |                             |
+| Accuracy: 0.90              | Accuracy: 1.00              |
+| Dodge: 0.20                 | Dodge: 0.05                 |
++-----------------------------+-----------------------------+
+
+Neither Zed nor Bob can hurt the other.
+They sit down, drink tea, and make peace...
+
+*** Psst! Poison the tea? (y/n): Who are you? (m = mage, w = warrior): Pick a cup (1-3): The poison was in cup 1.
+Bob drinks the poison and collapses.
+
+Zed wins! Bob resigns.
+
+================== Battle Report ==================
++--------------+--------------------+--------------------+
+| Round        | Zed                | Bob                |
++--------------+--------------------+--------------------+
++--------------+--------------------+--------------------+
+| Total damage | 0                  | 0                  |
+| Biggest hit  | 0                  | 0                  |
++--------------+--------------------+--------------------+
+Zed's bonus point tally: 200
+
+=== Battle history (results.csv) ===
+winner,loser,winnerHP,loserHP,rounds,bonusPts
+Zed,Bob,100,0,0,200

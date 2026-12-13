@@ -193,8 +193,14 @@ int simulateRounds(int roundNum, BattleRound **logs, int *capacity, Mage *m, War
         if (m->mMana >= SPELL_COST)
         {
             int spell = mageCastSpell(&m->mMana, m->spellPower);
+            // Roll into named variables: C doesn't fix the order function
+            // arguments are evaluated in, so randomRoll(), randomRoll() as two
+            // arguments could swap hit and crit between compilers and CPUs,
+            // and the same ARENA_SEED would replay a different fight.
+            double hitRoll = randomRoll();
+            double critRoll = randomRoll();
             int hit = attackCrit(spell, m->accuracy - w->dodgeChance,
-                                 m->critChance, m->critDamage, randomRoll(), randomRoll());
+                                 m->critChance, m->critDamage, hitRoll, critRoll);
             round->mageDamage = resolveAttack(m->mName, "casts a spell", w->wName,
                                               hit, spell, &w->wHealth, w->defence);
         }
@@ -206,8 +212,10 @@ int simulateRounds(int roundNum, BattleRound **logs, int *capacity, Mage *m, War
         // Warrior attack (a warrior who just went down doesn't swing)
         if (!dead(w->wHealth))
         {
+            double hitRoll = randomRoll();
+            double critRoll = randomRoll();
             int hit = attackCrit(w->attack, w->accuracy - m->dodgeChance,
-                                 w->critChance, w->critDamage, randomRoll(), randomRoll());
+                                 w->critChance, w->critDamage, hitRoll, critRoll);
             round->warriorDamage = resolveAttack(w->wName, "swings a weapon", m->mName,
                                                  hit, w->attack, &m->mHealth, m->defence);
         }
