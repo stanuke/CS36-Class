@@ -32,12 +32,12 @@ GitHub: `stanuke/CS36-Class`, default branch `main`.
 |---|---|
 | `Assignments/WeekN/`, `Wk14-bst/`, `Wk16/`, `Wk17-cpp/` | Weekly labs. Finished work; don't change it unless asked. |
 | `Assignments/Case-Study/` | The main project, **Arena Battle** (a text battle game in C). |
-| `Assignments/Case-Study/v3.0.0/` | **All Arena Battle code lives here**: source, headers, `Makefile`, `build.sh`, `tests/`. |
+| `Assignments/Case-Study/v3.1.0/` | **All Arena Battle code lives here**: source, headers, `Makefile`, `build.sh`, `tests/`. |
 | `Assignments/Case-Study/older-versions/` | Old versions. Gitignored, local only. Ignore unless asked. |
 | `Agents/` | Agent guidance: tutoring style, concept-check template, `MERGING.md` (how to merge PRs and fix merge problems). |
 | `tmp/` | Scratch files. |
 
-If a newer `Case-Study/vX.Y.Z/` folder exists, it replaces `v3.0.0/` as
+If a newer `Case-Study/vX.Y.Z/` folder exists, it replaces `v3.1.0/` as
 the one to work in: always use the highest version.
 
 ## What you may do
@@ -79,7 +79,7 @@ the one to work in: always use the highest version.
 - **MAJOR** (`v4.0.0`): big rework or a change to how the game plays.
 - **MINOR** (`v3.1.0`): new feature, nothing existing breaks.
 - **PATCH** (`v3.0.1`): bug fix or small tweak.
-- Never hardcode `v3.0.0` in scripts or CI. Find the newest folder, e.g.
+- Never hardcode a version like `v3.1.0` in scripts or CI. Find the newest folder, e.g.
   `ls -d Assignments/Case-Study/v*/ | sort -V | tail -1`.
 - Don't bump the version or rename folders yourself. Propose it to the user.
 - **Every new version or variant is a GitHub release**, tagged with its
