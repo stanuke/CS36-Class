@@ -5,17 +5,20 @@ fighters and type their stats, then play one side (or watch an
 auto-battle): each round you pick a spell or attack from a menu and the
 AI answers, with accuracy, dodges and crits, until one resigns. After
 each round both fighters may be offered new skills (Common to
-Legendary) that hit harder or burn, stun or drain. A stalemate ends in a
+Legendary) that hit harder or burn, stun or drain. Damage earns XP
+(plus a win bonus); levels raise base stats and are saved with learned
+skills in `profiles.csv`, so a fighter with the same name comes back
+stronger next battle. A stalemate ends in a
 poisoned tea party. Every battle is saved to CSV with a running
 bonus-point tally. Since v4.0.0 the fight plays in an SDL2 window with
 2-bit pixel sprites.
 
-The code lives in the newest version folder, currently [`v5.1.0/`](v5.1.0/).
+The code lives in the newest version folder, currently [`v5.2.0/`](v5.2.0/).
 What changed in each version: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Build, run, test
 
-From `v5.1.0/`:
+From `v5.2.0/`:
 
 ```bash
 ./build.sh                 # build ./arena, then run every test (exits non-zero on failure)
@@ -35,13 +38,13 @@ ARENA_SEED=42 ./arena --no-gfx   # same seed = same fight
   opens: number keys pick a move (or a new skill, 0 skips) from the text box, SPACE/ENTER plays a
   round when there's nothing to pick (auto-battle, or out of
   mana/stamina), ESC/Q or closing the window ends the fight.
-  Sprites load from `./sprites`, so run it from `v5.1.0/`.
+  Sprites load from `./sprites`, so run it from `v5.2.0/`.
 - `ARENA_GFX_FRAMES=<n>` closes the window after n frames (CI uses it with
   `SDL_VIDEODRIVER=dummy`).
 - Each game appends to `results.csv` and `rounds.csv` in the current
-  directory.
+  directory, and updates `profiles.csv` (one row per name + class).
 
-## Files in `v5.1.0/`
+## Files in `v5.2.0/`
 
 | File | What it does |
 |---|---|
@@ -50,6 +53,8 @@ ARENA_SEED=42 ./arena --no-gfx   # same seed = same fight
 | `combat.c/.h` | Accuracy, dodge, crits, death, stalemate/tea party, nuke, log growth |
 | `moves.c/.h` | Move table (cost, power, rarity, effect), known moves, the AI's move choice |
 | `turn.c/.h` | Side picker, move menu, playing a move, effects, learn menu, stamina |
+| `xp.c/.h` | XP thresholds, level ups, the `Lv 3 [###-------] 140/300 XP` bar |
+| `profile.c/.h` | `profiles.csv`: load/save level, XP and skills per name + class |
 | `skills.c/.h` | Rarity chances, rolling skill offers, the AI's pick |
 | `logs.c/.h` | CSV logging, bonus tally, `arena history` tables |
 | `gfx.c/.h` | Software framebuffer and raster primitives |

@@ -27,6 +27,8 @@ Pick a move (1-2): Pick a move (1-2): Pick a move (1-2): Merlin casts Fireball..
 Conan uses Heavy Strike! CRITICAL HIT! Merlin blocks some of it and takes 68 damage.
   Merlin              (Mage)    Health: 152  Mana: 175
   Conan               (Warrior) Health: 250  Stamina: 40
+  Merlin              Lv 1 [----------] 0/100 XP
+  Conan               Lv 1 [######----] 68/100 XP
 
 New skills for Merlin:
   1) [RARE]      Soul Drain       20 mana     ~48   lifesteal
@@ -45,6 +47,8 @@ Merlin drains 21 health.
 Conan uses Heavy Strike! Merlin blocks some of it and takes 28 damage.
   Merlin              (Mage)    Health: 145  Mana: 155
   Conan               (Warrior) Health: 207  Stamina: 30
+  Merlin              Lv 1 [####------] 43/100 XP
+  Conan               Lv 1 [#########-] 96/100 XP
 
 New skills for Merlin:
   1) [COMMON]    Frost Shard      12 mana     ~34  
@@ -62,6 +66,8 @@ Pick a move (1-4): Merlin casts Frost Shard! Conan blocks some of it and takes 2
 Conan uses Heavy Strike... and Merlin dodges it!
   Merlin              (Mage)    Health: 145  Mana: 143
   Conan               (Warrior) Health: 178  Stamina: 20
+  Merlin              Lv 1 [#######---] 72/100 XP
+  Conan               Lv 1 [#########-] 96/100 XP
 
 --- Round 4 ---
 
@@ -72,8 +78,11 @@ Your move, Merlin (mana 143):
   4) [COMMON]    Frost Shard      12 mana     ~34  
 Pick a move (1-4): Merlin casts Arcane Bolt! Conan blocks some of it and takes 25 damage.
 Conan uses Heavy Strike! Merlin blocks some of it and takes 28 damage.
+*** Conan reached level 2! (+12 HP, +2 attack, +1 defence) ***
   Merlin              (Mage)    Health: 117  Mana: 133
-  Conan               (Warrior) Health: 153  Stamina: 10
+  Conan               (Warrior) Health: 165  Stamina: 10
+  Merlin              Lv 1 [#########-] 97/100 XP
+  Conan               Lv 2 [#---------] 24/200 XP
 
 New skills for Merlin:
   1) [RARE]      Frost Lance      20 mana     ~51   stun
@@ -88,52 +97,61 @@ Your move, Merlin (mana 133):
   3) [RARE]      Soul Drain       20 mana     ~48   lifesteal
   4) [COMMON]    Frost Shard      12 mana     ~34  
   5) [RARE]      Frost Lance      20 mana     ~51   stun
-Pick a move (1-5): Merlin casts Frost Lance! Conan blocks some of it and takes 46 damage.
+Pick a move (1-5): Merlin casts Frost Lance! Conan blocks some of it and takes 45 damage.
 Conan is stunned!
 Conan is stunned and loses the turn!
-  Merlin              (Mage)    Health: 117  Mana: 113
-  Conan               (Warrior) Health: 107  Stamina: 20
+*** Merlin reached level 2! (+10 HP, +10 mana, +2 spell power, +1 defence) ***
+  Merlin              (Mage)    Health: 127  Mana: 123
+  Conan               (Warrior) Health: 120  Stamina: 20
+  Merlin              Lv 2 [##--------] 42/200 XP
+  Conan               Lv 2 [#---------] 24/200 XP
 
 --- Round 6 ---
 
-Your move, Merlin (mana 113):
-  1) [COMMON]    Arcane Bolt      10 mana     ~30  
-  2) [COMMON]    Fireball         25 mana     ~54  
-  3) [RARE]      Soul Drain       20 mana     ~48   lifesteal
-  4) [COMMON]    Frost Shard      12 mana     ~34  
-  5) [RARE]      Frost Lance      20 mana     ~51   stun
-Pick a move (1-5): Pick a move (1-5): Merlin casts Frost Lance! Conan blocks some of it and takes 46 damage.
+Your move, Merlin (mana 123):
+  1) [COMMON]    Arcane Bolt      10 mana     ~32  
+  2) [COMMON]    Fireball         25 mana     ~57  
+  3) [RARE]      Soul Drain       20 mana     ~51   lifesteal
+  4) [COMMON]    Frost Shard      12 mana     ~36  
+  5) [RARE]      Frost Lance      20 mana     ~54   stun
+Pick a move (1-5): Pick a move (1-5): Merlin casts Frost Lance! Conan blocks some of it and takes 48 damage.
 Conan shrugs off the stun.
 Conan uses Heavy Strike... and Merlin dodges it!
-  Merlin              (Mage)    Health: 117  Mana: 93
-  Conan               (Warrior) Health: 61   Stamina: 10
+  Merlin              (Mage)    Health: 127  Mana: 103
+  Conan               (Warrior) Health: 72   Stamina: 10
+  Merlin              Lv 2 [####------] 90/200 XP
+  Conan               Lv 2 [#---------] 24/200 XP
 
 --- Round 7 ---
 
-Your move, Merlin (mana 93):
-  1) [COMMON]    Arcane Bolt      10 mana     ~30  
-  2) [COMMON]    Fireball         25 mana     ~54  
-  3) [RARE]      Soul Drain       20 mana     ~48   lifesteal
-  4) [COMMON]    Frost Shard      12 mana     ~34  
-  5) [RARE]      Frost Lance      20 mana     ~51   stun
-Pick a move (1-5): Pick a move (1-5): Merlin casts Soul Drain! Conan blocks some of it and takes 43 damage.
-Merlin drains 21 health.
-Conan uses Jab! Merlin blocks some of it and takes 15 damage.
-  Merlin              (Mage)    Health: 123  Mana: 73
-  Conan               (Warrior) Health: 18   Stamina: 15
+Your move, Merlin (mana 103):
+  1) [COMMON]    Arcane Bolt      10 mana     ~32  
+  2) [COMMON]    Fireball         25 mana     ~57  
+  3) [RARE]      Soul Drain       20 mana     ~51   lifesteal
+  4) [COMMON]    Frost Shard      12 mana     ~36  
+  5) [RARE]      Frost Lance      20 mana     ~54   stun
+Pick a move (1-5): Pick a move (1-5): Merlin casts Soul Drain! Conan blocks some of it and takes 45 damage.
+Merlin drains 22 health.
+Conan uses Jab! Merlin blocks some of it and takes 16 damage.
+  Merlin              (Mage)    Health: 133  Mana: 83
+  Conan               (Warrior) Health: 27   Stamina: 15
+  Merlin              Lv 2 [######----] 135/200 XP
+  Conan               Lv 2 [##--------] 40/200 XP
 
 --- Round 8 ---
 
-Your move, Merlin (mana 73):
-  1) [COMMON]    Arcane Bolt      10 mana     ~30  
-  2) [COMMON]    Fireball         25 mana     ~54  
-  3) [RARE]      Soul Drain       20 mana     ~48   lifesteal
-  4) [COMMON]    Frost Shard      12 mana     ~34  
-  5) [RARE]      Frost Lance      20 mana     ~51   stun
-Pick a move (1-5): Pick a move (1-5): Merlin casts Soul Drain! Conan blocks some of it and takes 18 damage.
-Merlin drains 9 health.
-  Merlin              (Mage)    Health: 132  Mana: 53
+Your move, Merlin (mana 83):
+  1) [COMMON]    Arcane Bolt      10 mana     ~32  
+  2) [COMMON]    Fireball         25 mana     ~57  
+  3) [RARE]      Soul Drain       20 mana     ~51   lifesteal
+  4) [COMMON]    Frost Shard      12 mana     ~36  
+  5) [RARE]      Frost Lance      20 mana     ~54   stun
+Pick a move (1-5): Pick a move (1-5): Merlin casts Soul Drain! Conan blocks some of it and takes 27 damage.
+Merlin drains 13 health.
+  Merlin              (Mage)    Health: 146  Mana: 63
   Conan               (Warrior) Health: 0    Stamina: 25
+  Merlin              Lv 2 [########--] 162/200 XP
+  Conan               Lv 2 [##--------] 40/200 XP
 
 Merlin wins! Conan resigns.
 
@@ -145,15 +163,19 @@ Merlin wins! Conan resigns.
 | 2            | 43                 | 28                 |
 | 3            | 29                 | 0                  |
 | 4            | 25                 | 28                 |
-| 5            | 46                 | 0                  |
-| 6            | 46                 | 0                  |
-| 7            | 43                 | 15                 |
-| 8            | 18                 | 0                  |
+| 5            | 45                 | 0                  |
+| 6            | 48                 | 0                  |
+| 7            | 45                 | 16                 |
+| 8            | 27                 | 0                  |
 +--------------+--------------------+--------------------+
-| Total damage | 250                | 139                |
-| Biggest hit  | 46                 | 68                 |
+| Total damage | 262                | 140                |
+| Biggest hit  | 48                 | 68                 |
 +--------------+--------------------+--------------------+
-Merlin's bonus point tally: 264
+Merlin earns 50 XP for the win.
+*** Merlin reached level 3! (+10 HP, +10 mana, +2 spell power, +1 defence) ***
+  Merlin              Lv 3 [----------] 12/300 XP
+  Conan               Lv 2 [##--------] 40/200 XP
+Merlin's bonus point tally: 292
 
 Run "./arena history" to see every saved battle.
 $ arena history
@@ -162,7 +184,7 @@ $ arena history
 +-----+---------------------+---------------------+-----------+----------+--------+-------+
 | #   | Winner              | Loser               | Winner HP | Loser HP | Rounds | Bonus |
 +-----+---------------------+---------------------+-----------+----------+--------+-------+
-| 1   | Merlin              | Conan               | 132       | 0        | 8      | 264   |
+| 1   | Merlin              | Conan               | 146       | 0        | 8      | 292   |
 +-----+---------------------+---------------------+-----------+----------+--------+-------+
 
 Battle 1: Merlin beat Conan, 8 rounds
@@ -173,10 +195,14 @@ Battle 1: Merlin beat Conan, 8 rounds
 | 2     | 43          | 28             |
 | 3     | 29          | 0              |
 | 4     | 25          | 28             |
-| 5     | 46          | 0              |
-| 6     | 46          | 0              |
-| 7     | 43          | 15             |
-| 8     | 18          | 0              |
+| 5     | 45          | 0              |
+| 6     | 48          | 0              |
+| 7     | 45          | 16             |
+| 8     | 27          | 0              |
 +-------+-------------+----------------+
-| Total | 250         | 139            |
+| Total | 262         | 140            |
 +-------+-------------+----------------+
+$ cat profiles.csv
+name,class,level,xp,skills
+Merlin,M,3,12,Soul Drain|Frost Shard|Frost Lance
+Conan,W,2,40,Jab

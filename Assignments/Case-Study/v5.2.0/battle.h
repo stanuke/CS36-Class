@@ -35,7 +35,8 @@ typedef struct
 
 typedef struct
 {
-    int exp_point;
+    int exp_point; // XP toward the next level (xp.h)
+    int level;     // 1 and up (0 in a struct made with {0} counts as 1)
     char mName[MAX_LENGTH];
     int weight;
     double accuracy;
@@ -55,7 +56,8 @@ typedef struct
 
 typedef struct
 {
-    int exp_point; 
+    int exp_point; // XP toward the next level (xp.h)
+    int level;     // 1 and up (0 in a struct made with {0} counts as 1)
     char wName[MAX_LENGTH];
     int weight;
     double accuracy;

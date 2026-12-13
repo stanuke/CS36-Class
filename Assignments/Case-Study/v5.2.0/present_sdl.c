@@ -13,6 +13,7 @@
 #include "scene.h"
 #include "skills.h"
 #include "turn.h"
+#include "xp.h"
 
 #if defined(__has_include) && __has_include(<SDL2/SDL.h>)
 #define HAVE_SDL2 1
@@ -67,7 +68,9 @@ static int step_one_round(Mage *m, Warrior *w, int *roundNum, BattleRound **logs
         r->warriorDamage = warriorTurn(m, w, warriorMove);
     }
     endRound(m, w, r);
+    awardRoundXp(m, w, r);
     displayStats(m, w);
+    printXpBars(m, w);
     (*roundNum)++;
 
     // Same order as the terminal game: mage's offers, then the warrior's

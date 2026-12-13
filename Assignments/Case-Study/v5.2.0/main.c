@@ -13,7 +13,9 @@
 #include "battle.h"
 #include "logs.h"
 #include "present_sdl.h"
+#include "profile.h"
 #include "turn.h"
+#include "xp.h"
 
 // ./arena history: show every saved battle as tables, read from the CSV files.
 static int showHistory(void)
@@ -85,6 +87,7 @@ int main(int argc, char *argv[])
     mageInit(m);
     warriorInit(w);
     giveStarterMoves(m, w);
+    loadFighters(PROFILES_FILE, m, w); // level, XP and skills from earlier battles
     char playerSide = askPlayerSide(); // 'M', 'W', or 0 for auto-battle
 
     int roundNum = 0;
@@ -121,6 +124,11 @@ int main(int argc, char *argv[])
     {
         fclose(rounds);
     }
+
+    // ---------- XP for the win, then save both profiles (issue #33) ----------
+    awardWinXp(m, w);
+    printXpBars(m, w);
+    saveFighters(PROFILES_FILE, m, w);
 
     // ---------- Running tally across battles ----------
     char winner = battleWinner(m, w);

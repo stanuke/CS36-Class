@@ -5,7 +5,25 @@ All notable changes to Arena Battle. Format follows
 `vX.Y.Z` (see "Versioning" in [`AGENTS.md`](../../AGENTS.md)). Each version
 is a GitHub release tagged with its folder name.
 
-## [v5.1.0] - Unreleased
+## [v5.2.0] - Unreleased
+
+MINOR: XP, levels and saved character profiles (#33, part 3 of epic #36).
+
+### Added
+- XP = damage dealt each round, plus `25 x level` for a win; the next
+  level needs `100 x level` XP, and one gain can jump several levels
+  (`xp.c`) (#33).
+- Level ups raise base stats (mage: +10 HP, +10 mana, +2 spell power,
+  +1 defence; warrior: +12 HP, +2 attack, +1 defence) and are announced.
+- `Lv 3 [####------] 140/300 XP` bars every round; `LVn` above the HUD
+  panels in the window (#33).
+- `profiles.csv` (`name,class,level,xp,skills`, gitignored): loaded after
+  character creation, saved at the end; unknown skills, broken lines and
+  a missing file are handled (`profile.c`) (#33).
+- UI tests can start from a saved `profileN.csv` and print the saved
+  `profiles.csv` at the end (#33).
+
+## [v5.1.0] - 2026-12-13
 
 MINOR: learnable skills with rarity tiers (#32, part 2 of epic #36).
 
@@ -25,7 +43,7 @@ MINOR: learnable skills with rarity tiers (#32, part 2 of epic #36).
 ### Changed
 - A fighter knows at most 9 moves (number keys 1-9) (#32).
 
-## [v5.0.0] - Unreleased
+## [v5.0.0] - 2026-12-13
 
 MAJOR: the game is turn-based; the player picks moves instead of
 watching an auto-battle (#31, first part of epic #36).

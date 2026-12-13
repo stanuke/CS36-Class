@@ -1,0 +1,79 @@
+
+=== Create your Mage ===
+Enter the mage's name (one word): Enter the mage's health: Enter the mage's mana: Enter the mage's spell power: Enter the mage's defense: 
+
+=== Create your Warrior ===
+Enter the warrior's name (one word): Enter the warrior's health: Enter the warrior's attack: Enter the warrior's defense: 
+Play as (m)age, (w)arrior, or (a)uto-battle? 
++-----------------------------+-----------------------------+
+|                      Character Stats                      |
++-----------------------------+-----------------------------+
+| Mage: Merlin                | Warrior: Conan              |
++-----------------------------+-----------------------------+
+| HP: 100                     | HP: 120                     |
+| Defence: 5                  | Defence: 5                  |
+| Spell Power: 30             | Attack: 25                  |
+| Mana: 100                   | Stamina: 50                 |
+| Accuracy: 0.90              | Accuracy: 1.00              |
+| Dodge: 0.20                 | Dodge: 0.05                 |
++-----------------------------+-----------------------------+
+
+--- Round 1 ---
+Merlin casts Fireball... and Conan dodges it!
+Conan uses Heavy Strike! CRITICAL HIT! Merlin blocks some of it and takes 75 damage.
+  Merlin              (Mage)    Health: 25   Mana: 75
+  Conan               (Warrior) Health: 120  Stamina: 40
+  Merlin              Lv 1 [----------] 0/100 XP
+  Conan               Lv 1 [#######---] 75/100 XP
+Merlin learns [RARE] Soul Drain!
+Conan learns [COMMON] Jab!
+
+--- Round 2 ---
+Merlin casts Fireball! Conan blocks some of it and takes 49 damage.
+Conan uses Heavy Strike! Merlin blocks some of it and takes 25 damage.
+*** Conan reached level 2! (+12 HP, +2 attack, +1 defence) ***
+  Merlin              (Mage)    Health: 0    Mana: 50
+  Conan               (Warrior) Health: 83   Stamina: 30
+  Merlin              Lv 1 [####------] 49/100 XP
+  Conan               Lv 2 [----------] 0/200 XP
+
+Conan wins! Merlin resigns.
+
+================== Battle Report ==================
++--------------+--------------------+--------------------+
+| Round        | Merlin             | Conan              |
++--------------+--------------------+--------------------+
+| 1            | 0                  | 75                 |
+| 2            | 49                 | 25                 |
++--------------+--------------------+--------------------+
+| Total damage | 49                 | 100                |
+| Biggest hit  | 49                 | 75                 |
++--------------+--------------------+--------------------+
+Conan earns 50 XP for the win.
+  Merlin              Lv 1 [####------] 49/100 XP
+  Conan               Lv 2 [##--------] 50/200 XP
+Conan's bonus point tally: 166
+
+Run "./arena history" to see every saved battle.
+$ arena history
+
+=================== Battle History (results.csv) ===================
++-----+---------------------+---------------------+-----------+----------+--------+-------+
+| #   | Winner              | Loser               | Winner HP | Loser HP | Rounds | Bonus |
++-----+---------------------+---------------------+-----------+----------+--------+-------+
+| 1   | Conan               | Merlin              | 83        | 0        | 2      | 166   |
++-----+---------------------+---------------------+-----------+----------+--------+-------+
+
+Battle 1: Conan beat Merlin, 2 rounds
++-------+-------------+----------------+
+| Round | Mage dmg    | Warrior dmg    |
++-------+-------------+----------------+
+| 1     | 0           | 75             |
+| 2     | 49          | 25             |
++-------+-------------+----------------+
+| Total | 49          | 100            |
++-------+-------------+----------------+
+$ cat profiles.csv
+name,class,level,xp,skills
+Merlin,M,1,49,Soul Drain
+Conan,W,2,50,Jab
