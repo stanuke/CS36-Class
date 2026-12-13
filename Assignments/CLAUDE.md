@@ -31,6 +31,10 @@ short (minimal sidebar reading).
 
 ## Case-Study (arena battle)
 
+- The Case-Study assignment is to use AI to expand the game as much as
+  possible. The guided-discovery rules above don't apply here: write the
+  code (features, stubs, tests) directly and explain it briefly.
+
 - The main project lives in `Assignments/Case-Study/v3.0.0/`. Its source,
   Makefile and tests all belong there.
 - All code goes inside `v3.0.0/` from now on. Never add source, headers,

@@ -1,0 +1,141 @@
+# AGENTS.md
+
+Every AI agent (Claude Code, Antigravity, Codex, Copilot, or any other) must
+read this file before doing anything in this repo, then read the files listed
+under "Required reading". If anything here conflicts with a direct
+instruction from the user, the user wins.
+
+## What this repo is
+
+Coursework for **CS36 (C programming)**.
+
+- **Arena Battle (`Assignments/Case-Study/`)**: the assignment *is* to use AI
+  to expand the game as much as possible. Agents should actively build here:
+  write features, fill in stubs, add tests, refactor, and propose new ideas.
+- **Weekly labs (everything else in `Assignments/`)**: the student learns by
+  doing these themselves. Tutor rather than write the code.
+
+GitHub: `stanuke/CS36-Class`, default branch `main`.
+
+## Required reading
+
+1. **`Assignments/CLAUDE.md`**: the house rules: the Arena Battle folder and
+   versioning rules, and the GitHub "📘 Concepts" comment rule. They apply to
+   every agent, not only Claude.
+2. **`Agents/Agents.md`**: the tutoring style for the **weekly labs** (hint
+   first, point to `man` pages, ask a leading question). It does not apply to
+   Arena Battle.
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| `Assignments/WeekN/`, `Wk14-bst/`, `Wk16/`, `Wk17-cpp/` | Weekly labs. Finished work; don't change it unless asked. |
+| `Assignments/Case-Study/` | The main project, **Arena Battle** (a text battle game in C). |
+| `Assignments/Case-Study/v3.0.0/` | **All Arena Battle code lives here**: source, headers, `Makefile`, `build.sh`, `tests/`. |
+| `Assignments/Case-Study/older-versions/` | Old versions. Gitignored, local only. Ignore unless asked. |
+| `Agents/` | Agent guidance (tutoring style, concept-check template). |
+| `tmp/` | Scratch files. |
+
+If a newer `Case-Study/vX.Y.Z/` folder exists, it replaces `v3.0.0/` as
+the one to work in: always use the highest version.
+
+## What you may do
+
+| Kind of task | How to handle it |
+|---|---|
+| Arena Battle code: features, the `// TODO` stubs in `combat.c`, bugs, tests, refactors | **Build it.** Write complete, working code with tests. Expanding the game is the goal. |
+| Build scripts, Makefile, CI, VS Code config, git/GitHub housekeeping, test infrastructure | Do it directly and explain briefly. |
+| Weekly lab logic, bugs, C concepts | Tutor: name the line or function, point to `man <function>`, ask a question. Give the answer if they ask or stay stuck. |
+
+### Expanding Arena Battle
+
+- Bigger is better, but every addition must keep `./build.sh` passing.
+  Add or update tests for anything you build.
+- Work from GitHub issues. For a new idea, open an issue first (what, why,
+  "Done when" checklist, size) so other agents can see it and not duplicate it.
+- Explain what you built in the PR so the student can follow and present it.
+  The 📘 Concepts comment is where the C ideas get taught.
+
+## Arena Battle quick facts
+
+- Files: `main.c` (game loop), `battle.c/.h` (fighters, rounds), `combat.c/.h`
+  (accuracy, dodge, crits, death, tea party, nuke), `logs.c/.h` (CSV logging).
+- Build and test from the version folder:
+  - `./build.sh` builds `./arena`, then compiles and runs every
+    `tests/test_*.c` into `build/`. It exits non-zero on any failure.
+  - `make` / `make test` / `make clean` do the same through the Makefile.
+- Tests use plain `assert.h`. Each `tests/test_*.c` has its own `main()`
+  and links against everything except `main.c`.
+- `ARENA_SEED=<n> ./arena` makes the random rolls repeatable. Use it for any
+  test that compares output.
+- Each game appends to `results.csv` and `rounds.csv` in the current
+  directory and prints a running bonus-point tally read from `results.csv`.
+  Run output tests in a fresh temp directory.
+
+## Versioning (`vX.Y.Z`, numbers only go up)
+
+- **MAJOR** (`v4.0.0`): big rework or a change to how the game plays.
+- **MINOR** (`v3.1.0`): new feature, nothing existing breaks.
+- **PATCH** (`v3.0.1`): bug fix or small tweak.
+- Never hardcode `v3.0.0` in scripts or CI. Find the newest folder, e.g.
+  `ls -d Assignments/Case-Study/v*/ | sort -V | tail -1`.
+- Don't bump the version or rename folders yourself. Propose it to the user.
+
+## Version control rules
+
+- **Never commit or push to `main` directly** unless the user tells you to.
+- One issue per branch, named `<type>/<issue#>-<short-name>`
+  (`feat/2-combat-mechanics`, `ci/8-build-workflow`, `test/7-ui-golden`).
+  Always branch from fresh `origin/main`.
+- Small commits; message in imperative mood, saying *why*.
+- PR body includes `Closes #N`. After opening it, add a **📘 Concepts**
+  comment (see `Assignments/CLAUDE.md`).
+- Never merge your own PR, and don't push to a branch another agent or the
+  student is working on. The student reviews and merges.
+- Delete a branch only after its PR is merged.
+- Don't push, force-push, close issues, or delete branches unless the user
+  asked for it.
+
+### Gotchas
+
+- This clone sets `status.showUntrackedFiles = no`, so `git status` hides new
+  files. Use **`git status -uall`** before every commit.
+- Compiled programs have no file extension and `Assignments/**` ignores
+  extensionless files; never commit binaries, `build/`, or `*.csv`.
+- `older-versions/` is gitignored: moving a folder there removes it from
+  GitHub.
+
+## Working alongside other agents
+
+### Who owns which issue
+
+Check this table before starting. Work only on issues assigned to you; to
+take an unassigned one, ask the user and add yourself here in your PR.
+
+| Issue | Owner | Branch | Notes |
+|---|---|---|---|
+| #2 Combat mechanics | **Claude Code** | `feat/2-combat-mechanics` | |
+| #8 CI: run tests on every PR | **Gemini (Antigravity)** | `ci/8-build-workflow` | Do first. Run `./build.sh` and `make test` in the newest version folder. |
+| #7 Terminal output (golden) test | **Gemini (Antigravity)** | `test/7-ui-golden` | Start after #8 merges. Fixed `ARENA_SEED`, fresh temp dir. Wire into `build.sh` and `make test`. |
+
+When an issue closes, remove its row in your next PR.
+
+More than one agent may work on this repo at once. To avoid collisions:
+
+- **Claim work by branch.** Before starting an issue, check
+  `git branch -a` and open PRs (`gh pr list`). If a branch for that issue
+  already exists, it's taken. Ask the user.
+- **Stay in your lane.** Edit only the files your issue needs. If you need a
+  change in someone else's area, say so in your PR or report; don't make it.
+- **Shared files** (`build.sh`, `Makefile`, `.gitignore`, `AGENTS.md`,
+  `Assignments/CLAUDE.md`): keep changes minimal and mention them in the PR,
+  since other branches will need to merge them.
+- **Hand-off notes** for a specific task may live outside the repo (e.g.
+  `/workspaces/ai-sandbox/HANDOFF-*.md`). Read one if the user points you to it.
+
+## When you finish
+
+Report to the user: the branch, the PR link, the commands you ran and their
+results (paste failures, don't summarize them away), and anything you left
+undone or weren't sure about.
