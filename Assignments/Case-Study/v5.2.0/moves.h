@@ -96,6 +96,8 @@ const Move *getMove(int id);
 int basicMove(char cls);
 // Damage before defence and crits: basePower * powerPct / 100.
 int moveDamage(int id, int basePower);
+// The id of the move called name (exact match), or NO_MOVE.
+int findMoveByName(const char *name);
 // "COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY" ("?" if out of range)
 const char *rarityName(Rarity r);
 // "", "burn", "stun", "lifesteal"

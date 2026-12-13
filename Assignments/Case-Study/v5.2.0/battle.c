@@ -9,6 +9,7 @@
 #include "battle.h"
 #include "combat.h"
 #include "turn.h"
+#include "xp.h"
 
 // ---------- Mage creation: full function call ----------
 void mageInit(Mage *m)
@@ -25,6 +26,7 @@ void mageInit(Mage *m)
     m->spellPower = mageInitSpellPower();
     m->defence = mageInitDefense();
     m->maxHealth = m->mHealth;
+    m->level = 1;
     printf("\n");
 }
 
@@ -41,6 +43,7 @@ void warriorInit(Warrior *w)
     w->attack = warriorInitAttack();
     w->defence = warriorInitDefense();
     w->maxHealth = w->wHealth;
+    w->level = 1;
     printf("\n");
 }
 
@@ -188,7 +191,9 @@ int simulateRounds(int roundNum, BattleRound **logs, int *capacity, Mage *m, War
                 warriorTurn(m, w, chooseMove(CLASS_WARRIOR, playerSide, m, w));
         }
         endRound(m, w, round);
+        awardRoundXp(m, w, round); // XP = damage dealt (issue #33)
         displayStats(m, w);
+        printXpBars(m, w);
         roundNum++;
 
         // Both still standing: each side may learn a new skill (issue #32)
