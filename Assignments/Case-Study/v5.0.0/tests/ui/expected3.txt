@@ -4,6 +4,7 @@ Enter the mage's name (one word): Enter the mage's health: Enter the mage's mana
 
 === Create your Warrior ===
 Enter the warrior's name (one word): Enter the warrior's health: Enter the warrior's attack: Enter the warrior's defense: 
+Play as (m)age, (w)arrior, or (a)uto-battle? 
 +-----------------------------+-----------------------------+
 |                      Character Stats                      |
 +-----------------------------+-----------------------------+
@@ -12,7 +13,7 @@ Enter the warrior's name (one word): Enter the warrior's health: Enter the warri
 | HP: 100                     | HP: 100                     |
 | Defence: 50                 | Defence: 50                 |
 | Spell Power: 10             | Attack: 10                  |
-| Mana: 100                   |                             |
+| Mana: 100                   | Stamina: 50                 |
 | Accuracy: 0.90              | Accuracy: 1.00              |
 | Dodge: 0.20                 | Dodge: 0.05                 |
 +-----------------------------+-----------------------------+

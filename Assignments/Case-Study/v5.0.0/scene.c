@@ -2,6 +2,7 @@
 
 #include <stdlib.h>
 
+#include "font.h"
 #include "scene.h"
 
 static const int BOB_TABLE[8] = {0, 0, -1, -2, -2, -1, 0, 1};
@@ -157,10 +158,38 @@ void scene_render(Framebuffer *fb, const Mage *m, const Warrior *w,
                       106, warrior_y, SCENE_SPRITE_SCALE, 1);
 
     // HUD panels (Warrior top-left, Mage bottom-right)
-    gfx_fill_rect(fb, 6, 6, 62, 12, gfx_rgb(236, 232, 214));
+    gfx_fill_rect(fb, 6, 6, 62, w->maxStamina > 0 ? 16 : 12, gfx_rgb(236, 232, 214));
     draw_bar(fb, 9, 9, 56, 6, w->wHealth, scene->warrior_max_hp, gfx_rgb(70, 200, 96));
+    if (w->maxStamina > 0) // stamina (issue #31) under the warrior's HP
+    {
+        draw_bar(fb, 9, 16, 56, 4, w->stamina, w->maxStamina, gfx_rgb(236, 156, 48));
+    }
 
     gfx_fill_rect(fb, 92, 72, 62, 18, gfx_rgb(236, 232, 214));
     draw_bar(fb, 95, 75, 56, 5, m->mHealth, scene->mage_max_hp, gfx_rgb(70, 200, 96));
     draw_bar(fb, 95, 82, 56, 5, m->mMana, scene->mage_max_mana, gfx_rgb(64, 148, 240));
+}
+
+void scene_draw_textbox(Framebuffer *fb, const char *lines[], int count)
+{
+    if (fb == NULL || lines == NULL || count <= 0)
+    {
+        return;
+    }
+    if (count > SCENE_TEXT_LINES)
+    {
+        count = SCENE_TEXT_LINES;
+    }
+    // Pokemon-style dialog box along the bottom edge: dark rim, light inside.
+    int h = count * 7 + 5;
+    int y = fb->height - 2 - h;
+    gfx_fill_rect(fb, 2, y, fb->width - 4, h, gfx_rgb(24, 28, 38));
+    gfx_fill_rect(fb, 3, y + 1, fb->width - 6, h - 2, gfx_rgb(236, 232, 214));
+    for (int i = 0; i < count; i++)
+    {
+        if (lines[i] != NULL)
+        {
+            font_draw_text(fb, 6, y + 3 + i * 7, lines[i], gfx_rgb(24, 28, 38), 1);
+        }
+    }
 }

@@ -1,0 +1,129 @@
+
+=== Create your Mage ===
+Enter the mage's name (one word): Enter the mage's health: Enter the mage's mana: Enter the mage's spell power: Enter the mage's defense: 
+
+=== Create your Warrior ===
+Enter the warrior's name (one word): Enter the warrior's health: Enter the warrior's attack: Enter the warrior's defense: 
+Play as (m)age, (w)arrior, or (a)uto-battle? 
++-----------------------------+-----------------------------+
+|                      Character Stats                      |
++-----------------------------+-----------------------------+
+| Mage: Merlin                | Warrior: Conan              |
++-----------------------------+-----------------------------+
+| HP: 220                     | HP: 120                     |
+| Defence: 12                 | Defence: 5                  |
+| Spell Power: 30             | Attack: 25                  |
+| Mana: 100                   | Stamina: 50                 |
+| Accuracy: 0.90              | Accuracy: 1.00              |
+| Dodge: 0.20                 | Dodge: 0.05                 |
++-----------------------------+-----------------------------+
+
+--- Round 1 ---
+
+Your move, Merlin (mana 100):
+  1) Arcane Bolt     10 mana     ~30 dmg
+  2) Fireball        25 mana     ~54 dmg
+Pick a move (1-2): Pick a move (1-2): Pick a move (1-2): Merlin casts Fireball... and Conan dodges it!
+Conan uses Heavy Strike! CRITICAL HIT! Merlin blocks some of it and takes 68 damage.
+  Merlin              (Mage)    Health: 152  Mana: 75
+  Conan               (Warrior) Health: 120  Stamina: 40
+
+--- Round 2 ---
+
+Your move, Merlin (mana 75):
+  1) Arcane Bolt     10 mana     ~30 dmg
+  2) Fireball        25 mana     ~54 dmg
+Pick a move (1-2): Merlin casts Fireball... and Conan dodges it!
+Conan uses Heavy Strike! Merlin blocks some of it and takes 28 damage.
+  Merlin              (Mage)    Health: 124  Mana: 50
+  Conan               (Warrior) Health: 120  Stamina: 30
+
+--- Round 3 ---
+
+Your move, Merlin (mana 50):
+  1) Arcane Bolt     10 mana     ~30 dmg
+  2) Fireball        25 mana     ~54 dmg
+Pick a move (1-2): Merlin casts Fireball! Conan blocks some of it and takes 49 damage.
+Conan uses Heavy Strike... and Merlin dodges it!
+  Merlin              (Mage)    Health: 124  Mana: 25
+  Conan               (Warrior) Health: 71   Stamina: 20
+
+--- Round 4 ---
+
+Your move, Merlin (mana 25):
+  1) Arcane Bolt     10 mana     ~30 dmg
+  2) Fireball        25 mana     ~54 dmg
+Pick a move (1-2): Merlin casts Fireball! Conan blocks some of it and takes 49 damage.
+Conan uses Heavy Strike! Merlin blocks some of it and takes 28 damage.
+  Merlin              (Mage)    Health: 96   Mana: 0
+  Conan               (Warrior) Health: 22   Stamina: 10
+
+--- Round 5 ---
+Merlin has run out of mana and cannot attack.
+Conan uses Swing! Merlin blocks some of it and takes 13 damage.
+  Merlin              (Mage)    Health: 83   Mana: 0
+  Conan               (Warrior) Health: 22   Stamina: 20
+
+--- Round 6 ---
+Merlin has run out of mana and cannot attack.
+Conan uses Heavy Strike! Merlin blocks some of it and takes 28 damage.
+  Merlin              (Mage)    Health: 55   Mana: 0
+  Conan               (Warrior) Health: 22   Stamina: 10
+
+--- Round 7 ---
+Merlin has run out of mana and cannot attack.
+Conan uses Swing! CRITICAL HIT! Merlin blocks some of it and takes 38 damage.
+  Merlin              (Mage)    Health: 17   Mana: 0
+  Conan               (Warrior) Health: 22   Stamina: 20
+
+--- Round 8 ---
+Merlin has run out of mana and cannot attack.
+Conan uses Heavy Strike! Merlin blocks some of it and takes 17 damage.
+  Merlin              (Mage)    Health: 0    Mana: 0
+  Conan               (Warrior) Health: 22   Stamina: 10
+
+Conan wins! Merlin resigns.
+
+================== Battle Report ==================
++--------------+--------------------+--------------------+
+| Round        | Merlin             | Conan              |
++--------------+--------------------+--------------------+
+| 1            | 0                  | 68                 |
+| 2            | 0                  | 28                 |
+| 3            | 49                 | 0                  |
+| 4            | 49                 | 28                 |
+| 5            | 0                  | 13                 |
+| 6            | 0                  | 28                 |
+| 7            | 0                  | 38                 |
+| 8            | 0                  | 17                 |
++--------------+--------------------+--------------------+
+| Total damage | 98                 | 220                |
+| Biggest hit  | 49                 | 68                 |
++--------------+--------------------+--------------------+
+Conan's bonus point tally: 44
+
+Run "./arena history" to see every saved battle.
+$ arena history
+
+=================== Battle History (results.csv) ===================
++-----+---------------------+---------------------+-----------+----------+--------+-------+
+| #   | Winner              | Loser               | Winner HP | Loser HP | Rounds | Bonus |
++-----+---------------------+---------------------+-----------+----------+--------+-------+
+| 1   | Conan               | Merlin              | 22        | 0        | 8      | 44    |
++-----+---------------------+---------------------+-----------+----------+--------+-------+
+
+Battle 1: Conan beat Merlin, 8 rounds
++-------+-------------+----------------+
+| Round | Mage dmg    | Warrior dmg    |
++-------+-------------+----------------+
+| 1     | 0           | 68             |
+| 2     | 0           | 28             |
+| 3     | 49          | 0              |
+| 4     | 49          | 28             |
+| 5     | 0           | 13             |
+| 6     | 0           | 28             |
+| 7     | 0           | 38             |
+| 8     | 0           | 17             |
++-------+-------------+----------------+
+| Total | 98          | 220            |
++-------+-------------+----------------+
