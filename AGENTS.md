@@ -25,6 +25,9 @@ GitHub: `stanuke/CS36-Class`, default branch `main`.
 2. **`Agents/Agents.md`**: the tutoring style for the **weekly labs** (hint
    first, point to `man` pages, ask a leading question). It does not apply to
    Arena Battle.
+3. **`CHANGES.md`**: the work tracker (active version, branches, issues,
+   PRs, releases). Read it before starting work; update it in the same PR as
+   your change.
 
 ## Layout
 
