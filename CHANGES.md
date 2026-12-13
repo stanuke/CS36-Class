@@ -37,7 +37,7 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 
 | Date | Release | Branch | Issue | PR | Status | Summary |
 |---|---|---|---|---|---|---|
-| 2026-12-13 | — | `docs/changes-update-3` | none | PR_SELF | open | Tracker update: #45–#48 merged, releases v5.2.0–v5.4.0, epic #36 closed |
+| 2026-12-13 | — | `docs/changes-update-3` | none | [#49](https://github.com/stanuke/CS36-Class/pull/49) | open | Tracker update: #45–#48 merged, releases v5.2.0–v5.4.0, epic #36 closed |
 | 2026-12-13 | v5.4.0 | `feat/35-gear-slots` | [#35](https://github.com/stanuke/CS36-Class/issues/35) | [#48](https://github.com/stanuke/CS36-Class/pull/48) | merged | Gear slots unlocked at level 3/5/8, 20 pieces in 5 rarity tiers, saved in the profile; folder `v5.3.0/` → `v5.4.0/` |
 | 2026-12-13 | v5.3.0 | `feat/34-rest-stop` | [#34](https://github.com/stanuke/CS36-Class/issues/34) | [#47](https://github.com/stanuke/CS36-Class/pull/47) | merged | Rest stop every 5 rounds: heal 30% or side battle vs level-scaled monster for XP; folder `v5.2.0/` → `v5.3.0/` |
 | 2026-12-13 | v5.3.0 | `docs/ai-credits` | none | [#46](https://github.com/stanuke/CS36-Class/pull/46) | merged | Credit AI tools used for Arena Battle and check README assets, clean builds and SDL2 in CI |
