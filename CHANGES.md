@@ -34,7 +34,8 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 
 | Date | Release | Branch | Issue | PR | Status | Summary |
 |---|---|---|---|---|---|---|
-| 2026-12-13 | — | `docs/changes-update-2` | none | [#43](https://github.com/stanuke/CS36-Class/pull/43) | open | Update CHANGES.md: v5.0.0 and v5.1.0 released |
+| 2026-12-13 | — | `ci/auto-changes-tracker` | none | [#44](https://github.com/stanuke/CS36-Class/pull/44) | open | CI: automate CHANGES.md work tracker updates |
+| 2026-12-13 | — | `docs/changes-update-2` | none | [#43](https://github.com/stanuke/CS36-Class/pull/43) | merged | Update CHANGES.md: v5.0.0 and v5.1.0 released |
 | 2026-12-13 | v5.1.0 | `feat/32-learnable-skills` | [#32](https://github.com/stanuke/CS36-Class/issues/32) | [#42](https://github.com/stanuke/CS36-Class/pull/42) | merged | v5.1.0: learnable skills with rarity tiers |
 | 2026-12-13 | v5.1.0 | `test/v4-edge-cases` | none | [#41](https://github.com/stanuke/CS36-Class/pull/41) | merged | Edge-case unit tests for combat, moves, logs, gfx, font, sprites and scene (`v5.0.0`) |
 | 2026-12-13 | v5.1.0 | `docs/changes-update-1` | none | [#40](https://github.com/stanuke/CS36-Class/pull/40) | merged | Tracker update: #38 merged, #39 open |
