@@ -7,9 +7,9 @@
 CC      = gcc
 CFLAGS  = -Wall -Wextra -g
 
-GAME_SRC = main.c battle.c logs.c combat.c gfx.c present_ppm.c sprite2b.c
-LIB_SRC  = battle.c logs.c combat.c gfx.c present_ppm.c sprite2b.c
-HEADERS  = battle.h logs.h combat.h gfx.h present_ppm.h sprite2b.h
+GAME_SRC = main.c battle.c logs.c combat.c gfx.c present_ppm.c sprite2b.c scene.c
+LIB_SRC  = battle.c logs.c combat.c gfx.c present_ppm.c sprite2b.c scene.c
+HEADERS  = battle.h logs.h combat.h gfx.h present_ppm.h sprite2b.h scene.h
 TESTS    = $(patsubst %.c,%,$(wildcard tests/test_*.c))
 
 .PHONY: all run test clean
