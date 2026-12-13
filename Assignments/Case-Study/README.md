@@ -7,12 +7,12 @@ poisoned tea party. Every battle is saved to CSV with a running
 bonus-point tally. Since v4.0.0 the fight plays in an SDL2 window with
 2-bit pixel sprites.
 
-The code lives in the newest version folder, currently [`v4.0.0/`](v4.0.0/).
+The code lives in the newest version folder, currently [`v5.0.0/`](v5.0.0/).
 What changed in each version: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Build, run, test
 
-From `v4.0.0/`:
+From `v5.0.0/`:
 
 ```bash
 ./build.sh                 # build ./arena, then run every test (exits non-zero on failure)
@@ -30,13 +30,13 @@ ARENA_SEED=42 ./arena --no-gfx   # same seed = same fight
   Without it `./arena` prints an error and exits; use `--no-gfx`.
   Stats are typed in the terminal first, then the window opens:
   SPACE/ENTER plays a round, ESC/Q or closing the window ends the fight.
-  Sprites load from `./sprites`, so run it from `v4.0.0/`.
+  Sprites load from `./sprites`, so run it from `v5.0.0/`.
 - `ARENA_GFX_FRAMES=<n>` closes the window after n frames (CI uses it with
   `SDL_VIDEODRIVER=dummy`).
 - Each game appends to `results.csv` and `rounds.csv` in the current
   directory.
 
-## Files in `v4.0.0/`
+## Files in `v5.0.0/`
 
 | File | What it does |
 |---|---|
