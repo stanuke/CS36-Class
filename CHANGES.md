@@ -13,7 +13,7 @@ Dates are UTC: merge/close date, or open date for open PRs.
 
 | Version | Issue | Branch | PR |
 |---|---|---|---|
-| **v5.0.0** (in progress; newest folder on `main` is still `v4.0.0`) | [#31](https://github.com/stanuke/CS36-Class/issues/31) | `feat/31-turn-based-combat` | not opened |
+| **v5.0.0** (in progress; newest folder on `main` is still `v4.0.0`) | [#31](https://github.com/stanuke/CS36-Class/issues/31) | `feat/31-turn-based-combat` | [#39](https://github.com/stanuke/CS36-Class/pull/39) (open) |
 
 ## Releases
 
@@ -31,6 +31,7 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 
 | Date | Release | Branch | Issue | PR | Status | Summary |
 |---|---|---|---|---|---|---|
+| 2026-12-13 | v5.0.0 (on merge) | `feat/31-turn-based-combat` | [#31](https://github.com/stanuke/CS36-Class/issues/31) | [#39](https://github.com/stanuke/CS36-Class/pull/39) | open | Turn-based combat: side picker, move menu, AI move choice, Warrior stamina; folder `v4.0.0/` → `v5.0.0/` |
 | 2026-12-13 | — | `docs/changes-tracker` | none | [#38](https://github.com/stanuke/CS36-Class/pull/38) | open | Add this tracker; point agents to it from AGENTS.md, CLAUDE.md, GEMINI.md |
 | 2026-12-13 | — (merged after the v4.0.0 release) | `docs/version-history` | none | [#37](https://github.com/stanuke/CS36-Class/pull/37) | merged | Header doc comments, `-std=c17` Makefile, CHANGELOG.md, README for v4.0.0 |
 | 2026-12-13 | v4.0.0 | `feat/27-sdl2-window` | [#27](https://github.com/stanuke/CS36-Class/issues/27) | [#30](https://github.com/stanuke/CS36-Class/pull/30) | merged | SDL2 window presenter, graphics by default, `--no-gfx` for text mode |
