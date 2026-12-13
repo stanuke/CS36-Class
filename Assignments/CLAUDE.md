@@ -38,12 +38,12 @@ short (minimal sidebar reading).
   possible. The guided-discovery rules above don't apply here: write the
   code (features, stubs, tests) directly and explain it briefly.
 
-- The main project lives in `Assignments/Case-Study/v3.1.0/`. Its source,
-  Makefile and tests all belong there.
-- All code goes inside `v3.1.0/` from now on. Never add source, headers,
+- The main project lives in `Assignments/Case-Study/v4.0.0/`. Its source,
+  Makefile, sprites and tests all belong there.
+- All code goes inside `v4.0.0/` from now on. Never add source, headers,
   tests or build files directly in `Case-Study/` (only `README.md`,
   `older-versions/` and version folders live there).
-- Only work from the newest `Case-Study/vX.Y.Z/` folder (currently `v3.1.0`).
+- Only work from the newest `Case-Study/vX.Y.Z/` folder (currently `v4.0.0`).
   It's the current version and the one to prioritize.
 - Ignore the older arena battles in `Case-Study/older-versions/` (e.g. `v1.c`,
   `v2.c`). Don't read, reference, or edit them unless explicitly asked.

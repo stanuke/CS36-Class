@@ -21,6 +21,9 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Install SDL2 development libraries
+        run: sudo apt-get update && sudo apt-get install -y libsdl2-dev pkg-config
+
       - name: Find version folders without a release
         id: find
         env:
