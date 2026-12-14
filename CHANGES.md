@@ -13,7 +13,7 @@ this file does not repeat it.
 
 | Version | Issue | Branch | PR |
 |---|---|---|---|
-| **v6.1.0** (in progress; newest folder on `main` is `v6.0.0`) | [#84](https://github.com/stanuke/CS36-Class/issues/84) | `feat/84-bar-drain` | [#129](https://github.com/stanuke/CS36-Class/pull/129) (open) |
+| **v6.1.0** (in progress; newest folder on `main` is `v6.0.0`) | — | `chore/v6.1.0-folder` | [#134](https://github.com/stanuke/CS36-Class/pull/134) (open) |
 
 ## Releases
 
@@ -37,6 +37,10 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 
 | Date | Release | Branch | Issue | PR | Status | Summary |
 |---|---|---|---|---|---|---|
+| 2026-12-14 | v6.1.0 (on merge) | `chore/v6.1.0-folder` | none | [#134](https://github.com/stanuke/CS36-Class/pull/134) | open | Move the game into v6.1.0 |
+| 2026-12-14 | v6.1.0 (on merge) | `feat/87-status-overlays` | [#87](https://github.com/stanuke/CS36-Class/issues/87) | [#133](https://github.com/stanuke/CS36-Class/pull/133) | open | [v6.1.0 · 2.7] Keep status effects visible |
+| 2026-12-14 | v6.1.0 (on merge) | `feat/86-particles` | [#86](https://github.com/stanuke/CS36-Class/issues/86) | [#132](https://github.com/stanuke/CS36-Class/pull/132) | open | [v6.1.0 · 2.6] Animate projectiles and particles |
+| 2026-12-14 | v6.1.0 (on merge) | `feat/85-impact` | [#85](https://github.com/stanuke/CS36-Class/issues/85) | [#130](https://github.com/stanuke/CS36-Class/pull/130) | open | [v6.1.0 · 2.5] Add hit flash, impact and reduced motion |
 | 2026-12-14 | v6.1.0 (on merge) | `feat/84-bar-drain` | [#84](https://github.com/stanuke/CS36-Class/issues/84) | [#129](https://github.com/stanuke/CS36-Class/pull/129) | open | [v6.1.0 · 2.4] Animate resource and health bars |
 | 2026-12-14 | v6.1.0 (on merge) | `feat/83-numbers` | [#83](https://github.com/stanuke/CS36-Class/issues/83) | [#128](https://github.com/stanuke/CS36-Class/pull/128) | open | [v6.1.0 · 2.3] Float and fade combat numbers |
 | 2026-12-14 | v6.1.0 (on merge) | `feat/82-sequencer` | [#82](https://github.com/stanuke/CS36-Class/issues/82) | [#127](https://github.com/stanuke/CS36-Class/pull/127) | open | [v6.1.0 · 2.2] Sequence combat feedback without rerolling |
