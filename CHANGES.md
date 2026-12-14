@@ -40,6 +40,7 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 
 | Date | Release | Branch | Issue | PR | Status | Summary |
 |---|---|---|---|---|---|---|
+| 2026-12-14 | — | `fix/160-no-display` | [#160](https://github.com/stanuke/CS36-Class/issues/160) | [#162](https://github.com/stanuke/CS36-Class/pull/162) | open | Stop with a clear message when there is no display |
 | 2026-12-14 | — | `art/v6.1.0` | none | [#146](https://github.com/stanuke/CS36-Class/pull/146) | closed unmerged | Add v6.1.0 pixel art pack (palette, fonts, fighters, UI kit, Colosseum) |
 | 2026-12-14 | v6.3.0 | `release/v6.3.0` | [#97](https://github.com/stanuke/CS36-Class/issues/97), [#98](https://github.com/stanuke/CS36-Class/issues/98), [#99](https://github.com/stanuke/CS36-Class/issues/99), [#100](https://github.com/stanuke/CS36-Class/issues/100), [#101](https://github.com/stanuke/CS36-Class/issues/101) | [#157](https://github.com/stanuke/CS36-Class/pull/157) | merged | Release v6.3.0: full in-window game and pixel art pack |
 | 2026-12-14 | v6.3.0 | `chore/v6.3.0-folder` | none | [#154](https://github.com/stanuke/CS36-Class/pull/154) | merged | Move the game into v6.3.0 |
