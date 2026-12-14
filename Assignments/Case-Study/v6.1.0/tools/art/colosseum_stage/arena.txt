@@ -1,0 +1,9 @@
+# Sunlit Colosseum arena manifest (§4.4)
+name Sunlit Colosseum
+tileset arenas/colosseum/tiles.txt
+layer 0 layer_0.map parallax=0.0
+layer 1 layer_1.map parallax=0.3
+layer 2 layer_2.map parallax=1.0
+platform player arenas/colosseum/platform_player.txt
+platform foe arenas/colosseum/platform_foe.txt
+cycle 14 15 18 speed=8
