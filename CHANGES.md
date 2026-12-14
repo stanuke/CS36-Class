@@ -36,6 +36,7 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 
 | Date | Release | Branch | Issue | PR | Status | Summary |
 |---|---|---|---|---|---|---|
+| 2026-12-14 | — | `feat/68-bitmap-text` | [#68](https://github.com/stanuke/CS36-Class/issues/68) | [#116](https://github.com/stanuke/CS36-Class/pull/116) | merged | [v6.0.0 · 1.1] Load and draw three bitmap fonts |
 | 2026-12-14 | — | `feat/61-snapshots` | [#61](https://github.com/stanuke/CS36-Class/issues/61) | [#115](https://github.com/stanuke/CS36-Class/pull/115) | merged | [v6.0.0 · 0.5] Detect rendering regressions with snapshots |
 | 2026-12-14 | — | `feat/64-events` | [#64](https://github.com/stanuke/CS36-Class/issues/64) | [#114](https://github.com/stanuke/CS36-Class/pull/114) | merged | [v6.0.0 · 0.7] Emit battle events |
 | 2026-12-14 | — | `feat/65-screen-split` | [#65](https://github.com/stanuke/CS36-Class/issues/65) | [#112](https://github.com/stanuke/CS36-Class/pull/112) | merged | [v6.0.0 · 0.8] Separate SDL input from battle logic |
@@ -52,7 +53,6 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 | 2026-12-14 | v6.0.0 (on merge) | `feat/70-hud` | [#70](https://github.com/stanuke/CS36-Class/issues/70) | [#119](https://github.com/stanuke/CS36-Class/pull/119) | open | [v6.0.0 · 1.3] Keep both fighter panels readable |
 | 2026-12-14 | v6.0.0 (on merge) | `feat/69-widgets` | [#69](https://github.com/stanuke/CS36-Class/issues/69) | [#118](https://github.com/stanuke/CS36-Class/pull/118) | open | [v6.0.0 · 1.2] Build reusable pixel UI widgets |
 | 2026-12-14 | v6.0.0 (on merge) | `feat/63-asset-checks` | [#63](https://github.com/stanuke/CS36-Class/issues/63) | [#117](https://github.com/stanuke/CS36-Class/pull/117) | open | [v6.0.0 · 0.6] Validate art during builds |
-| 2026-12-14 | v6.0.0 (on merge) | `feat/68-bitmap-text` | [#68](https://github.com/stanuke/CS36-Class/issues/68) | [#116](https://github.com/stanuke/CS36-Class/pull/116) | open | [v6.0.0 · 1.1] Load and draw three bitmap fonts |
 | 2026-12-14 | — | `ci/auto-changes-tracker` | none | [#44](https://github.com/stanuke/CS36-Class/pull/44) | merged | CI workflow + script to update CHANGES.md automatically |
 | 2026-12-14 | — | `docs/agent-workflow` | none | [#51](https://github.com/stanuke/CS36-Class/pull/51) | merged | Agent workflow rules, `research`/`flex` agent definitions, v5.4.0 comment fixes |
 | 2026-12-14 | — | `docs/changes-update-3` | none | [#49](https://github.com/stanuke/CS36-Class/pull/49) | merged | Tracker update: #45–#48 merged, releases v5.2.0–v5.4.0, epic #36 closed |
