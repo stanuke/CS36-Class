@@ -199,6 +199,10 @@ int main(int argc, char **argv)
         game_tick(&g);
     game_draw(&g, fb);
     snapshot("playback", fb);
+    for (int i = 0; i < 36; i++) // the first number is fading out (plan 2.3)
+        game_tick(&g);
+    game_draw(&g, fb);
+    snapshot("popup_fade", fb);
     game_close(&g);
     free(logs);
 

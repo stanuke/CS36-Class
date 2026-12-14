@@ -1,4 +1,5 @@
 #include "events.h"
+#include "popups.h"
 #include "screen_battle.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -686,6 +687,8 @@ void game_draw(Game *g, Framebuffer *fb)
         g->stage.shown[i] =
             game_busy(g) ? timeline_meters(&g->seq, i) : meters(i ? 'W' : 'M', g->m, g->w);
     stage_draw(fb, &g->stage, g->m, g->w, g->side, g->tick);
+    if (game_busy(g))
+        popups_draw(fb, &g->seq, g->side);
     gfx_fill_rect(fb, 0, MESSAGE_Y, CANVAS_W, CANVAS_H - MESSAGE_Y, palette[NAVY]);
     Choice choice = game_choice(g);
     if (game_busy(g))
