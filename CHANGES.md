@@ -13,12 +13,13 @@ this file does not repeat it.
 
 | Version | Issue | Branch | PR |
 |---|---|---|---|
-| **v5.4.0** (newest folder on `main`; released, Latest) | [#35](https://github.com/stanuke/CS36-Class/issues/35) | `feat/35-gear-slots` | [#48](https://github.com/stanuke/CS36-Class/pull/48) (merged) |
+| **v6.0.0** (newest folder on `main`) | [#54](https://github.com/stanuke/CS36-Class/issues/54), [#55](https://github.com/stanuke/CS36-Class/issues/55), [#57](https://github.com/stanuke/CS36-Class/issues/57), [#58](https://github.com/stanuke/CS36-Class/issues/58), [#60](https://github.com/stanuke/CS36-Class/issues/60), [#61](https://github.com/stanuke/CS36-Class/issues/61), [#63](https://github.com/stanuke/CS36-Class/issues/63), [#64](https://github.com/stanuke/CS36-Class/issues/64), [#65](https://github.com/stanuke/CS36-Class/issues/65), [#68](https://github.com/stanuke/CS36-Class/issues/68), [#69](https://github.com/stanuke/CS36-Class/issues/69), [#70](https://github.com/stanuke/CS36-Class/issues/70), [#71](https://github.com/stanuke/CS36-Class/issues/71), [#72](https://github.com/stanuke/CS36-Class/issues/72), [#73](https://github.com/stanuke/CS36-Class/issues/73), [#78](https://github.com/stanuke/CS36-Class/issues/78), [#79](https://github.com/stanuke/CS36-Class/issues/79) | `release/v6.0.0` | [#125](https://github.com/stanuke/CS36-Class/pull/125) (merged) |
 
 ## Releases
 
 | Version | Release | Date | PRs in it |
 |---|---|---|---|
+| v6.0.0 | [v6.0.0](https://github.com/stanuke/CS36-Class/releases/tag/v6.0.0) | 2026-12-14 | [#44](https://github.com/stanuke/CS36-Class/pull/44), [#49](https://github.com/stanuke/CS36-Class/pull/49), [#50](https://github.com/stanuke/CS36-Class/pull/50), [#51](https://github.com/stanuke/CS36-Class/pull/51), [#52](https://github.com/stanuke/CS36-Class/pull/52), [#107](https://github.com/stanuke/CS36-Class/pull/107), [#108](https://github.com/stanuke/CS36-Class/pull/108), [#109](https://github.com/stanuke/CS36-Class/pull/109), [#110](https://github.com/stanuke/CS36-Class/pull/110), [#111](https://github.com/stanuke/CS36-Class/pull/111), [#112](https://github.com/stanuke/CS36-Class/pull/112), [#114](https://github.com/stanuke/CS36-Class/pull/114), [#115](https://github.com/stanuke/CS36-Class/pull/115), [#116](https://github.com/stanuke/CS36-Class/pull/116), [#117](https://github.com/stanuke/CS36-Class/pull/117), [#118](https://github.com/stanuke/CS36-Class/pull/118), [#119](https://github.com/stanuke/CS36-Class/pull/119), [#120](https://github.com/stanuke/CS36-Class/pull/120), [#121](https://github.com/stanuke/CS36-Class/pull/121), [#122](https://github.com/stanuke/CS36-Class/pull/122), [#123](https://github.com/stanuke/CS36-Class/pull/123), [#124](https://github.com/stanuke/CS36-Class/pull/124), [#125](https://github.com/stanuke/CS36-Class/pull/125) |
 | v5.4.0 | [v5.4.0](https://github.com/stanuke/CS36-Class/releases/tag/v5.4.0) | 2026-12-13 | [#48](https://github.com/stanuke/CS36-Class/pull/48) |
 | v5.3.0 | [v5.3.0](https://github.com/stanuke/CS36-Class/releases/tag/v5.3.0) | 2026-12-13 | [#46](https://github.com/stanuke/CS36-Class/pull/46), [#47](https://github.com/stanuke/CS36-Class/pull/47) |
 | v5.2.0 | [v5.2.0](https://github.com/stanuke/CS36-Class/releases/tag/v5.2.0) | 2026-12-13 | [#43](https://github.com/stanuke/CS36-Class/pull/43), [#45](https://github.com/stanuke/CS36-Class/pull/45) |
@@ -36,11 +37,29 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 
 | Date | Release | Branch | Issue | PR | Status | Summary |
 |---|---|---|---|---|---|---|
-| 2026-12-14 | — | `ci/auto-changes-tracker` | none | [#44](https://github.com/stanuke/CS36-Class/pull/44) | merged | CI workflow + script to update CHANGES.md automatically |
-| 2026-12-14 | — | `docs/agent-workflow` | none | [#51](https://github.com/stanuke/CS36-Class/pull/51) | merged | Agent workflow rules, `research`/`flex` agent definitions, v5.4.0 comment fixes |
-| 2026-12-14 | — | `docs/changes-update-3` | none | [#49](https://github.com/stanuke/CS36-Class/pull/49) | merged | Tracker update: #45–#48 merged, releases v5.2.0–v5.4.0, epic #36 closed |
-| 2026-12-14 | — | `docs/commit-attribution` | none | [#52](https://github.com/stanuke/CS36-Class/pull/52) | merged | Commit-trailer guidance for crediting participating agents (AGENTS.md) |
-| 2026-12-13 | — | `docs/ai-collaboration` | none | [#50](https://github.com/stanuke/CS36-Class/pull/50) | merged | Credit Claude, ChatGPT and Gemini as Arena Battle collaborators |
+| 2026-12-14 | v6.0.0 | `release/v6.0.0` | [#54](https://github.com/stanuke/CS36-Class/issues/54), [#55](https://github.com/stanuke/CS36-Class/issues/55), [#57](https://github.com/stanuke/CS36-Class/issues/57), [#58](https://github.com/stanuke/CS36-Class/issues/58), [#60](https://github.com/stanuke/CS36-Class/issues/60), [#61](https://github.com/stanuke/CS36-Class/issues/61), [#63](https://github.com/stanuke/CS36-Class/issues/63), [#64](https://github.com/stanuke/CS36-Class/issues/64), [#65](https://github.com/stanuke/CS36-Class/issues/65), [#68](https://github.com/stanuke/CS36-Class/issues/68), [#69](https://github.com/stanuke/CS36-Class/issues/69), [#70](https://github.com/stanuke/CS36-Class/issues/70), [#71](https://github.com/stanuke/CS36-Class/issues/71), [#72](https://github.com/stanuke/CS36-Class/issues/72), [#73](https://github.com/stanuke/CS36-Class/issues/73), [#78](https://github.com/stanuke/CS36-Class/issues/78), [#79](https://github.com/stanuke/CS36-Class/issues/79) | [#125](https://github.com/stanuke/CS36-Class/pull/125) | merged | Release v6.0.0: pixel UI |
+| 2026-12-14 | v6.0.0 | `feat/79-end-log` | [#79](https://github.com/stanuke/CS36-Class/issues/79) | [#124](https://github.com/stanuke/CS36-Class/pull/124) | merged | [v6.0.0 · 1.8] Show an outcome banner and scrollable event log |
+| 2026-12-14 | v6.0.0 | `feat/78-pause-menu` | [#78](https://github.com/stanuke/CS36-Class/issues/78) | [#123](https://github.com/stanuke/CS36-Class/pull/123) | merged | [v6.0.0 · 1.7] Pause safely and confirm quitting |
+| 2026-12-14 | v6.0.0 | `feat/72-offer-cards` | [#72](https://github.com/stanuke/CS36-Class/issues/72) | [#122](https://github.com/stanuke/CS36-Class/pull/122) | merged | [v6.0.0 · 1.5] Offer skills, gear and rest with cards |
+| 2026-12-14 | v6.0.0 | `feat/71-move-cards` | [#71](https://github.com/stanuke/CS36-Class/issues/71) | [#121](https://github.com/stanuke/CS36-Class/pull/121) | merged | [v6.0.0 · 1.4] Navigate paged move cards |
+| 2026-12-14 | v6.0.0 | `feat/73-views` | [#73](https://github.com/stanuke/CS36-Class/issues/73) | [#120](https://github.com/stanuke/CS36-Class/pull/120) | merged | [v6.0.0 · 1.6] Render both fighters from the chosen perspective |
+| 2026-12-14 | v6.0.0 | `feat/70-hud` | [#70](https://github.com/stanuke/CS36-Class/issues/70) | [#119](https://github.com/stanuke/CS36-Class/pull/119) | merged | [v6.0.0 · 1.3] Keep both fighter panels readable |
+| 2026-12-14 | v6.0.0 | `feat/69-widgets` | [#69](https://github.com/stanuke/CS36-Class/issues/69) | [#118](https://github.com/stanuke/CS36-Class/pull/118) | merged | [v6.0.0 · 1.2] Build reusable pixel UI widgets |
+| 2026-12-14 | v6.0.0 | `feat/63-asset-checks` | [#63](https://github.com/stanuke/CS36-Class/issues/63) | [#117](https://github.com/stanuke/CS36-Class/pull/117) | merged | [v6.0.0 · 0.6] Validate art during builds |
+| 2026-12-14 | v6.0.0 | `feat/68-bitmap-text` | [#68](https://github.com/stanuke/CS36-Class/issues/68) | [#116](https://github.com/stanuke/CS36-Class/pull/116) | merged | [v6.0.0 · 1.1] Load and draw three bitmap fonts |
+| 2026-12-14 | v6.0.0 | `feat/61-snapshots` | [#61](https://github.com/stanuke/CS36-Class/issues/61) | [#115](https://github.com/stanuke/CS36-Class/pull/115) | merged | [v6.0.0 · 0.5] Detect rendering regressions with snapshots |
+| 2026-12-14 | v6.0.0 | `feat/64-events` | [#64](https://github.com/stanuke/CS36-Class/issues/64) | [#114](https://github.com/stanuke/CS36-Class/pull/114) | merged | [v6.0.0 · 0.7] Emit battle events |
+| 2026-12-14 | v6.0.0 | `feat/65-screen-split` | [#65](https://github.com/stanuke/CS36-Class/issues/65) | [#112](https://github.com/stanuke/CS36-Class/pull/112) | merged | [v6.0.0 · 0.8] Separate SDL input from battle logic |
+| 2026-12-14 | v6.0.0 | `feat/60-pixview` | [#60](https://github.com/stanuke/CS36-Class/issues/60) | [#111](https://github.com/stanuke/CS36-Class/pull/111) | merged | [v6.0.0 · 0.4] Preview assets with pixview |
+| 2026-12-14 | v6.0.0 | `feat/57-novnc` | [#57](https://github.com/stanuke/CS36-Class/issues/57) | [#110](https://github.com/stanuke/CS36-Class/pull/110) | merged | [v6.0.0 · 0.9] Fit the noVNC desktop to the browser |
+| 2026-12-14 | v6.0.0 | `feat/58-sprite-loader` | [#58](https://github.com/stanuke/CS36-Class/issues/58) | [#109](https://github.com/stanuke/CS36-Class/pull/109) | merged | [v6.0.0 · 0.3] Load indexed sprites and animation manifests |
+| 2026-12-14 | v6.0.0 | `feat/55-display` | [#55](https://github.com/stanuke/CS36-Class/issues/55) | [#108](https://github.com/stanuke/CS36-Class/pull/108) | merged | [v6.0.0 · 0.2] Scale the SDL window and separate ticks from frames |
+| 2026-12-14 | v6.0.0 | `feat/54-pixel-foundations` | [#54](https://github.com/stanuke/CS36-Class/issues/54) | [#107](https://github.com/stanuke/CS36-Class/pull/107) | merged | [v6.0.0 · 0.1] Start the v6.0.0 worktree |
+| 2026-12-14 | v6.0.0 | `ci/auto-changes-tracker` | none | [#44](https://github.com/stanuke/CS36-Class/pull/44) | merged | CI workflow + script to update CHANGES.md automatically |
+| 2026-12-14 | v6.0.0 | `docs/agent-workflow` | none | [#51](https://github.com/stanuke/CS36-Class/pull/51) | merged | Agent workflow rules, `research`/`flex` agent definitions, v5.4.0 comment fixes |
+| 2026-12-14 | v6.0.0 | `docs/changes-update-3` | none | [#49](https://github.com/stanuke/CS36-Class/pull/49) | merged | Tracker update: #45–#48 merged, releases v5.2.0–v5.4.0, epic #36 closed |
+| 2026-12-14 | v6.0.0 | `docs/commit-attribution` | none | [#52](https://github.com/stanuke/CS36-Class/pull/52) | merged | Commit-trailer guidance for crediting participating agents (AGENTS.md) |
+| 2026-12-13 | v6.0.0 | `docs/ai-collaboration` | none | [#50](https://github.com/stanuke/CS36-Class/pull/50) | merged | Credit Claude, ChatGPT and Gemini as Arena Battle collaborators |
 | 2026-12-13 | v5.4.0 | `feat/35-gear-slots` | [#35](https://github.com/stanuke/CS36-Class/issues/35) | [#48](https://github.com/stanuke/CS36-Class/pull/48) | merged | Gear slots unlocked at level 3/5/8, 20 pieces in 5 rarity tiers, saved in the profile; folder `v5.3.0/` → `v5.4.0/` |
 | 2026-12-13 | v5.3.0 | `feat/34-rest-stop` | [#34](https://github.com/stanuke/CS36-Class/issues/34) | [#47](https://github.com/stanuke/CS36-Class/pull/47) | merged | Rest stop every 5 rounds: heal 30% or side battle vs level-scaled monster for XP; folder `v5.2.0/` → `v5.3.0/` |
 | 2026-12-13 | v5.3.0 | `docs/ai-credits` | none | [#46](https://github.com/stanuke/CS36-Class/pull/46) | merged | Credit AI tools used for Arena Battle and check README assets, clean builds and SDL2 in CI |
@@ -75,30 +94,6 @@ Open issues, oldest first. Planned versions are not final.
 
 | Issue | Title | Depends on | Planned version |
 |---|---|---|---|
-| [#54](https://github.com/stanuke/CS36-Class/issues/54) | [v6.0.0 · 0.1] Start the v6.0.0 worktree | — | — |
-| [#55](https://github.com/stanuke/CS36-Class/issues/55) | [v6.0.0 · 0.2] Scale the SDL window and separate ticks from frames | — | — |
-| [#57](https://github.com/stanuke/CS36-Class/issues/57) | [v6.0.0 · 0.9] Fit the noVNC desktop to the browser | — | — |
-| [#58](https://github.com/stanuke/CS36-Class/issues/58) | [v6.0.0 · 0.3] Load indexed sprites and animation manifests | — | — |
-| [#60](https://github.com/stanuke/CS36-Class/issues/60) | [v6.0.0 · 0.4] Preview assets with pixview | — | — |
-| [#61](https://github.com/stanuke/CS36-Class/issues/61) | [v6.0.0 · 0.5] Detect rendering regressions with snapshots | — | — |
-| [#63](https://github.com/stanuke/CS36-Class/issues/63) | [v6.0.0 · 0.6] Validate art during builds | — | — |
-| [#64](https://github.com/stanuke/CS36-Class/issues/64) | [v6.0.0 · 0.7] Emit battle events | — | — |
-| [#65](https://github.com/stanuke/CS36-Class/issues/65) | [v6.0.0 · 0.8] Separate SDL input from battle logic | — | — |
-| [#66](https://github.com/stanuke/CS36-Class/issues/66) | [v6.0.0 · 0.A] Define the master palette and art bible | — | — |
-| [#67](https://github.com/stanuke/CS36-Class/issues/67) | [v6.0.0 · 0.B] Provide full-size temporary assets | — | — |
-| [#68](https://github.com/stanuke/CS36-Class/issues/68) | [v6.0.0 · 1.1] Load and draw three bitmap fonts | — | — |
-| [#69](https://github.com/stanuke/CS36-Class/issues/69) | [v6.0.0 · 1.2] Build reusable pixel UI widgets | — | — |
-| [#70](https://github.com/stanuke/CS36-Class/issues/70) | [v6.0.0 · 1.3] Keep both fighter panels readable | — | — |
-| [#71](https://github.com/stanuke/CS36-Class/issues/71) | [v6.0.0 · 1.4] Navigate paged move cards | — | — |
-| [#72](https://github.com/stanuke/CS36-Class/issues/72) | [v6.0.0 · 1.5] Offer skills, gear and rest with cards | — | — |
-| [#73](https://github.com/stanuke/CS36-Class/issues/73) | [v6.0.0 · 1.6] Render both fighters from the chosen perspective | — | — |
-| [#74](https://github.com/stanuke/CS36-Class/issues/74) | [v6.0.0 · 1.A] Draw small, body and title glyphs | — | — |
-| [#75](https://github.com/stanuke/CS36-Class/issues/75) | [v6.0.0 · 1.B] Draw UI frames, cursors and icons | — | — |
-| [#76](https://github.com/stanuke/CS36-Class/issues/76) | [v6.0.0 · 1.C] Draw four idle fighter views | — | — |
-| [#77](https://github.com/stanuke/CS36-Class/issues/77) | [v6.0.0 · 1.D] Build the static Colosseum | — | — |
-| [#78](https://github.com/stanuke/CS36-Class/issues/78) | [v6.0.0 · 1.7] Pause safely and confirm quitting | — | — |
-| [#79](https://github.com/stanuke/CS36-Class/issues/79) | [v6.0.0 · 1.8] Show an outcome banner and scrollable event log | — | — |
-| [#80](https://github.com/stanuke/CS36-Class/issues/80) | [v6.0.0 · 1.E] Draw banner trim and pause controls | — | — |
 | [#81](https://github.com/stanuke/CS36-Class/issues/81) | [v6.1.0 · 2.1] Play fighter animations by tick | — | — |
 | [#82](https://github.com/stanuke/CS36-Class/issues/82) | [v6.1.0 · 2.2] Sequence combat feedback without rerolling | — | — |
 | [#83](https://github.com/stanuke/CS36-Class/issues/83) | [v6.1.0 · 2.3] Float and fade combat numbers | — | — |
@@ -106,22 +101,11 @@ Open issues, oldest first. Planned versions are not final.
 | [#85](https://github.com/stanuke/CS36-Class/issues/85) | [v6.1.0 · 2.5] Add hit flash, impact and reduced motion | — | — |
 | [#86](https://github.com/stanuke/CS36-Class/issues/86) | [v6.1.0 · 2.6] Animate projectiles and particles | — | — |
 | [#87](https://github.com/stanuke/CS36-Class/issues/87) | [v6.1.0 · 2.7] Keep status effects visible | — | — |
-| [#88](https://github.com/stanuke/CS36-Class/issues/88) | [v6.1.0 · 2.A] Complete fighter animation sets | — | — |
-| [#89](https://github.com/stanuke/CS36-Class/issues/89) | [v6.1.0 · 2.B] Map all move effects and draw VFX | — | — |
 | [#90](https://github.com/stanuke/CS36-Class/issues/90) | [v6.2.0 · 3.1] Render layered arena tilemaps | — | — |
 | [#91](https://github.com/stanuke/CS36-Class/issues/91) | [v6.2.0 · 3.2] Animate scenery within the frame budget | — | — |
 | [#92](https://github.com/stanuke/CS36-Class/issues/92) | [v6.2.0 · 3.3] Choose an arena by level or seed | — | — |
-| [#93](https://github.com/stanuke/CS36-Class/issues/93) | [v6.2.0 · 3.A] Complete Sunlit Colosseum | — | — |
-| [#94](https://github.com/stanuke/CS36-Class/issues/94) | [v6.2.0 · 3.B] Build Forest Ruins | — | — |
-| [#95](https://github.com/stanuke/CS36-Class/issues/95) | [v6.2.0 · 3.C] Build Volcanic Forge | — | — |
-| [#96](https://github.com/stanuke/CS36-Class/issues/96) | [v6.2.0 · 3.D] Build Moonlit Castle | — | — |
 | [#97](https://github.com/stanuke/CS36-Class/issues/97) | [v6.3.0 · 4.1] Route input between game screens | — | — |
 | [#98](https://github.com/stanuke/CS36-Class/issues/98) | [v6.3.0 · 4.2] Set up fighters inside SDL | — | — |
 | [#99](https://github.com/stanuke/CS36-Class/issues/99) | [v6.3.0 · 4.3] Explain level, skill and gear rewards | — | — |
 | [#100](https://github.com/stanuke/CS36-Class/issues/100) | [v6.3.0 · 4.4] Play rest stops and monster exchanges in-window | — | — |
 | [#101](https://github.com/stanuke/CS36-Class/issues/101) | [v6.3.0 · 4.5] Show tea choices, XP and bonus totals | — | — |
-| [#102](https://github.com/stanuke/CS36-Class/issues/102) | [v6.3.0 · 4.A] Draw the title scene | — | — |
-| [#103](https://github.com/stanuke/CS36-Class/issues/103) | [v6.3.0 · 4.B] Draw setup portraits and steppers | — | — |
-| [#104](https://github.com/stanuke/CS36-Class/issues/104) | [v6.3.0 · 4.C] Draw gear and reward panels | — | — |
-| [#105](https://github.com/stanuke/CS36-Class/issues/105) | [v6.3.0 · 4.D] Draw camp and monster animations | — | — |
-| [#106](https://github.com/stanuke/CS36-Class/issues/106) | [v6.3.0 · 4.E] Draw outcome scenes and the tea table | — | — |
