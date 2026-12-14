@@ -79,3 +79,4 @@ Open issues, oldest first. Planned versions are not final.
 | [#55](https://github.com/stanuke/CS36-Class/issues/55) | [v6.0.0 · 0.2] Scale the SDL window and separate ticks from frames | — | — |
 | [#57](https://github.com/stanuke/CS36-Class/issues/57) | [v6.0.0 · 0.9] Fit the noVNC desktop to the browser | — | — |
 | [#58](https://github.com/stanuke/CS36-Class/issues/58) | [v6.0.0 · 0.3] Load indexed sprites and animation manifests | — | — |
+| [#60](https://github.com/stanuke/CS36-Class/issues/60) | [v6.0.0 · 0.4] Preview assets with pixview | — | — |
