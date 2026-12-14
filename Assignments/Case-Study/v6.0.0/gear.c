@@ -1,3 +1,4 @@
+#include "events.h"
 // Arena Battle: gear slots unlocked by level (issue #35)
 //
 // Same shape as skills.c: one table, rolls passed in for tests, and the
@@ -227,13 +228,14 @@ void wearGear(char cls, Mage *m, Warrior *w, int id)
         return;
     }
     int old = cls == CLASS_MAGE ? equipMage(m, id) : equipWarrior(w, id);
+    events_emit((BattleEvent){EV_GEAR_EQUIPPED,cls,cls,old,id});
     printf("%s equips %s %s (%s)%s%s.\n", cls == CLASS_MAGE ? m->mName : w->wName,
            rarityTag(g->rarity), g->name, slotName(g->slot), old != GEAR_NONE ? ", replacing " : "",
            old != GEAR_NONE ? gearNameOrDash(old) : "");
 }
 
 // "+5 power +2% crit" for a menu line
-static void describeGear(const Gear *g, char *out, size_t size)
+void describeGear(const Gear *g, char *out, size_t size)
 {
     int len = 0;
     out[0] = '\0';

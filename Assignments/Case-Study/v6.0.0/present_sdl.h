@@ -5,6 +5,14 @@
 
 #include "battle.h"
 
+typedef struct
+{
+    int windowed, lite, reduce_motion, random_arena;
+    unsigned seed;
+} AppOptions;
+extern AppOptions options;
+int app_fps(void);
+
 /** @brief Returns 1 if compiled with SDL2 support, 0 otherwise. */
 int present_sdl_available(void);
 
@@ -12,7 +20,10 @@ int present_sdl_available(void);
  * @brief Opens an SDL2 window displaying the Pokemon-style bobbing battle scene.
  *        Number keys 1-9 pick the player's move from the text-box menu;
  *        SPACE/ENTER plays a round when there is nothing to pick (auto-battle,
- *        or out of mana/stamina); ESC/Q or closing the window ends the fight.
+ *        or out of mana/stamina); ESC or P opens the pause menu (resume, battle
+ *        log, end battle, quit with a confirm); closing the window ends the fight.
+ *        A finished fight shows the outcome banner, then the battle log page
+ *        (ENTER/SPACE skips the banner; ENTER on the log closes the window).
  *        A stalemate goes to teaParty() in the terminal after the window closes.
  * @param roundNum    In/out pointer to number of rounds played so far.
  * @param logs        Address of BattleRound log array (may grow via growLogs).
@@ -22,8 +33,7 @@ int present_sdl_available(void);
  * @param max_frames  If > 0, stops automatically after this many frames (for CI).
  * @return 0 on clean exit, -1 if SDL2 could not initialize or is unavailable.
  */
-int present_run_battle_window(Mage *m, Warrior *w, int *roundNum,
-                              BattleRound **logs, int *capacity, char playerSide,
-                              const char *sprite_dir, int max_frames);
+int present_run_battle_window(Mage *m, Warrior *w, int *roundNum, BattleRound **logs, int *capacity,
+                              char playerSide, const char *sprite_dir, int max_frames);
 
 #endif // PRESENT_SDL_H

@@ -40,7 +40,7 @@ static int showHistory(void)
 static void printUsage(const char *prog)
 {
     fprintf(stderr,
-            "Usage: %s             play with SDL2 graphics (default)\n"
+            "Usage: %s             [--windowed] [--lite]  SDL2 graphics (default)\n"
             "       %s --no-gfx    play in text-only terminal mode\n"
             "       %s --text      alias for --no-gfx\n"
             "       %s history     show every saved battle\n",
@@ -55,20 +55,26 @@ int main(int argc, char *argv[])
     {
         return showHistory();
     }
-    if (argc == 2 && (strcmp(argv[1], "--no-gfx") == 0 || strcmp(argv[1], "--text") == 0))
+    for (int i = 1; i < argc; i++)
     {
-        use_gfx = 0;
-    }
-    else if (argc != 1)
-    {
-        printUsage(argv[0]);
-        return EXIT_FAILURE;
+        if (!strcmp(argv[i], "--no-gfx") || !strcmp(argv[i], "--text"))
+            use_gfx = 0;
+        else if (!strcmp(argv[i], "--windowed"))
+            options.windowed = 1;
+        else if (!strcmp(argv[i], "--lite"))
+            options.lite = 1;
+        else
+        {
+            printUsage(argv[0]);
+            return EXIT_FAILURE;
+        }
     }
 
     // Same seed = same fight. ARENA_SEED=42 ./arena --no-gfx replays a battle exactly
     // (the UI tests rely on this); otherwise use the clock.
     const char *seed = getenv("ARENA_SEED");
-    srand(seed != NULL ? (unsigned)atoi(seed) : (unsigned)time(NULL));
+    options.seed = seed ? (unsigned)strtoul(seed, NULL, 10) : (unsigned)time(NULL);
+    srand(options.seed);
 
     // calloc zeroes everything, so unused rounds and largestHit start at 0
     Mage *m = calloc(1, sizeof(Mage));
@@ -95,8 +101,8 @@ int main(int argc, char *argv[])
     {
         const char *frames_env = getenv("ARENA_GFX_FRAMES");
         int max_frames = frames_env != NULL ? atoi(frames_env) : 0;
-        if (present_run_battle_window(m, w, &roundNum, &logs, &capacity,
-                                      playerSide, "sprites", max_frames) != 0)
+        if (present_run_battle_window(m, w, &roundNum, &logs, &capacity, playerSide, "sprites",
+                                      max_frames) != 0)
         {
             free(m);
             free(w);

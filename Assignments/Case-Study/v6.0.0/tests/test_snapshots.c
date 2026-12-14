@@ -1,0 +1,191 @@
+#include "screen_battle.h"
+#include "moves.h"
+#include "stage.h"
+#include "hud.h"
+#include "ui.h"
+#include <assert.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdint.h>
+#include <string.h>
+#include <sys/stat.h>
+#include "scene.h"
+#include "present_ppm.h"
+#include "layout.h"
+
+static FILE *golden;
+static int update, failed;
+// Hash RGB bytes in PPM order so the golden is independent of host byte order.
+static void snapshot(const char *name, Framebuffer *fb)
+{
+    char path[256];
+    snprintf(path, sizeof path, "build/snapshots/%s.ppm", name);
+    assert(present_save_ppm(fb, path) == 0);
+    uint32_t crc = UINT32_MAX;
+    for (int i = 0; i < fb->width * fb->height; i++)
+        for (int shift = 16; shift >= 0; shift -= 8)
+        {
+            crc ^= (fb->pixels[i] >> shift) & 255;
+            for (int j = 0; j < 8; j++)
+                crc = (crc >> 1) ^ ((crc & 1) ? 0xedb88320u : 0);
+        }
+    char actual[160], expected[160] = {0};
+    snprintf(actual, sizeof actual, "%s %08x\n", name, (unsigned)~crc);
+    if (update)
+        fputs(actual, golden);
+    else if (!fgets(expected, sizeof expected, golden) || strcmp(actual, expected))
+    {
+        fprintf(stderr, "snapshot mismatch: %sExpected %s", actual, expected);
+        failed = 1;
+    }
+}
+int main(int argc, char **argv)
+{
+    update = argc == 2 && !strcmp(argv[1], "--update-golden");
+    mkdir("build", 0755);
+    mkdir("build/snapshots", 0755);
+    golden = fopen("tests/golden/snapshots.txt", update ? "w" : "r");
+    assert(golden);
+    srand(42);
+    Mage m = {.mName = "Merlin",
+              .mHealth = 120,
+              .maxHealth = 120,
+              .mMana = 60,
+              .maxMana = 60,
+              .spellPower = 30,
+              .level = 3,
+              .accuracy = 1};
+    Warrior w = {.wName = "Conan",
+                 .wHealth = 150,
+                 .maxHealth = 150,
+                 .attack = 25,
+                 .level = 4,
+                 .accuracy = 1};
+    BattleScene *scene = scene_create("sprites", &m, &w);
+    assert(scene);
+    Framebuffer *old = fb_create(SCENE_WIDTH, SCENE_HEIGHT);
+    assert(old);
+    scene_render(old, &m, &w, scene);
+    const char *lines[] = {"MERLIN HP 120 MANA 60: PICK A MOVE", "1 ARCANE BOLT 10",
+                           "2 FIREBALL 25"};
+    scene_draw_textbox(old, lines, 3);
+    snapshot("before", old);
+    fb_destroy(old);
+    scene_destroy(scene);
+    ui_init();
+    Framebuffer *fb = fb_create(CANVAS_W, CANVAS_H);
+    assert(fb);
+    fb_clear(fb, palette[NAVY]);
+    ui_window(fb, 30, 30, 180, 120, NORMAL);
+    snapshot("window", fb);
+    ui_text(fb, TITLE, 120, 40, "Arena", ROYAL, CENTER | SHADOW);
+    snapshot("text", fb);
+    ui_bar(fb, 48, 80, 138, 6, 28, 50, 40, LEAF);
+    snapshot("bar", fb);
+    ui_icon(fb, BURN, 48, 99);
+    snapshot("icon", fb);
+    ui_card(fb, 230, 30, 180, 40, 3, HIGHLIGHT);
+    snapshot("card", fb);
+    ui_cursor(fb, 245, 50, 0);
+    snapshot("cursor", fb);
+    ui_dim(fb, 4);
+    snapshot("dim", fb);
+    ui_banner(fb, BANNER_Y, BANNER_H, GOLD, "YOU WON", 8);
+    snapshot("banner", fb);
+    LogLine example = {"Merlin takes 10 damage.", RED, BODY};
+    ui_scroll_text(fb, &example, 1, 0);
+    snapshot("scroll", fb);
+
+    fb_clear(fb, palette[NAVY]);
+    hud(fb, &m, &w, 'W', 0, meters('W', &m, &w));
+    hud(fb, &m, &w, 'M', 1, meters('M', &m, &w));
+    snapshot("full", fb);
+    m.status = (Status){.burnTurns = 2, .stunned = 1};
+    hud(fb, &m, &w, 'M', 1, (Meters){60, 30, 60});
+    snapshot("half", fb);
+    hud(fb, &m, &w, 'M', 1, (Meters){12, 0, 12});
+    snapshot("low", fb);
+    m.status = (Status){0};
+
+    Stage stage;
+    stage_init(&stage, "sprites", &m, &w);
+    for (int i = 0; i < 3; i++)
+    {
+        stage_draw(fb, &stage, &m, &w, "MW"[i], 0);
+        snapshot((const char *[]){"mage", "warrior", "auto"}[i], fb);
+    }
+    stage_close(&stage);
+
+    giveStarterMoves(&m, &w);
+    Game g;
+    int count = 0, cap = 4;
+    BattleRound *logs = calloc(cap, sizeof *logs);
+    game_init(&g, &m, &w, &count, &logs, &cap, 'M', "sprites");
+    game_draw(&g, fb);
+    snapshot("moves", fb);
+    g.skills = 2;
+    g.offers[0] = MOVE_FROST_SHARD;
+    g.offers[1] = MOVE_LEECH_RAY;
+    game_draw(&g, fb);
+    snapshot("offer_skill", fb);
+    g.cursor = 2;
+    game_draw(&g, fb);
+    snapshot("offer_skip", fb);
+    g.skills = 0;
+    g.cursor = 0;
+    g.items = 3;
+    g.gear[0] = findGearByName("Crystal Wand");
+    g.gear[1] = findGearByName("Chain Mail");
+    g.gear[2] = findGearByName("Owl Amulet");
+    game_draw(&g, fb);
+    snapshot("offer_gear", fb);
+    g.items = 0;
+    g.rest = 1;
+    game_draw(&g, fb);
+    snapshot("offer_rest", fb);
+    g.cursor = 1;
+    game_draw(&g, fb);
+    snapshot("offer_side", fb);
+    g.paused = 1;
+    game_draw(&g, fb);
+    snapshot("pause", fb);
+    g.confirm = 1;
+    game_draw(&g, fb);
+    snapshot("pause_quit", fb);
+    g.confirm = 0;
+    g.paused = 0;
+    g.rest = 0;
+    g.cursor = 0;
+
+    // End sequence (plan 3.2): banner fade steps 0, 4 and 8, then the log page.
+    events_set_sink(&g.events);
+    srand(42);
+    w.wHealth = 30;
+    m.spellPower = 400;
+    for (int i = 0; i < 100 && game_choice(&g) != FINISHED; i++)
+    {
+        Choice c = game_choice(&g);
+        game_key(&g, c == PICK_MOVE || c == PICK_REST ? '1' : c == ADVANCE ? ' ' : '0');
+    }
+    assert(game_choice(&g) == FINISHED);
+    game_tick(&g);
+    const int steps[] = {BANNER_TICKS - 1, 14, BANNER_FADE};
+    for (int i = 0; i < 3; i++)
+    {
+        g.end_tick = steps[i];
+        game_draw(&g, fb);
+        snapshot((const char *[]){"banner_0", "banner_4", "banner_8"}[i], fb);
+    }
+    game_key(&g, KEY_ENTER);
+    game_draw(&g, fb);
+    snapshot("log", fb);
+    game_close(&g);
+    free(logs);
+
+    ui_close();
+    fb_destroy(fb);
+    if (!update && fgetc(golden) != EOF)
+        failed = 1;
+    assert(!fclose(golden));
+    return failed;
+}

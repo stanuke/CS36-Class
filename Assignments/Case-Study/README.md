@@ -18,12 +18,25 @@ poisoned tea party. Every battle is saved to CSV with a running
 bonus-point tally. Since v4.0.0 the fight plays in an SDL2 window with
 2-bit pixel sprites.
 
-The code lives in the newest version folder, currently [`v5.4.0/`](v5.4.0/).
+The code lives in the newest version folder, currently [`v6.0.0/`](v6.0.0/).
 What changed in each version: [`CHANGELOG.md`](CHANGELOG.md).
+
+## Playing through noVNC
+
+Open [the remote desktop](http://localhost:6080/vnc.html?autoconnect=true&resize=remote)
+in a browser tab. Set the desktop-lite container environment to
+`"VNC_RESOLUTION": "1440x768x24"` and rebuild for 24-bit colour.
+Use browser zoom 100%. Remote resizing lets SDL choose the largest whole zoom
+that fits a 640×360 canvas (2× at 1366×768, 3× at 1920×1080). Smaller tabs
+use 1× and then smooth downscaling. F11 toggles fullscreen in Fluxbox.
+If the browser intercepts F11, start with `./arena --windowed`.
+
+The simulation ticks at 60 Hz. Presentation defaults to 30 fps.
+Use `ARENA_FPS=60 ./arena` for 60 fps or `./arena --lite` for 20 fps.
 
 ## Build, run, test
 
-From `v5.4.0/`:
+From `v6.0.0/`:
 
 ```bash
 ./build.sh                 # build ./arena, then run every test (exits non-zero on failure)
@@ -44,14 +57,14 @@ ARENA_SEED=42 ./arena --no-gfx   # same seed = same fight
   skips; or 1/2 at a rest stop) from the text box, SPACE/ENTER plays a
   round when there's nothing to pick (auto-battle, or out of
   mana/stamina), ESC/Q or closing the window ends the fight.
-  Sprites load from `./sprites`, so run it from `v5.4.0/`.
+  Sprites load from `./sprites`, so run it from `v6.0.0/`.
 - `ARENA_GFX_FRAMES=<n>` closes the window after n frames (CI uses it with
   `SDL_VIDEODRIVER=dummy`).
 - Each game appends to `results.csv` and `rounds.csv` in the current
   directory, and updates `profiles.csv` (one row per name + class:
   `name,class,level,xp,skills,gear`; rows from older versions still load).
 
-## Files in `v5.4.0/`
+## Files in `v6.0.0/`
 
 | File | What it does |
 |---|---|

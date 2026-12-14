@@ -1,3 +1,4 @@
+#include "events.h"
 // Arena Battle: XP, levels and the XP bar (issue #33)
 //
 // The rules (xpForNextLevel, addXp, xpBar) don't print, so tests can check
@@ -92,10 +93,12 @@ void gainMageXp(Mage *m, int gained)
     {
         return;
     }
+    events_emit((BattleEvent){EV_XP,'M','M',gained,-1});
     int levels = addXp(&m->level, &m->exp_point, gained);
     if (levels > 0)
     {
         levelUpMage(m, levels);
+        events_emit((BattleEvent){EV_LEVEL_UP,'M','M',levels,m->level});
         printf("*** %s reached level %d! (+%d HP, +%d mana, +%d spell power, +%d defence) ***\n",
                m->mName, m->level, MAGE_LEVEL_HP * levels, MAGE_LEVEL_MANA * levels,
                MAGE_LEVEL_POWER * levels, LEVEL_DEFENCE * levels);
@@ -108,10 +111,12 @@ void gainWarriorXp(Warrior *w, int gained)
     {
         return;
     }
+    events_emit((BattleEvent){EV_XP,'W','W',gained,-1});
     int levels = addXp(&w->level, &w->exp_point, gained);
     if (levels > 0)
     {
         levelUpWarrior(w, levels);
+        events_emit((BattleEvent){EV_LEVEL_UP,'W','W',levels,w->level});
         printf("*** %s reached level %d! (+%d HP, +%d attack, +%d defence) ***\n", w->wName,
                w->level, WARRIOR_LEVEL_HP * levels, WARRIOR_LEVEL_ATTACK * levels,
                LEVEL_DEFENCE * levels);

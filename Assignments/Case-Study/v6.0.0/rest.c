@@ -1,3 +1,4 @@
+#include "events.h"
 // Arena Battle: the rest stop every few rounds (issue #34)
 //
 // sideBattle() takes its rolls as an array (like attackCrit's hitRoll and
@@ -145,6 +146,7 @@ void doRestStop(char cls, int choice, Mage *m, Warrior *w)
         {
             w->stamina = w->maxStamina;
         }
+        events_emit((BattleEvent){EV_REST,cls,cls,*health-before,choice});
         printf("%s rests: +%d HP, %s refilled.\n", name, *health - before,
                isMage ? "mana" : "stamina");
         return;

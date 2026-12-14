@@ -21,3 +21,4 @@
 # ---------- Arena Battle runtime data (written by ./arena) ----------
 /Assignments/Case-Study/v*/*.csv
 /Assignments/Case-Study/v*/tests/tmp_*
+/Assignments/Case-Study/v*/build/
