@@ -84,3 +84,5 @@ Open issues, oldest first. Planned versions are not final.
 | [#63](https://github.com/stanuke/CS36-Class/issues/63) | [v6.0.0 · 0.6] Validate art during builds | — | — |
 | [#64](https://github.com/stanuke/CS36-Class/issues/64) | [v6.0.0 · 0.7] Emit battle events | — | — |
 | [#65](https://github.com/stanuke/CS36-Class/issues/65) | [v6.0.0 · 0.8] Separate SDL input from battle logic | — | — |
+| [#66](https://github.com/stanuke/CS36-Class/issues/66) | [v6.0.0 · 0.A] Define the master palette and art bible | — | — |
+| [#67](https://github.com/stanuke/CS36-Class/issues/67) | [v6.0.0 · 0.B] Provide full-size temporary assets | — | — |
