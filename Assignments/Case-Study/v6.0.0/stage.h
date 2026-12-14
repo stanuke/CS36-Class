@@ -1,13 +1,23 @@
 #ifndef STAGE_H
 #define STAGE_H
+#include "anim.h"
+#include "events.h"
 #include "hud.h"
 #include "sprite2b.h"
 typedef struct
 {
     Sprite2B *legacy[2];
     Meters shown[2];
+    // Per fighter (0 mage, 1 warrior): its state machine and the clips of
+    // each view (0 front, 1 back) from <class>/<view>/anim.txt.
+    Animator anim[2];
+    Manifest clips[2][2];
 } Stage;
 void stage_init(Stage *s, const char *root, const Mage *m, const Warrior *w);
 void stage_close(Stage *s);
 void stage_draw(Framebuffer *fb, Stage *s, const Mage *m, const Warrior *w, char side, int tick);
+// 0 for the mage, 1 for the warrior (events name sides 'M' / 'W').
+static inline int stage_slot(char side) { return side == 'W'; }
+// Starts the animation an event calls for: attack, hit or faint.
+void stage_react(Stage *s, const BattleEvent *e, int tick);
 #endif
