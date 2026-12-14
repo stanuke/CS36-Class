@@ -19,8 +19,8 @@ on:
 permissions:
   contents: write        # push maintain/* branches
   pull-requests: write   # open, retarget and comment on bot PRs
-  issues: read
-  actions: read
+  issues: read           # list issues for the tracker
+  actions: read          # see whether a release run is still building
 
 # One run at a time; queued runs build on the previous run's PR.
 concurrency:
@@ -30,12 +30,13 @@ concurrency:
 jobs:
   update-changes:
     runs-on: ubuntu-latest
-    # Skip bot PRs (no self-trigger) and PR merges into main (workflow_run handles those).
+    # Bot PR closed by the user: only fix stacked bases. Other bot PR events: skip (no self-trigger).
+    # Non-bot PR merges into main: skip (the post-release workflow_run covers them).
     if: >-
-      ${{ !startsWith(github.event.pull_request.head.ref, 'maintain/') &&
-      !(github.event_name == 'pull_request_target' &&
-        github.event.pull_request.merged &&
-        github.event.pull_request.base.ref == 'main') }}
+      ${{ github.event_name != 'pull_request_target' ||
+      (startsWith(github.event.pull_request.head.ref, 'maintain/') && github.event.action == 'closed') ||
+      (!startsWith(github.event.pull_request.head.ref, 'maintain/') &&
+       !(github.event.pull_request.merged && github.event.pull_request.base.ref == 'main')) }}
 
     steps:
       # Trusted main only, full history and tags for release mapping.
@@ -54,8 +55,11 @@ jobs:
         run: python3 -B -m unittest discover -s .github/scripts -p "test_*.py"
 
       # Regenerates CHANGES.md and opens/stacks the bot PR (see the script header).
+      # Defers to the post-release run while a release is building.
       - name: Propose CHANGES.md update
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-        run: python3 -B .github/scripts/tracker_pr.py
+        run: >-
+          python3 -B .github/scripts/tracker_pr.py
+          ${{ startsWith(github.event.pull_request.head.ref, 'maintain/') && '--retarget-only' || '' }}
