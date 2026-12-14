@@ -80,3 +80,5 @@ Open issues, oldest first. Planned versions are not final.
 | [#57](https://github.com/stanuke/CS36-Class/issues/57) | [v6.0.0 · 0.9] Fit the noVNC desktop to the browser | — | — |
 | [#58](https://github.com/stanuke/CS36-Class/issues/58) | [v6.0.0 · 0.3] Load indexed sprites and animation manifests | — | — |
 | [#60](https://github.com/stanuke/CS36-Class/issues/60) | [v6.0.0 · 0.4] Preview assets with pixview | — | — |
+| [#61](https://github.com/stanuke/CS36-Class/issues/61) | [v6.0.0 · 0.5] Detect rendering regressions with snapshots | — | — |
+| [#63](https://github.com/stanuke/CS36-Class/issues/63) | [v6.0.0 · 0.6] Validate art during builds | — | — |
