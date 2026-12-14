@@ -18,6 +18,9 @@ void stage_close(Stage *s);
 void stage_draw(Framebuffer *fb, Stage *s, const Mage *m, const Warrior *w, char side, int tick);
 // 0 for the mage, 1 for the warrior (events name sides 'M' / 'W').
 static inline int stage_slot(char side) { return side == 'W'; }
+// Where fighter (0 mage, 1 warrior) stands: feet at (*x, *y), sprite *size
+// pixels tall. The player's fighter is the back view on the left.
+void stage_spot(char side, int fighter, int *x, int *y, int *size);
 // Starts the animation an event calls for: attack, hit or faint.
 void stage_react(Stage *s, const BattleEvent *e, int tick);
 #endif

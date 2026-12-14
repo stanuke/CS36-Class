@@ -64,13 +64,21 @@ static void backdrop(Framebuffer *fb)
             gfx_fill_rect(fb, x + 4, 81, 22, 34, palette[CRIMSON]);
     }
 }
+void stage_spot(char side, int fighter, int *x, int *y, int *size)
+{
+    int back = (fighter == 1) == (side == 'W');
+    *x = back ? PLAYER_X : FOE_X;
+    *y = back ? PLAYER_Y : FOE_Y;
+    *size = back ? 128 : 96;
+}
 void stage_draw(Framebuffer *fb, Stage *s, const Mage *m, const Warrior *w, char side, int tick)
 {
     backdrop(fb);
     for (int back = 0; back <= 1; back++)
     {
         int i = back ? (side == 'W') : (side != 'W');
-        int x = back ? PLAYER_X : FOE_X, y = back ? PLAYER_Y : FOE_Y, r = back ? 112 : 88;
+        int x, y, size, r = back ? 112 : 88;
+        stage_spot(side, i, &x, &y, &size);
         gfx_fill_ellipse(fb, x, y, r, 17, palette[WOOD]);
         gfx_fill_ellipse(fb, x, y - 4, r, 15, palette[PARCHMENT]);
         Manifest *clips = &s->clips[i][back];
@@ -84,7 +92,6 @@ void stage_draw(Framebuffer *fb, Stage *s, const Mage *m, const Warrior *w, char
         {
             uint32_t colors[] = {0, palette[INK], palette[i ? CRIMSON : ROYAL],
                                  palette[i ? BUTTER : ICE]};
-            int size = back ? 128 : 96;
             gfx_blit_sprite2b(fb, s->legacy[i], colors, x - size / 2 + pose.dx,
                               y - size + pose.dy, size / 16, !back);
         }
