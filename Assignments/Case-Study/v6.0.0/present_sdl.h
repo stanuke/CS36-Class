@@ -5,6 +5,14 @@
 
 #include "battle.h"
 
+typedef struct
+{
+    int windowed, lite, reduce_motion, random_arena;
+    unsigned seed;
+} AppOptions;
+extern AppOptions options;
+int app_fps(void);
+
 /** @brief Returns 1 if compiled with SDL2 support, 0 otherwise. */
 int present_sdl_available(void);
 
@@ -22,8 +30,7 @@ int present_sdl_available(void);
  * @param max_frames  If > 0, stops automatically after this many frames (for CI).
  * @return 0 on clean exit, -1 if SDL2 could not initialize or is unavailable.
  */
-int present_run_battle_window(Mage *m, Warrior *w, int *roundNum,
-                              BattleRound **logs, int *capacity, char playerSide,
-                              const char *sprite_dir, int max_frames);
+int present_run_battle_window(Mage *m, Warrior *w, int *roundNum, BattleRound **logs, int *capacity,
+                              char playerSide, const char *sprite_dir, int max_frames);
 
 #endif // PRESENT_SDL_H

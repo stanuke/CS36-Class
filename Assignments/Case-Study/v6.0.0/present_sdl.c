@@ -5,6 +5,8 @@
 // has nothing to pick (auto-battle, or out of mana/stamina).
 
 #include <stdio.h>
+#include <stdlib.h>
+#include "layout.h"
 #include <string.h>
 
 #include "combat.h"
@@ -26,12 +28,27 @@
 #define HAVE_SDL2 0
 #endif
 
-int present_sdl_available(void)
+AppOptions options;
+int app_fps(void)
 {
-    return HAVE_SDL2;
+    const char *fps = getenv("ARENA_FPS");
+    return options.lite ? 20 : fps && !strcmp(fps, "60") ? 60 : 30;
 }
 
+int present_sdl_available(void) { return HAVE_SDL2; }
+
 #if HAVE_SDL2
+
+static void resize(SDL_Renderer *ren, SDL_Texture *tex)
+{
+    int w, h;
+    if (SDL_GetRendererOutputSize(ren, &w, &h) < 0)
+        return;
+    int zoom = window_zoom(w, h);
+    SDL_RenderSetIntegerScale(ren, zoom ? SDL_TRUE : SDL_FALSE);
+    SDL_RenderSetLogicalSize(ren, CANVAS_W, CANVAS_H);
+    SDL_SetTextureScaleMode(tex, zoom ? SDL_ScaleModeNearest : SDL_ScaleModeLinear);
+}
 
 // One round in the window: the player's side uses playerMove (picked with
 // a number key), the other side the AI's move. Same order as the terminal
@@ -39,11 +56,9 @@ int present_sdl_available(void)
 // After the round the AI learns its skill right away; the player's offers
 // go to offers[] / *offerCount for the window to show (issue #32).
 // Returns 1 if the nuke dropped.
-static int step_one_round(Mage *m, Warrior *w, int *roundNum, BattleRound **logs,
-                          int *capacity, char playerSide, int playerMove,
-                          int offers[MAX_OFFERS], int *offerCount,
-                          int gearOffers[MAX_GEAR_OFFERS], int *gearOfferCount,
-                          int *restPending)
+static int step_one_round(Mage *m, Warrior *w, int *roundNum, BattleRound **logs, int *capacity,
+                          char playerSide, int playerMove, int offers[MAX_OFFERS], int *offerCount,
+                          int gearOffers[MAX_GEAR_OFFERS], int *gearOfferCount, int *restPending)
 {
     if (randomRoll() < NUKE_CHANCE)
     {
@@ -69,8 +84,7 @@ static int step_one_round(Mage *m, Warrior *w, int *roundNum, BattleRound **logs
     r->mageDamage = mageTurn(m, w, mageMove);
     if (!dead(w->wHealth))
     {
-        int warriorMove = playerSide == CLASS_WARRIOR ? playerMove
-                                                      : aiMoveFor(CLASS_WARRIOR, m, w);
+        int warriorMove = playerSide == CLASS_WARRIOR ? playerMove : aiMoveFor(CLASS_WARRIOR, m, w);
         r->warriorDamage = warriorTurn(m, w, warriorMove);
     }
     endRound(m, w, r);
@@ -137,10 +151,10 @@ static int player_can_pick(const Mage *m, const Warrior *w, char playerSide)
 }
 
 // Text box contents for this frame. buf holds the strings lines[] points at.
-static int build_textbox(const Mage *m, const Warrior *w, char playerSide, int over,
-                         int roundNum, const BattleRound *logs, const int offers[],
-                         int offerCount, const int gearOffers[], int gearOfferCount,
-                         int restPending, char buf[SCENE_TEXT_LINES][48], const char *lines[])
+static int build_textbox(const Mage *m, const Warrior *w, char playerSide, int over, int roundNum,
+                         const BattleRound *logs, const int offers[], int offerCount,
+                         const int gearOffers[], int gearOfferCount, int restPending,
+                         char buf[SCENE_TEXT_LINES][48], const char *lines[])
 {
     int n = 0;
     if (!over && offerCount == 0 && gearOfferCount > 0)
@@ -149,15 +163,15 @@ static int build_textbox(const Mage *m, const Warrior *w, char playerSide, int o
         for (int i = 0; i < gearOfferCount && n < SCENE_TEXT_LINES; i++)
         {
             const Gear *g = getGear(gearOffers[i]);
-            snprintf(buf[n++], sizeof(buf[0]), "%d %.7s %.16s %.4s", i + 1,
-                     slotName(g->slot), g->name, rarityName(g->rarity));
+            snprintf(buf[n++], sizeof(buf[0]), "%d %.7s %.16s %.4s", i + 1, slotName(g->slot),
+                     g->name, rarityName(g->rarity));
         }
     }
     else if (!over && offerCount == 0 && restPending)
     {
         int isMage = playerSide == CLASS_MAGE;
-        snprintf(buf[n++], sizeof(buf[0]), "REST STOP! HP %d/%d",
-                 isMage ? m->mHealth : w->wHealth, isMage ? m->maxHealth : w->maxHealth);
+        snprintf(buf[n++], sizeof(buf[0]), "REST STOP! HP %d/%d", isMage ? m->mHealth : w->wHealth,
+                 isMage ? m->maxHealth : w->maxHealth);
         snprintf(buf[n++], sizeof(buf[0]), "1 REST: HEAL %d%%, REFILL %s", REST_HEAL_PCT,
                  isMage ? "MANA" : "STAMINA");
         snprintf(buf[n++], sizeof(buf[0]), "2 SIDE BATTLE: +%d XP",
@@ -178,8 +192,7 @@ static int build_textbox(const Mage *m, const Warrior *w, char playerSide, int o
         char winner = battleWinner((Mage *)m, (Warrior *)w);
         if (winner != 0)
         {
-            snprintf(buf[n], sizeof(buf[0]), "%.19s WINS!",
-                     winner == 'M' ? m->mName : w->wName);
+            snprintf(buf[n], sizeof(buf[0]), "%.19s WINS!", winner == 'M' ? m->mName : w->wName);
         }
         else if (!dead(m->mHealth) && isStalemate((Mage *)m, (Warrior *)w))
         {
@@ -202,8 +215,8 @@ static int build_textbox(const Mage *m, const Warrior *w, char playerSide, int o
         // the box covers the mage's HUD, so the title repeats the player's HP
         snprintf(buf[n++], sizeof(buf[0]), "%.8s HP %d %s %d: PICK A MOVE",
                  playerSide == CLASS_MAGE ? m->mName : w->wName,
-                 playerSide == CLASS_MAGE ? m->mHealth : w->wHealth,
-                 resourceName(playerSide), resource);
+                 playerSide == CLASS_MAGE ? m->mHealth : w->wHealth, resourceName(playerSide),
+                 resource);
         // 2 moves: one per row with the cost; more: 3 rows x 3 columns, names
         // cut to fit, an X after the number marks a move it can't afford
         int rows = SCENE_TEXT_LINES - 1;
@@ -213,13 +226,13 @@ static int build_textbox(const Mage *m, const Warrior *w, char playerSide, int o
             char item[24];
             if (count <= rows)
             {
-                snprintf(item, sizeof(item), "%d%s%.15s %d", i + 1,
-                         mv->cost > resource ? "X" : " ", mv->name, mv->cost);
+                snprintf(item, sizeof(item), "%d%s%.15s %d", i + 1, mv->cost > resource ? "X" : " ",
+                         mv->name, mv->cost);
             }
             else
             {
-                snprintf(item, sizeof(item), "%d%s%.9s", i + 1,
-                         mv->cost > resource ? "X" : " ", mv->name);
+                snprintf(item, sizeof(item), "%d%s%.9s", i + 1, mv->cost > resource ? "X" : " ",
+                         mv->name);
             }
             int row = 1 + i % rows;
             size_t len = strlen(buf[row]);
@@ -232,15 +245,15 @@ static int build_textbox(const Mage *m, const Warrior *w, char playerSide, int o
         if (roundNum > 0)
         {
             const BattleRound *r = &logs[roundNum - 1];
-            snprintf(buf[n++], sizeof(buf[0]), "ROUND %d: %.10s %d  %.10s %d", r->round,
-                     m->mName, r->mageDamage, w->wName, r->warriorDamage);
+            snprintf(buf[n++], sizeof(buf[0]), "ROUND %d: %.10s %d  %.10s %d", r->round, m->mName,
+                     r->mageDamage, w->wName, r->warriorDamage);
         }
         if (playerSide != 0)
         {
             snprintf(buf[n++], sizeof(buf[0]), "%s",
                      statusOf(playerSide, m, w)->stunned ? "STUNNED!"
-                     : playerSide == CLASS_MAGE         ? "OUT OF MANA!"
-                                                        : "TOO TIRED!");
+                     : playerSide == CLASS_MAGE          ? "OUT OF MANA!"
+                                                         : "TOO TIRED!");
         }
         snprintf(buf[n++], sizeof(buf[0]), "SPACE: NEXT ROUND  ESC: FINISH");
     }
@@ -251,9 +264,8 @@ static int build_textbox(const Mage *m, const Warrior *w, char playerSide, int o
     return n;
 }
 
-int present_run_battle_window(Mage *m, Warrior *w, int *roundNum,
-                              BattleRound **logs, int *capacity, char playerSide,
-                              const char *sprite_dir, int max_frames)
+int present_run_battle_window(Mage *m, Warrior *w, int *roundNum, BattleRound **logs, int *capacity,
+                              char playerSide, const char *sprite_dir, int max_frames)
 {
     if (m == NULL || w == NULL || roundNum == NULL || logs == NULL || capacity == NULL)
     {
@@ -280,11 +292,11 @@ int present_run_battle_window(Mage *m, Warrior *w, int *roundNum,
 
     SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "0");
 
-    SDL_Window *win = SDL_CreateWindow(
-        "Arena Battle (1-9: pick a move, SPACE: next round, ESC: finish)",
-        SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-        SCENE_WIDTH * 4, SCENE_HEIGHT * 4,
-        SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE);
+    SDL_Window *win =
+        SDL_CreateWindow("Arena Battle (1-9: pick a move, SPACE: next round, ESC: finish)",
+                         SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, CANVAS_W, CANVAS_H,
+                         SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE |
+                             (options.windowed ? 0 : SDL_WINDOW_FULLSCREEN_DESKTOP));
     if (win == NULL)
     {
         fprintf(stderr, "SDL_CreateWindow failed: %s\n", SDL_GetError());
@@ -294,8 +306,7 @@ int present_run_battle_window(Mage *m, Warrior *w, int *roundNum,
         return -1;
     }
 
-    SDL_Renderer *ren = SDL_CreateRenderer(
-        win, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+    SDL_Renderer *ren = SDL_CreateRenderer(win, -1, SDL_RENDERER_ACCELERATED);
     if (ren == NULL)
     {
         ren = SDL_CreateRenderer(win, -1, SDL_RENDERER_SOFTWARE);
@@ -310,11 +321,8 @@ int present_run_battle_window(Mage *m, Warrior *w, int *roundNum,
         return -1;
     }
 
-    SDL_RenderSetLogicalSize(ren, SCENE_WIDTH, SCENE_HEIGHT);
-
-    SDL_Texture *tex = SDL_CreateTexture(
-        ren, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING,
-        SCENE_WIDTH, SCENE_HEIGHT);
+    SDL_Texture *tex = SDL_CreateTexture(ren, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING,
+                                         SCENE_WIDTH, SCENE_HEIGHT);
     if (tex == NULL)
     {
         fprintf(stderr, "SDL_CreateTexture failed: %s\n", SDL_GetError());
@@ -326,6 +334,10 @@ int present_run_battle_window(Mage *m, Warrior *w, int *roundNum,
         return -1;
     }
 
+    resize(ren, tex);
+    Uint64 next = SDL_GetPerformanceCounter(), freq = SDL_GetPerformanceFrequency();
+    unsigned ticks = 0;
+    int interval = LOGIC_HZ / app_fps();
     int running = 1;
     int rendered = 0;
     int nuked = 0;
@@ -336,6 +348,15 @@ int present_run_battle_window(Mage *m, Warrior *w, int *roundNum,
     int gearOfferCount = 0; // the player's gear offers waiting for a pick
     while (running)
     {
+        Uint64 now = SDL_GetPerformanceCounter();
+        if (now < next)
+        {
+            SDL_Delay(1);
+            continue;
+        }
+        if (now - next > freq / 4)
+            next = now;
+        next += freq / LOGIC_HZ;
         // Input/UI state priority per frame (mutually exclusive):
         // over -> learning skill -> equipping gear -> rest stop -> player move -> auto-step.
         int over = nuked || dead(m->mHealth) || dead(w->wHealth) || isStalemate(m, w);
@@ -355,10 +376,19 @@ int present_run_battle_window(Mage *m, Warrior *w, int *roundNum,
             {
                 running = 0;
             }
-            else if (ev.type == SDL_KEYDOWN)
+            else if (ev.type == SDL_WINDOWEVENT && ev.window.event == SDL_WINDOWEVENT_SIZE_CHANGED)
+                resize(ren, tex);
+            else if (ev.type == SDL_KEYDOWN && !ev.key.repeat)
             {
                 SDL_Keycode key = ev.key.keysym.sym;
-                if (key == SDLK_ESCAPE || key == SDLK_q)
+                if (key == SDLK_F11)
+                {
+                    SDL_SetWindowFullscreen(win, SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN
+                                                     ? 0
+                                                     : SDL_WINDOW_FULLSCREEN_DESKTOP);
+                    resize(ren, tex);
+                }
+                else if (key == SDLK_ESCAPE || key == SDLK_q)
                 {
                     running = 0;
                 }
@@ -394,8 +424,8 @@ int present_run_battle_window(Mage *m, Warrior *w, int *roundNum,
                 }
                 else if (resting && (key == SDLK_1 || key == SDLK_2))
                 {
-                    doRestStop(playerSide, key == SDLK_1 ? REST_CHOICE_REST : REST_CHOICE_SIDE,
-                               m, w);
+                    doRestStop(playerSide, key == SDLK_1 ? REST_CHOICE_REST : REST_CHOICE_SIDE, m,
+                               w);
                     restPending = 0;
                     break;
                 }
@@ -409,24 +439,27 @@ int present_run_battle_window(Mage *m, Warrior *w, int *roundNum,
                     const Move *mv = pick < count ? getMove(moves[pick]) : NULL;
                     if (mv != NULL && mv->cost <= resourceOf(playerSide, m, w))
                     {
-                        nuked = step_one_round(m, w, roundNum, logs, capacity,
-                                               playerSide, moves[pick], offers,
-                                               &offerCount, gearOffers, &gearOfferCount,
-                                               &restPending);
+                        nuked = step_one_round(m, w, roundNum, logs, capacity, playerSide,
+                                               moves[pick], offers, &offerCount, gearOffers,
+                                               &gearOfferCount, &restPending);
                         break; // re-check the state before reading more keys
                     }
                 }
                 else if (!learning && !equipping && !resting && !playerPicks &&
                          (key == SDLK_SPACE || key == SDLK_RETURN))
                 {
-                    nuked = step_one_round(m, w, roundNum, logs, capacity, playerSide,
-                                           NO_MOVE, offers, &offerCount, gearOffers,
-                                           &gearOfferCount, &restPending);
+                    nuked =
+                        step_one_round(m, w, roundNum, logs, capacity, playerSide, NO_MOVE, offers,
+                                       &offerCount, gearOffers, &gearOfferCount, &restPending);
                     break;
                 }
             }
         }
 
+        if (ticks % 4 == 0)
+            scene_step(scene);
+        if (ticks++ % interval)
+            continue;
         over = nuked || dead(m->mHealth) || dead(w->wHealth) || isStalemate(m, w);
         char buf[SCENE_TEXT_LINES][48] = {{0}};
         const char *lines[SCENE_TEXT_LINES];
@@ -435,19 +468,16 @@ int present_run_battle_window(Mage *m, Warrior *w, int *roundNum,
 
         scene_render(fb, m, w, scene);
         scene_draw_textbox(fb, lines, n);
-        SDL_UpdateTexture(tex, NULL, fb->pixels,
-                          fb->width * (int)sizeof(uint32_t));
+        SDL_UpdateTexture(tex, NULL, fb->pixels, fb->width * (int)sizeof(uint32_t));
         SDL_RenderClear(ren);
-        SDL_RenderCopy(ren, tex, NULL, NULL);
+        SDL_RenderCopy(ren, tex, NULL, &(SDL_Rect){0, 0, CANVAS_W, CANVAS_H});
         SDL_RenderPresent(ren);
 
-        scene_step(scene);
         rendered++;
         if (max_frames > 0 && rendered >= max_frames)
         {
             running = 0;
         }
-        SDL_Delay(66);
     }
 
     SDL_DestroyTexture(tex);
@@ -468,9 +498,8 @@ int present_run_battle_window(Mage *m, Warrior *w, int *roundNum,
 #else
 // Fallback when SDL2 headers are absent (e.g., headless environments without libsdl2-dev).
 
-int present_run_battle_window(Mage *m, Warrior *w, int *roundNum,
-                              BattleRound **logs, int *capacity, char playerSide,
-                              const char *sprite_dir, int max_frames)
+int present_run_battle_window(Mage *m, Warrior *w, int *roundNum, BattleRound **logs, int *capacity,
+                              char playerSide, const char *sprite_dir, int max_frames)
 {
     (void)playerSide;
     (void)m;
@@ -480,8 +509,7 @@ int present_run_battle_window(Mage *m, Warrior *w, int *roundNum,
     (void)capacity;
     (void)sprite_dir;
     (void)max_frames;
-    fprintf(stderr,
-            "SDL2 is not installed (install libsdl2-dev) or run with --no-gfx.\n");
+    fprintf(stderr, "SDL2 is not installed (install libsdl2-dev) or run with --no-gfx.\n");
     return -1;
 }
 
