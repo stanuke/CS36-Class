@@ -16,6 +16,8 @@
 #define SPELL_COST 10
 // Max length of Name
 #define MAX_LENGTH 20
+// Smallest starting stat initializeStat accepts (there is no upper limit)
+#define STAT_MIN 0
 // Most moves one fighter can know (see moves.h): number keys 1-9 pick them
 #define MAX_KNOWN_MOVES 9
 // Warrior stamina: strong attacks cost it, it refills a little every round
@@ -92,6 +94,11 @@ typedef struct
 // Prompt for name and stats; also set the class's fixed weight, accuracy, dodge and crit.
 void mageInit(Mage *m);
 void warriorInit(Warrior *w);
+
+// The same without prompts (the window's setup screen): name, typed stats,
+// the class constants, maxHealth/maxMana and level 1.
+void mageCreate(Mage *m, const char *name, int health, int mana, int power, int defence);
+void warriorCreate(Warrior *w, const char *name, int health, int attack, int defence);
 
 // Mage init prompts: ask the user for value, returns int value to store
 int mageInitHealth(void);

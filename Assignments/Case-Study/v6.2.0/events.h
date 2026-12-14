@@ -36,6 +36,8 @@ typedef struct
 } EventQueue;
 // Only the active window listens. The terminal and profile loader run with no sink.
 void events_set_sink(EventQueue *q);
+// The queue events go to now, or NULL.
+EventQueue *events_get_sink(void);
 void events_emit(BattleEvent e);
 void events_free(EventQueue *q);
 #endif

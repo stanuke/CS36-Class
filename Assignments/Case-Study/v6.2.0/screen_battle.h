@@ -8,6 +8,8 @@
 #include "layout.h"
 #include "sequencer.h"
 #include "fx.h"
+#include "setup.h"
+#include "sprite2b.h"
 enum
 {
     KEY_UP = 256,
@@ -77,6 +79,13 @@ typedef struct
     Screen screen;
     char root[128];
     int staged, aborted;
+    // Setup screen (plan 4.2): names, stat steppers and the side picker;
+    // portraits are the class sprites. autoplay presses the keys itself
+    // (ARENA_AUTOSETUP=1, auto-battle) so a headless run plays to the end.
+    Setup setup;
+    Sprite2B *portrait[2];
+    int autoplay;
+    char profiles[128]; // profiles.csv the setup loads saved fighters from
 } Game;
 void game_init(Game *g, Mage *m, Warrior *w, int *count, BattleRound **logs, int *capacity,
                char side, const char *root);

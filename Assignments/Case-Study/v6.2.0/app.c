@@ -45,6 +45,11 @@ void app_poll(Game *g, void *window)
             g->done = 1;
             return;
         }
+        if (ev.type == SDL_TEXTINPUT)
+        {
+            game_text(g, ev.text.text); // names on the setup screen
+            continue;
+        }
         if (ev.type != SDL_KEYDOWN || ev.key.repeat)
             continue;
         int key = ev.key.keysym.sym;
@@ -94,7 +99,7 @@ static void resize(SDL_Renderer *ren, SDL_Texture *tex)
 }
 
 int present_run_battle_window(Mage *m, Warrior *w, int *roundNum, BattleRound **logs, int *capacity,
-                              char playerSide, const char *sprite_dir, int max_frames)
+                              const char *sprite_dir, int max_frames)
 {
     if (m == NULL || w == NULL || roundNum == NULL || logs == NULL || capacity == NULL)
     {
@@ -167,7 +172,19 @@ int present_run_battle_window(Mage *m, Warrior *w, int *roundNum, BattleRound **
     int interval = LOGIC_HZ / app_fps();
     ui_init();
     Game game;
-    game_open(&game, m, w, roundNum, logs, capacity, playerSide, sprite_dir, SCREEN_TITLE);
+    const char *autosetup = getenv("ARENA_AUTOSETUP");
+    if (autosetup && !strcmp(autosetup, "1"))
+    {
+        // CI: the default fighters, auto-battle, and the window plays itself to the end.
+        game_open(&game, m, w, roundNum, logs, capacity, 0, sprite_dir, SCREEN_SETUP);
+        setup_apply(&game.setup, m, w, game.profiles);
+        game_goto(&game, SCREEN_BATTLE);
+        game.autoplay = 1;
+    }
+    else
+        game_open(&game, m, w, roundNum, logs, capacity, 0, sprite_dir, SCREEN_TITLE);
+    char playerSide = game.side;
+    SDL_StartTextInput();
     int rendered = 0, last_w = 0, last_h = 0;
     while (!game.done)
     {
@@ -199,6 +216,8 @@ int present_run_battle_window(Mage *m, Warrior *w, int *roundNum, BattleRound **
         if (max_frames > 0 && ++rendered >= max_frames)
             break;
     }
+    playerSide = game.side; // picked on the setup screen
+    SDL_StopTextInput();
     int aborted = game.aborted || !game.staged; // closed before the fight began
     game_close(&game);
     ui_close();
@@ -222,9 +241,8 @@ int present_run_battle_window(Mage *m, Warrior *w, int *roundNum, BattleRound **
 // Fallback when SDL2 headers are absent (e.g., headless environments without libsdl2-dev).
 
 int present_run_battle_window(Mage *m, Warrior *w, int *roundNum, BattleRound **logs, int *capacity,
-                              char playerSide, const char *sprite_dir, int max_frames)
+                              const char *sprite_dir, int max_frames)
 {
-    (void)playerSide;
     (void)m;
     (void)w;
     (void)roundNum;

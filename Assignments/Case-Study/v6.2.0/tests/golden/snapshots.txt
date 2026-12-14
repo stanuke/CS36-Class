@@ -32,4 +32,6 @@ popup_fade f3baf044
 impact 7a31e37f
 status 569acb9f
 title b0b386b5
-setup 28cd08c3
+setup 327aaf4a
+setup_stats 6ca773f1
+setup_side c458757c

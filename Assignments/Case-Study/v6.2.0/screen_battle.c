@@ -16,6 +16,7 @@
 #include "rest.h"
 #include "turn.h"
 #include "xp.h"
+#include "profile.h"
 
 // One round in the window: the player's side uses playerMove (picked with
 // a number key), the other side the AI's move. Same order as the terminal
@@ -134,6 +135,8 @@ void game_open(Game *g, Mage *m, Warrior *w, int *count, BattleRound **logs, int
                 .side = side,
                 .speed = 1};
     snprintf(g->root, sizeof g->root, "%s", root);
+    snprintf(g->profiles, sizeof g->profiles, "%s", PROFILES_FILE);
+    setup_defaults(&g->setup);
     fx_seed(&g->fx, 0x5EED0000u);
     events_set_sink(&g->events);
     game_goto(g, first);
@@ -142,6 +145,9 @@ void game_goto(Game *g, Screen screen)
 {
     g->screen = screen;
     g->cursor = 0;
+    for (int i = 0; i < 2 && screen <= SCREEN_SETUP; i++)
+        if (!g->portrait[i])
+            g->portrait[i] = sprite2b_load_class(g->root, i ? "warrior" : "mage", "idle");
     if (screen >= SCREEN_BATTLE && !g->staged)
     {
         stage_init(&g->stage, g->root, g->m, g->w);
@@ -153,6 +159,11 @@ void game_close(Game *g)
     if (g->staged)
         stage_close(&g->stage);
     g->staged = 0;
+    for (int i = 0; i < 2; i++)
+    {
+        sprite2b_destroy(g->portrait[i]);
+        g->portrait[i] = NULL;
+    }
     log_free(&g->log);
     events_free(&g->events);
 }
