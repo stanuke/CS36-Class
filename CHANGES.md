@@ -13,7 +13,7 @@ this file does not repeat it.
 
 | Version | Issue | Branch | PR |
 |---|---|---|---|
-| **v6.0.0** (in progress; newest folder on `main` is `v5.4.0`) | [#71](https://github.com/stanuke/CS36-Class/issues/71) | `feat/71-move-cards` | [#121](https://github.com/stanuke/CS36-Class/pull/121) (open) |
+| **v6.0.0** (in progress; newest folder on `main` is `v5.4.0`) | [#79](https://github.com/stanuke/CS36-Class/issues/79) | `feat/79-end-log` | [#124](https://github.com/stanuke/CS36-Class/pull/124) (open) |
 
 ## Releases
 
@@ -36,6 +36,9 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 
 | Date | Release | Branch | Issue | PR | Status | Summary |
 |---|---|---|---|---|---|---|
+| 2026-12-14 | v6.0.0 (on merge) | `feat/79-end-log` | [#79](https://github.com/stanuke/CS36-Class/issues/79) | [#124](https://github.com/stanuke/CS36-Class/pull/124) | open | [v6.0.0 · 1.8] Show an outcome banner and scrollable event log |
+| 2026-12-14 | v6.0.0 (on merge) | `feat/78-pause-menu` | [#78](https://github.com/stanuke/CS36-Class/issues/78) | [#123](https://github.com/stanuke/CS36-Class/pull/123) | open | [v6.0.0 · 1.7] Pause safely and confirm quitting |
+| 2026-12-14 | v6.0.0 (on merge) | `feat/72-offer-cards` | [#72](https://github.com/stanuke/CS36-Class/issues/72) | [#122](https://github.com/stanuke/CS36-Class/pull/122) | open | [v6.0.0 · 1.5] Offer skills, gear and rest with cards |
 | 2026-12-14 | v6.0.0 (on merge) | `feat/71-move-cards` | [#71](https://github.com/stanuke/CS36-Class/issues/71) | [#121](https://github.com/stanuke/CS36-Class/pull/121) | open | [v6.0.0 · 1.4] Navigate paged move cards |
 | 2026-12-14 | v6.0.0 (on merge) | `feat/73-views` | [#73](https://github.com/stanuke/CS36-Class/issues/73) | [#120](https://github.com/stanuke/CS36-Class/pull/120) | open | [v6.0.0 · 1.6] Render both fighters from the chosen perspective |
 | 2026-12-14 | v6.0.0 (on merge) | `feat/70-hud` | [#70](https://github.com/stanuke/CS36-Class/issues/70) | [#119](https://github.com/stanuke/CS36-Class/pull/119) | open | [v6.0.0 · 1.3] Keep both fighter panels readable |
