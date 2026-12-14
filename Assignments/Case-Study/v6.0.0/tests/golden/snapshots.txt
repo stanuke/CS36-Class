@@ -8,3 +8,6 @@ cursor a41d4cc9
 dim 207f7cf0
 banner df90e101
 scroll b7f16f1b
+full 1588098d
+half 02f80d71
+low 56f46c7a

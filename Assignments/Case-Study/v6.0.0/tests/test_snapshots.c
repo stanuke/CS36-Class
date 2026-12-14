@@ -1,3 +1,4 @@
+#include "hud.h"
 #include "ui.h"
 #include <assert.h>
 #include <stdio.h>
@@ -91,6 +92,17 @@ int main(int argc, char **argv)
     LogLine example = {"Merlin takes 10 damage.", RED, BODY};
     ui_scroll_text(fb, &example, 1, 0);
     snapshot("scroll", fb);
+
+    fb_clear(fb, palette[NAVY]);
+    hud(fb, &m, &w, 'W', 0, meters('W', &m, &w));
+    hud(fb, &m, &w, 'M', 1, meters('M', &m, &w));
+    snapshot("full", fb);
+    m.status = (Status){.burnTurns = 2, .stunned = 1};
+    hud(fb, &m, &w, 'M', 1, (Meters){60, 30, 60});
+    snapshot("half", fb);
+    hud(fb, &m, &w, 'M', 1, (Meters){12, 0, 12});
+    snapshot("low", fb);
+    m.status = (Status){0};
 
     ui_close();
     fb_destroy(fb);
