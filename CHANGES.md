@@ -13,12 +13,13 @@ this file does not repeat it.
 
 | Version | Issue | Branch | PR |
 |---|---|---|---|
-| **v6.3.0** (in progress; newest folder on `main` is `v6.2.0`) | [#97](https://github.com/stanuke/CS36-Class/issues/97), [#98](https://github.com/stanuke/CS36-Class/issues/98), [#99](https://github.com/stanuke/CS36-Class/issues/99), [#100](https://github.com/stanuke/CS36-Class/issues/100), [#101](https://github.com/stanuke/CS36-Class/issues/101) | `release/v6.3.0` | [#157](https://github.com/stanuke/CS36-Class/pull/157) (open) |
+| **v6.3.0** (newest folder on `main`) | [#97](https://github.com/stanuke/CS36-Class/issues/97), [#98](https://github.com/stanuke/CS36-Class/issues/98), [#99](https://github.com/stanuke/CS36-Class/issues/99), [#100](https://github.com/stanuke/CS36-Class/issues/100), [#101](https://github.com/stanuke/CS36-Class/issues/101) | `release/v6.3.0` | [#157](https://github.com/stanuke/CS36-Class/pull/157) (merged) |
 
 ## Releases
 
 | Version | Release | Date | PRs in it |
 |---|---|---|---|
+| v6.3.0 | [v6.3.0](https://github.com/stanuke/CS36-Class/releases/tag/v6.3.0) | 2026-12-14 | [#147](https://github.com/stanuke/CS36-Class/pull/147), [#148](https://github.com/stanuke/CS36-Class/pull/148), [#149](https://github.com/stanuke/CS36-Class/pull/149), [#150](https://github.com/stanuke/CS36-Class/pull/150), [#151](https://github.com/stanuke/CS36-Class/pull/151), [#152](https://github.com/stanuke/CS36-Class/pull/152), [#154](https://github.com/stanuke/CS36-Class/pull/154), [#157](https://github.com/stanuke/CS36-Class/pull/157) |
 | v6.2.0 | [v6.2.0](https://github.com/stanuke/CS36-Class/releases/tag/v6.2.0) | 2026-12-14 | [#138](https://github.com/stanuke/CS36-Class/pull/138), [#139](https://github.com/stanuke/CS36-Class/pull/139), [#140](https://github.com/stanuke/CS36-Class/pull/140), [#141](https://github.com/stanuke/CS36-Class/pull/141), [#145](https://github.com/stanuke/CS36-Class/pull/145) |
 | v6.1.0 | [v6.1.0](https://github.com/stanuke/CS36-Class/releases/tag/v6.1.0) | 2026-12-14 | [#126](https://github.com/stanuke/CS36-Class/pull/126), [#127](https://github.com/stanuke/CS36-Class/pull/127), [#128](https://github.com/stanuke/CS36-Class/pull/128), [#129](https://github.com/stanuke/CS36-Class/pull/129), [#130](https://github.com/stanuke/CS36-Class/pull/130), [#132](https://github.com/stanuke/CS36-Class/pull/132), [#133](https://github.com/stanuke/CS36-Class/pull/133), [#134](https://github.com/stanuke/CS36-Class/pull/134), [#137](https://github.com/stanuke/CS36-Class/pull/137) |
 | v6.0.0 | [v6.0.0](https://github.com/stanuke/CS36-Class/releases/tag/v6.0.0) | 2026-12-14 | [#44](https://github.com/stanuke/CS36-Class/pull/44), [#49](https://github.com/stanuke/CS36-Class/pull/49), [#50](https://github.com/stanuke/CS36-Class/pull/50), [#51](https://github.com/stanuke/CS36-Class/pull/51), [#52](https://github.com/stanuke/CS36-Class/pull/52), [#107](https://github.com/stanuke/CS36-Class/pull/107), [#108](https://github.com/stanuke/CS36-Class/pull/108), [#109](https://github.com/stanuke/CS36-Class/pull/109), [#110](https://github.com/stanuke/CS36-Class/pull/110), [#111](https://github.com/stanuke/CS36-Class/pull/111), [#112](https://github.com/stanuke/CS36-Class/pull/112), [#114](https://github.com/stanuke/CS36-Class/pull/114), [#115](https://github.com/stanuke/CS36-Class/pull/115), [#116](https://github.com/stanuke/CS36-Class/pull/116), [#117](https://github.com/stanuke/CS36-Class/pull/117), [#118](https://github.com/stanuke/CS36-Class/pull/118), [#119](https://github.com/stanuke/CS36-Class/pull/119), [#120](https://github.com/stanuke/CS36-Class/pull/120), [#121](https://github.com/stanuke/CS36-Class/pull/121), [#122](https://github.com/stanuke/CS36-Class/pull/122), [#123](https://github.com/stanuke/CS36-Class/pull/123), [#124](https://github.com/stanuke/CS36-Class/pull/124), [#125](https://github.com/stanuke/CS36-Class/pull/125) |
@@ -39,14 +40,14 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 
 | Date | Release | Branch | Issue | PR | Status | Summary |
 |---|---|---|---|---|---|---|
-| 2026-12-14 | v6.3.0 (on merge) | `release/v6.3.0` | [#97](https://github.com/stanuke/CS36-Class/issues/97), [#98](https://github.com/stanuke/CS36-Class/issues/98), [#99](https://github.com/stanuke/CS36-Class/issues/99), [#100](https://github.com/stanuke/CS36-Class/issues/100), [#101](https://github.com/stanuke/CS36-Class/issues/101) | [#157](https://github.com/stanuke/CS36-Class/pull/157) | open | Release v6.3.0: full in-window game and pixel art pack |
-| 2026-12-14 | — | `chore/v6.3.0-folder` | none | [#154](https://github.com/stanuke/CS36-Class/pull/154) | merged | Move the game into v6.3.0 |
-| 2026-12-14 | — | `feat/101-end-screens` | [#101](https://github.com/stanuke/CS36-Class/issues/101) | [#152](https://github.com/stanuke/CS36-Class/pull/152) | merged | [v6.3.0 · 4.5] Show tea choices, XP and bonus totals |
-| 2026-12-14 | — | `feat/100-rest-scene` | [#100](https://github.com/stanuke/CS36-Class/issues/100) | [#151](https://github.com/stanuke/CS36-Class/pull/151) | merged | [v6.3.0 · 4.4] Play rest stops and monster exchanges in-window |
-| 2026-12-14 | — | `feat/99-rewards` | [#99](https://github.com/stanuke/CS36-Class/issues/99) | [#150](https://github.com/stanuke/CS36-Class/pull/150) | merged | [v6.3.0 · 4.3] Explain level, skill and gear rewards |
-| 2026-12-14 | — | `feat/98-sdl-setup` | [#98](https://github.com/stanuke/CS36-Class/issues/98) | [#149](https://github.com/stanuke/CS36-Class/pull/149) | merged | [v6.3.0 · 4.2] Set up fighters inside SDL |
-| 2026-12-14 | — | `feat/97-screen-router` | [#97](https://github.com/stanuke/CS36-Class/issues/97) | [#148](https://github.com/stanuke/CS36-Class/pull/148) | merged | [v6.3.0 · 4.1] Route input between game screens |
-| 2026-12-14 | — | `art/port-v6` | none | [#147](https://github.com/stanuke/CS36-Class/pull/147) | merged | Bring Gemini's pixel art pack into the game folder |
+| 2026-12-14 | v6.3.0 | `release/v6.3.0` | [#97](https://github.com/stanuke/CS36-Class/issues/97), [#98](https://github.com/stanuke/CS36-Class/issues/98), [#99](https://github.com/stanuke/CS36-Class/issues/99), [#100](https://github.com/stanuke/CS36-Class/issues/100), [#101](https://github.com/stanuke/CS36-Class/issues/101) | [#157](https://github.com/stanuke/CS36-Class/pull/157) | merged | Release v6.3.0: full in-window game and pixel art pack |
+| 2026-12-14 | v6.3.0 | `chore/v6.3.0-folder` | none | [#154](https://github.com/stanuke/CS36-Class/pull/154) | merged | Move the game into v6.3.0 |
+| 2026-12-14 | v6.3.0 | `feat/101-end-screens` | [#101](https://github.com/stanuke/CS36-Class/issues/101) | [#152](https://github.com/stanuke/CS36-Class/pull/152) | merged | [v6.3.0 · 4.5] Show tea choices, XP and bonus totals |
+| 2026-12-14 | v6.3.0 | `feat/100-rest-scene` | [#100](https://github.com/stanuke/CS36-Class/issues/100) | [#151](https://github.com/stanuke/CS36-Class/pull/151) | merged | [v6.3.0 · 4.4] Play rest stops and monster exchanges in-window |
+| 2026-12-14 | v6.3.0 | `feat/99-rewards` | [#99](https://github.com/stanuke/CS36-Class/issues/99) | [#150](https://github.com/stanuke/CS36-Class/pull/150) | merged | [v6.3.0 · 4.3] Explain level, skill and gear rewards |
+| 2026-12-14 | v6.3.0 | `feat/98-sdl-setup` | [#98](https://github.com/stanuke/CS36-Class/issues/98) | [#149](https://github.com/stanuke/CS36-Class/pull/149) | merged | [v6.3.0 · 4.2] Set up fighters inside SDL |
+| 2026-12-14 | v6.3.0 | `feat/97-screen-router` | [#97](https://github.com/stanuke/CS36-Class/issues/97) | [#148](https://github.com/stanuke/CS36-Class/pull/148) | merged | [v6.3.0 · 4.1] Route input between game screens |
+| 2026-12-14 | v6.3.0 | `art/port-v6` | none | [#147](https://github.com/stanuke/CS36-Class/pull/147) | merged | Bring Gemini's pixel art pack into the game folder |
 | 2026-12-14 | v6.2.0 | `release/v6.2.0` | [#90](https://github.com/stanuke/CS36-Class/issues/90), [#91](https://github.com/stanuke/CS36-Class/issues/91), [#92](https://github.com/stanuke/CS36-Class/issues/92) | [#145](https://github.com/stanuke/CS36-Class/pull/145) | merged | Release v6.2.0: arenas |
 | 2026-12-14 | — | `art/v6.1.0` | none | [#146](https://github.com/stanuke/CS36-Class/pull/146) | open | Add v6.1.0 pixel art pack (palette, fonts, fighters, UI kit, Colosseum) |
 | 2026-12-14 | v6.2.0 | `chore/v6.2.0-folder` | none | [#141](https://github.com/stanuke/CS36-Class/pull/141) | merged | Move the game into v6.2.0 |
@@ -115,12 +116,4 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 
 ## Open issues
 
-Open issues, oldest first. Planned versions are not final.
-
-| Issue | Title | Depends on | Planned version |
-|---|---|---|---|
-| [#97](https://github.com/stanuke/CS36-Class/issues/97) | [v6.3.0 · 4.1] Route input between game screens | — | — |
-| [#98](https://github.com/stanuke/CS36-Class/issues/98) | [v6.3.0 · 4.2] Set up fighters inside SDL | — | — |
-| [#99](https://github.com/stanuke/CS36-Class/issues/99) | [v6.3.0 · 4.3] Explain level, skill and gear rewards | — | — |
-| [#100](https://github.com/stanuke/CS36-Class/issues/100) | [v6.3.0 · 4.4] Play rest stops and monster exchanges in-window | — | — |
-| [#101](https://github.com/stanuke/CS36-Class/issues/101) | [v6.3.0 · 4.5] Show tea choices, XP and bonus totals | — | — |
+None open.
