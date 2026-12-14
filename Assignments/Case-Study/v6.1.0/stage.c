@@ -23,20 +23,9 @@ void stage_init(Stage *s, const char *root, const Mage *m, const Warrior *w)
                 anim_default(&s->clips[i][back]);
         }
     }
-    stage_arena(s, "colosseum");
-}
-void stage_arena(Stage *s, const char *name)
-{
-    char dir[256], path[300];
-    arena_free(&s->arena);
-    snprintf(dir, sizeof dir, "arenas/%s", name);
-    snprintf(path, sizeof path, "%s/arena.txt", dir);
-    // No art yet is normal (stay quiet); broken art says why, then falls back.
-    FILE *f = fopen(path, "r");
-    if (f)
-        fclose(f);
-    if (!f || !arena_load(&s->arena, dir))
-        arena_fallback(&s->arena);
+    // By the highest fighter level, or seeded with --random-arena (plan 3.3).
+    int level = m->level > w->level ? m->level : w->level;
+    arena_open(&s->arena, "arenas", arena_choose(options.random_arena, options.seed, level));
 }
 void stage_react(Stage *s, const BattleEvent *e, int tick)
 {

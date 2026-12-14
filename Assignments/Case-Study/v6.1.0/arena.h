@@ -107,6 +107,35 @@ void arena_fallback(Arena *a);
 /** @brief Frees the tile sheet and sprites and empties *a (safe twice). */
 void arena_free(Arena *a);
 
+// Arena choice (plan 3.3).
+typedef enum
+{
+    ARENA_COLOSSEUM, // Sunlit Colosseum: levels 1-2, and the fallback
+    ARENA_FOREST,    // Forest Ruins: levels 3-4
+    ARENA_FORGE,     // Volcanic Forge: levels 5-7
+    ARENA_CASTLE,    // Moonlit Castle: level 8 and up
+    ARENA_KINDS
+} ArenaKind;
+extern const char *const arena_dirs[ARENA_KINDS]; // folder names under arenas/
+
+/** @brief The arena for the highest fighter level: 1-2, 3-4, 5-7, 8+. */
+ArenaKind arena_for_level(int level);
+
+/** @brief A seeded pick from its own hash of seed: never calls rand(), so
+ *         the game's rolls stay the same whichever arena comes up. */
+ArenaKind arena_for_seed(unsigned seed);
+
+/** @brief arena_for_seed(seed) if random, else arena_for_level(level). */
+ArenaKind arena_choose(int random, unsigned seed, int level);
+
+/**
+ * @brief Loads root/<arena_dirs[kind]>/. If that is missing or broken it
+ *        tries the Colosseum folder, then builds the built-in Colosseum, so
+ *        it always gives an arena. Missing folders are skipped quietly.
+ * @return The kind loaded from disk, or -1 for the built-in Colosseum.
+ */
+int arena_open(Arena *a, const char *root, ArenaKind kind);
+
 /** @brief Whether name is a prop drawn in code (needs no sprite file). */
 int prop_builtin(const char *name);
 

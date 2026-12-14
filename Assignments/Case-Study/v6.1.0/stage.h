@@ -23,8 +23,6 @@ void stage_close(Stage *s);
 // (parallax); stage_shake then moves the whole arena by it.
 void stage_draw(Framebuffer *fb, Stage *s, const Mage *m, const Warrior *w, char side, int tick,
                 int dx, int dy);
-// Loads arenas/<name>/, or the built-in Colosseum if it is missing or broken.
-void stage_arena(Stage *s, const char *name);
 // 0 for the mage, 1 for the warrior (events name sides 'M' / 'W').
 static inline int stage_slot(char side) { return side == 'W'; }
 // Where fighter (0 mage, 1 warrior) stands: feet at (*x, *y), sprite *size

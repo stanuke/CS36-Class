@@ -40,7 +40,8 @@ static int showHistory(void)
 static void printUsage(const char *prog)
 {
     fprintf(stderr,
-            "Usage: %s             [--windowed] [--lite] [--reduce-motion]  SDL2 graphics (default)\n"
+            "Usage: %s             [--windowed] [--lite] [--reduce-motion] [--random-arena]\n"
+            "                          SDL2 graphics (default)\n"
             "       %s --no-gfx    play in text-only terminal mode\n"
             "       %s --text      alias for --no-gfx\n"
             "       %s history     show every saved battle\n",
@@ -65,6 +66,8 @@ int main(int argc, char *argv[])
             options.lite = 1;
         else if (!strcmp(argv[i], "--reduce-motion"))
             options.reduce_motion = 1; // no screen shake
+        else if (!strcmp(argv[i], "--random-arena"))
+            options.random_arena = 1; // seeded pick instead of by level
         else
         {
             printUsage(argv[0]);
