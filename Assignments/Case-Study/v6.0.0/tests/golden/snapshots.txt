@@ -14,3 +14,4 @@ low 56f46c7a
 mage 40ab6345
 warrior cce589bd
 auto 40ab6345
+moves 4b52f36a

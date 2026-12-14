@@ -1,14 +1,48 @@
 #ifndef SCREEN_BATTLE_H
 #define SCREEN_BATTLE_H
-#include "scene.h"
-#include "skills.h"
+#include "events.h"
 #include "gear.h"
-int step_one_round(Mage *m, Warrior *w, int *roundNum, BattleRound **logs, int *capacity,
-                          char playerSide, int playerMove, int offers[MAX_OFFERS], int *offerCount,
-                          int gearOffers[MAX_GEAR_OFFERS], int *gearOfferCount, int *restPending);
-int player_can_pick(const Mage *m, const Warrior *w, char playerSide);
-int build_textbox(const Mage *m, const Warrior *w, char playerSide, int over, int roundNum,
-                         const BattleRound *logs, const int offers[], int offerCount,
-                         const int gearOffers[], int gearOfferCount, int restPending,
-                         char buf[SCENE_TEXT_LINES][48], const char *lines[]);
+#include "skills.h"
+#include "stage.h"
+#include "layout.h"
+enum
+{
+    KEY_UP = 256,
+    KEY_DOWN,
+    KEY_LEFT,
+    KEY_RIGHT,
+    KEY_PGUP,
+    KEY_PGDN,
+    KEY_ENTER = 13,
+    KEY_ESC = 27
+};
+typedef enum
+{
+    PICK_MOVE,
+    PICK_SKILL,
+    PICK_GEAR,
+    PICK_REST,
+    ADVANCE,
+    FINISHED
+} Choice;
+typedef struct
+{
+    Mage *m;
+    Warrior *w;
+    BattleRound **rounds;
+    int *count, *capacity;
+    char side;
+    Stage stage;
+    int tick, cursor, done;
+    int offers[MAX_OFFERS], skills, gear[MAX_GEAR_OFFERS], items, rest;
+    EventQueue events;
+} Game;
+void game_init(Game *g, Mage *m, Warrior *w, int *count, BattleRound **logs, int *capacity,
+               char side, const char *root);
+void game_close(Game *g);
+void game_draw(Game *g, Framebuffer *fb);
+void game_tick(Game *g);
+void game_key(Game *g, int key);
+Choice game_choice(Game *g);
+void app_poll(Game *g, void *window);
 #endif

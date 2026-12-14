@@ -176,7 +176,7 @@ take an unassigned one, ask the user and add yourself here in your PR.
 
 | Issue | Owner | Branch | Notes |
 |---|---|---|---|
-| _none open_ | | | All issues so far (#2–#8, #20, #21, #25–#27, #31–#36) are closed. |
+| Pixel UI #54–#106 | Codex (C), Gemini (art) | [Live issue and branch table](Agents/MAINTENANCE.md) | Check the handoff before starting, pushing or opening a PR. |
 
 When an issue closes, remove its row in your next PR.
 
