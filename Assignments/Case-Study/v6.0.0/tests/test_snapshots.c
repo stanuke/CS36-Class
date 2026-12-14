@@ -1,0 +1,74 @@
+#include <assert.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdint.h>
+#include <string.h>
+#include <sys/stat.h>
+#include "scene.h"
+#include "present_ppm.h"
+#include "layout.h"
+
+static FILE *golden;
+static int update, failed;
+// Hash RGB bytes in PPM order so the golden is independent of host byte order.
+static void snapshot(const char *name, Framebuffer *fb)
+{
+    char path[256];
+    snprintf(path, sizeof path, "build/snapshots/%s.ppm", name);
+    assert(present_save_ppm(fb, path) == 0);
+    uint32_t crc = UINT32_MAX;
+    for (int i = 0; i < fb->width * fb->height; i++)
+        for (int shift = 16; shift >= 0; shift -= 8)
+        {
+            crc ^= (fb->pixels[i] >> shift) & 255;
+            for (int j = 0; j < 8; j++)
+                crc = (crc >> 1) ^ ((crc & 1) ? 0xedb88320u : 0);
+        }
+    char actual[160], expected[160] = {0};
+    snprintf(actual, sizeof actual, "%s %08x\n", name, (unsigned)~crc);
+    if (update)
+        fputs(actual, golden);
+    else if (!fgets(expected, sizeof expected, golden) || strcmp(actual, expected))
+    {
+        fprintf(stderr, "snapshot mismatch: %sExpected %s", actual, expected);
+        failed = 1;
+    }
+}
+int main(int argc, char **argv)
+{
+    update = argc == 2 && !strcmp(argv[1], "--update-golden");
+    mkdir("build", 0755);
+    mkdir("build/snapshots", 0755);
+    golden = fopen("tests/golden/snapshots.txt", update ? "w" : "r");
+    assert(golden);
+    srand(42);
+    Mage m = {.mName = "Merlin",
+              .mHealth = 120,
+              .maxHealth = 120,
+              .mMana = 60,
+              .maxMana = 60,
+              .spellPower = 30,
+              .level = 3,
+              .accuracy = 1};
+    Warrior w = {.wName = "Conan",
+                 .wHealth = 150,
+                 .maxHealth = 150,
+                 .attack = 25,
+                 .level = 4,
+                 .accuracy = 1};
+    BattleScene *scene = scene_create("sprites", &m, &w);
+    assert(scene);
+    Framebuffer *old = fb_create(SCENE_WIDTH, SCENE_HEIGHT);
+    assert(old);
+    scene_render(old, &m, &w, scene);
+    const char *lines[] = {"MERLIN HP 120 MANA 60: PICK A MOVE", "1 ARCANE BOLT 10",
+                           "2 FIREBALL 25"};
+    scene_draw_textbox(old, lines, 3);
+    snapshot("before", old);
+    fb_destroy(old);
+    scene_destroy(scene);
+    if (!update && fgetc(golden) != EOF)
+        failed = 1;
+    assert(!fclose(golden));
+    return failed;
+}
