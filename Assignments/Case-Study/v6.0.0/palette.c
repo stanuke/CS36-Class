@@ -18,7 +18,7 @@ int palette_load(const char *path)
         char hex[8], name[48], extra;
         int index;
         if (reader_next(&r, 0) != 1 ||
-            sscanf(r.text, "%3d %7[0-9A-Fa-f] %47s %c", &index, hex, name, &extra) != 3 ||
+            sscanf(r.text, "%3d%*[ \t]%7[0-9A-Fa-f]%*[ \t]%47s %c", &index, hex, name, &extra) != 3 ||
             index != i || strlen(hex) != 6)
             return reader_close(&r, 0);
         colors[i] = 0xff000000u | strtoul(hex, NULL, 16);
