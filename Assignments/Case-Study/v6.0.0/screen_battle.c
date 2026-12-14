@@ -199,12 +199,74 @@ static void take_offer(Game *g, Choice choice, int pick)
     }
     g->cursor = 0;
 }
+static int is_up(int key) { return key == KEY_UP || key == 'w' || key == KEY_LEFT || key == 'a'; }
+static int is_down(int key)
+{
+    return key == KEY_DOWN || key == 's' || key == KEY_RIGHT || key == 'd';
+}
+// Ends the fight the way ESC did before the menu: the window closes and the
+// terminal report saves results.csv and rounds.csv.
+static void end_battle(Game *g)
+{
+    g->paused = 0;
+    g->done = 1;
+}
+// While the menu is open every key stops here, so a number never plays a card.
+static void pause_key(Game *g, int key)
+{
+    if (g->confirm)
+    {
+        if (is_up(key) || is_down(key))
+            g->yes = !g->yes;
+        if (key == '1' || (key == KEY_ENTER && g->yes))
+        {
+            g->quit = 1;
+            end_battle(g);
+        }
+        else if (key == '2' || key == KEY_ESC || key == KEY_ENTER)
+            g->confirm = 0;
+        return;
+    }
+    if (key == KEY_ESC || key == 'p')
+    {
+        g->paused = 0;
+        return;
+    }
+    if (is_up(key))
+        g->menu = (g->menu + MENU_COUNT - 1) % MENU_COUNT;
+    if (is_down(key))
+        g->menu = (g->menu + 1) % MENU_COUNT;
+    int pick = key == KEY_ENTER ? g->menu : key >= '1' && key <= '0' + MENU_COUNT ? key - '1' : -1;
+    if (pick == MENU_RESUME)
+        g->paused = 0;
+    else if (pick == MENU_END)
+        end_battle(g);
+    else if (pick == MENU_QUIT)
+    {
+        g->menu = MENU_QUIT;
+        g->confirm = 1;
+        g->yes = 0;
+    }
+    // MENU_LOG opens the battle log page once it exists (plan 1.8).
+}
 void game_key(Game *g, int key)
 {
     Choice choice = game_choice(g);
-    if (key == KEY_ESC)
+    if (g->paused)
     {
-        g->done = 1;
+        pause_key(g, key);
+        return;
+    }
+    if (choice == FINISHED)
+    {
+        g->done = key == KEY_ESC;
+        return;
+    }
+    if (key == KEY_ESC || key == 'p')
+    {
+        g->paused = 1;
+        g->menu = MENU_RESUME;
+        g->confirm = 0;
         return;
     }
     int pick = key == KEY_ENTER ? g->cursor : key >= '1' && key <= '9' ? key - '1' : -1;
@@ -232,7 +294,12 @@ void game_key(Game *g, int key)
             take_offer(g, choice, pick);
     }
 }
-void game_tick(Game *g) { g->tick++; }
+// Animations run off tick, so holding it still freezes the scene under the menu.
+void game_tick(Game *g)
+{
+    if (!g->paused)
+        g->tick++;
+}
 
 // Left half of the bottom panel: what the highlighted card does.
 static void details(Framebuffer *fb, const char *title, const char *line1, const char *line2,
@@ -364,6 +431,40 @@ static void rest_cards(Game *g, Framebuffer *fb)
         details(fb, "Side battle", line, heal, footer);
     }
 }
+// Centred 240x120 window over the dithered scene (plan 3.1).
+static void pause_menu(Game *g, Framebuffer *fb)
+{
+    static const char *const rows[MENU_COUNT] = {"Resume", "Battle log", "End battle",
+                                                 "Quit game"};
+    char buf[32];
+    ui_dim(fb, 4);
+    ui_window(fb, PAUSE_X, PAUSE_Y, PAUSE_W, PAUSE_H, PAUSE);
+    ui_text(fb, TITLE, PAUSE_X + PAUSE_W / 2, PAUSE_Y + 8, g->confirm ? "QUIT?" : "PAUSED", NAVY,
+            CENTER);
+    if (g->confirm)
+    {
+        ui_text(fb, BODY, PAUSE_X + PAUSE_W / 2, PAUSE_Y + 34, "The fight is saved first.",
+                SLATE, CENTER);
+        for (int i = 0; i < 2; i++)
+        {
+            int x = PAUSE_X + 64 + i * 80, y = PAUSE_Y + 60;
+            ui_text(fb, BODY, x, y, i ? "2  No" : "1  Yes", INK, 0);
+            if ((i == 0) == (g->yes != 0))
+                ui_cursor(fb, x - 10, y + 4, 0);
+        }
+    }
+    else
+        for (int i = 0; i < MENU_COUNT; i++)
+        {
+            int y = PAUSE_Y + 28 + i * 16;
+            snprintf(buf, sizeof buf, "%d  %s", i + 1, rows[i]);
+            // The battle log page arrives with plan 1.8; until then its row is greyed.
+            ui_text(fb, BODY, PAUSE_X + 30, y, buf, i == MENU_LOG ? STEEL : INK, 0);
+            if (i == g->menu)
+                ui_cursor(fb, PAUSE_X + 22, y + 4, 0);
+        }
+    ui_text(fb, SMALL, PAUSE_X + 30, PAUSE_Y + PAUSE_H - 16, "ESC: back", SLATE, 0);
+}
 void game_draw(Game *g, Framebuffer *fb)
 {
     for (int i = 0; i < 2; i++)
@@ -386,4 +487,6 @@ void game_draw(Game *g, Framebuffer *fb)
                 choice == FINISHED ? "Battle over. ESC for report." : "SPACE  Next round", INK,
                 0);
     }
+    if (g->paused)
+        pause_menu(g, fb);
 }

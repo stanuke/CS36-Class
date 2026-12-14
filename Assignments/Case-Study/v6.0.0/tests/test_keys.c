@@ -79,6 +79,120 @@ static void offers(void)
     game_close(&g);
     free(logs);
 }
+static void fighters(Mage *m, Warrior *w)
+{
+    *m = (Mage){.mName = "Merlin", .mHealth = 100, .maxHealth = 100, .mMana = 60, .maxMana = 60,
+                .spellPower = 20, .accuracy = 1};
+    *w = (Warrior){.wName = "Conan", .wHealth = 100, .maxHealth = 100, .attack = 20,
+                   .accuracy = 1};
+    giveStarterMoves(m, w);
+}
+// Pause menu (plan 3.1): every option, number keys never reach the cards, and
+// the battle comes back exactly as it was.
+static void pause_menu(void)
+{
+    Mage m;
+    Warrior w;
+    fighters(&m, &w);
+    int count = 0, cap = 8;
+    BattleRound *logs = calloc(cap, sizeof *logs);
+    Game g;
+    game_init(&g, &m, &w, &count, &logs, &cap, 'M', "sprites");
+    key(&g, SDLK_RIGHT);
+    game_tick(&g);
+    int tick = g.tick;
+    key(&g, SDLK_ESCAPE);
+    assert(g.paused && g.menu == MENU_RESUME && !g.done);
+    for (int i = 0; i < 5; i++)
+        game_tick(&g);
+    assert(g.tick == tick); // animations freeze
+    key(&g, SDLK_DOWN);
+    assert(g.menu == MENU_LOG && g.cursor == 1);
+    key(&g, '2');
+    key(&g, SDLK_RETURN);
+    key(&g, '9');
+    key(&g, 'q');
+    assert(g.paused && !count && !g.done && g.cursor == 1);
+    key(&g, '1'); // Resume
+    assert(!g.paused && g.cursor == 1 && !count && m.mMana == 60);
+    game_tick(&g);
+    assert(g.tick == tick + 1);
+    key(&g, 'p');
+    assert(g.paused);
+    key(&g, SDLK_ESCAPE); // ESC again resumes too
+    assert(!g.paused && !g.done);
+    key(&g, 'p');
+    key(&g, 'p');
+    assert(!g.paused);
+
+    // The menu also opens over an offer and leaves it waiting.
+    g.skills = 1;
+    g.offers[0] = MOVE_FROST_SHARD;
+    g.cursor = 0;
+    int moves = m.moveCount;
+    key(&g, SDLK_RIGHT);
+    key(&g, 'p');
+    key(&g, '0');
+    key(&g, SDLK_UP);
+    key(&g, SDLK_UP);
+    key(&g, SDLK_UP);
+    assert(g.menu == MENU_LOG);
+    key(&g, SDLK_UP);
+    key(&g, SDLK_RETURN);
+    assert(!g.paused && g.skills == 1 && g.cursor == 1 && m.moveCount == moves);
+    g.skills = 0;
+    g.cursor = 0;
+
+    // 4 Quit asks first: 2, ESC and ENTER on No all go back to the menu.
+    key(&g, SDLK_ESCAPE);
+    key(&g, '4');
+    assert(g.confirm && !g.yes && g.paused);
+    key(&g, '2');
+    assert(!g.confirm && g.paused && !g.done);
+    key(&g, '4');
+    key(&g, SDLK_ESCAPE);
+    assert(!g.confirm && g.paused);
+    key(&g, '4');
+    key(&g, SDLK_RETURN);
+    assert(!g.confirm && g.paused && !g.done && g.menu == MENU_QUIT);
+    for (int i = 0; i < MENU_COUNT; i++)
+        key(&g, 's');
+    assert(g.menu == MENU_QUIT);
+    key(&g, SDLK_RETURN);
+    assert(g.confirm);
+    key(&g, SDLK_LEFT);
+    assert(g.yes);
+    key(&g, SDLK_RETURN);
+    assert(g.done && g.quit && !count);
+    game_close(&g);
+
+    // 3 End battle stops the fight like ESC used to, with no quit.
+    game_init(&g, &m, &w, &count, &logs, &cap, 'M', "sprites");
+    key(&g, 'p');
+    key(&g, '3');
+    assert(g.done && !g.quit && !count);
+    game_close(&g);
+
+    // 4 then 1 quits; Q alone never does.
+    game_init(&g, &m, &w, &count, &logs, &cap, 'M', "sprites");
+    key(&g, 'q');
+    assert(!g.done && !g.paused);
+    key(&g, SDLK_ESCAPE);
+    key(&g, '4');
+    key(&g, '1');
+    assert(g.done && g.quit && !count);
+    game_close(&g);
+
+    // Closing the window ends the fight even with the menu open.
+    game_init(&g, &m, &w, &count, &logs, &cap, 'M', "sprites");
+    key(&g, 'p');
+    SDL_Event quit = {.type = SDL_QUIT};
+    assert(SDL_PushEvent(&quit) == 1);
+    app_poll(&g, NULL);
+    assert(g.done && !count);
+    game_close(&g);
+    free(logs);
+}
 int main(void)
 {
     assert(!SDL_Init(SDL_INIT_EVENTS));
@@ -113,6 +227,7 @@ int main(void)
     game_close(&g);
     free(logs);
     offers();
+    pause_menu();
     SDL_Quit();
 }
 #else
