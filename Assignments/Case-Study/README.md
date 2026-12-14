@@ -21,6 +21,19 @@ bonus-point tally. Since v4.0.0 the fight plays in an SDL2 window with
 The code lives in the newest version folder, currently [`v6.3.0/`](v6.3.0/).
 What changed in each version: [`CHANGELOG.md`](CHANGELOG.md).
 
+## ⚠️ Set the display first (super important)
+
+The game window needs a display. In **every new terminal**, run this before
+playing, or `./arena` stops with "No display found":
+
+```bash
+export DISPLAY=:1
+./arena --windowed
+```
+
+Then open [noVNC](http://localhost:6080/vnc.html) and click **Connect**;
+the game shows up there, not in the terminal.
+
 ## Playing through noVNC
 
 Open [the remote desktop](http://localhost:6080/vnc.html?autoconnect=true&resize=remote)

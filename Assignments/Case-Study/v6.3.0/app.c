@@ -123,6 +123,19 @@ int present_run_battle_window(Mage *m, Warrior *w, int *roundNum, BattleRound **
         return -1;
     }
 
+    // No display: SDL silently picks its invisible "offscreen" driver and the
+    // game would wait forever for keys. Stop unless that driver was asked for.
+    const char *driver = SDL_GetCurrentVideoDriver();
+    if (driver != NULL && strcmp(driver, "offscreen") == 0 && getenv("SDL_VIDEODRIVER") == NULL)
+    {
+        fprintf(stderr, "No display found: run `export DISPLAY=:1` (view at "
+                        "http://localhost:6080/vnc.html) or use ./arena --no-gfx\n");
+        SDL_Quit();
+        fb_destroy(fb);
+
+        return -1;
+    }
+
     SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "0");
 
     SDL_Window *win = SDL_CreateWindow("Arena Battle", SDL_WINDOWPOS_CENTERED,
