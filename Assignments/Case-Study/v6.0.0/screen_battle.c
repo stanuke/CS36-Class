@@ -138,14 +138,44 @@ void game_close(Game *g)
     events_free(&g->events);
 }
 int game_busy(const Game *g) { return timeline_busy(&g->seq); }
+// Crits, the nuke and the two quake moves shake the arena; power in pixels.
+static void start_shake(Game *g, const BattleEvent *e)
+{
+    int power = e->type == EV_NUKE                    ? 8
+                : e->moveId == MOVE_TITAN_FALL        ? 6
+                : e->moveId == MOVE_EARTHSHAKER       ? 4
+                : e->type == EV_CRIT                  ? 3
+                                                      : 0;
+    if (!power || (e->type != EV_NUKE && e->type != EV_HIT && e->type != EV_CRIT))
+        return;
+    g->shake_start = g->tick;
+    g->shake_len = e->type == EV_NUKE ? 40 : 18;
+    g->shake_power = power;
+}
+void game_shake(const Game *g, int *dx, int *dy)
+{
+    static const int jx[8] = {3, -2, 1, -3, 2, -1, 3, -2}, jy[8] = {-1, 2, -2, 1, -1, 2, 1, -2};
+    int e = g->tick - g->shake_start;
+    *dx = *dy = 0;
+    if (options.reduce_motion || e < 0 || e >= g->shake_len)
+        return;
+    // The same jitter every time, dying down over the shake.
+    int amp = g->shake_power * (g->shake_len - e) / g->shake_len;
+    *dx = jx[e / 2 % 8] * amp / 3;
+    *dy = jy[e / 2 % 8] * amp / 3;
+}
 // Starts the animation of every cue the clock has reached. After a skip only
 // the faints still play, so the loser ends up down.
 static void fire_cues(Game *g, int skipped)
 {
     const Cue *c;
     while ((c = timeline_next(&g->seq)))
+    {
         if (c->kind == CUE_FAINT || (!skipped && (c->kind == CUE_ATTACK || c->kind == CUE_IMPACT)))
             stage_react(&g->stage, &c->ev, g->tick);
+        if (!skipped && c->kind == CUE_IMPACT)
+            start_shake(g, &c->ev);
+    }
 }
 // What the bars head for: the round's cues while it plays, then the real values.
 static Meters bar_target(const Game *g, int fighter)
@@ -696,6 +726,9 @@ void game_draw(Game *g, Framebuffer *fb)
     stage_draw(fb, &g->stage, g->m, g->w, g->side, g->tick);
     if (game_busy(g))
         popups_draw(fb, &g->seq, g->side);
+    int dx, dy;
+    game_shake(g, &dx, &dy);
+    stage_shake(fb, dx, dy);
     gfx_fill_rect(fb, 0, MESSAGE_Y, CANVAS_W, CANVAS_H - MESSAGE_Y, palette[NAVY]);
     Choice choice = game_choice(g);
     if (game_busy(g))

@@ -204,6 +204,19 @@ int main(int argc, char **argv)
     game_draw(&g, fb);
     snapshot("popup_fade", fb);
     game_close(&g);
+
+    // Impact (plan 2.5): a Titan Fall crit, two ticks after it lands: the
+    // mage flashes white, leans back, and the arena shakes.
+    game_init(&g, &m2, &w2, &count, &logs, &cap, 'M', "sprites");
+    BattleEvent quake[] = {{EV_MOVE_USED, 'W', 'M', 40, MOVE_TITAN_FALL},
+                           {EV_CRIT, 'W', 'M', 60, MOVE_TITAN_FALL}};
+    Meters from[2] = {meters('M', &m2, &w2), meters('W', &m2, &w2)};
+    timeline_build(&g.seq, quake, 2, from);
+    while (g.seq.clock < g.seq.cues[4].start + 2)
+        game_tick(&g);
+    game_draw(&g, fb);
+    snapshot("impact", fb);
+    game_close(&g);
     free(logs);
 
     ui_close();
