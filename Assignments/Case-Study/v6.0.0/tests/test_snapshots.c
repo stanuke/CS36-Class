@@ -146,6 +146,12 @@ int main(int argc, char **argv)
     g.cursor = 1;
     game_draw(&g, fb);
     snapshot("offer_side", fb);
+    g.paused = 1;
+    game_draw(&g, fb);
+    snapshot("pause", fb);
+    g.confirm = 1;
+    game_draw(&g, fb);
+    snapshot("pause_quit", fb);
     game_close(&g);
     free(logs);
 

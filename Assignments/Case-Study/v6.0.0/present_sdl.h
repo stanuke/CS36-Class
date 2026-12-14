@@ -20,7 +20,8 @@ int present_sdl_available(void);
  * @brief Opens an SDL2 window displaying the Pokemon-style bobbing battle scene.
  *        Number keys 1-9 pick the player's move from the text-box menu;
  *        SPACE/ENTER plays a round when there is nothing to pick (auto-battle,
- *        or out of mana/stamina); ESC/Q or closing the window ends the fight.
+ *        or out of mana/stamina); ESC or P opens the pause menu (resume, battle
+ *        log, end battle, quit with a confirm); closing the window ends the fight.
  *        A stalemate goes to teaParty() in the terminal after the window closes.
  * @param roundNum    In/out pointer to number of rounds played so far.
  * @param logs        Address of BattleRound log array (may grow via growLogs).
