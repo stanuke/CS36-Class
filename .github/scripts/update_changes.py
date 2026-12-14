@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Update CHANGES.md from GitHub PRs, issues, releases, and Case-Study folders.
+"""Update CHANGES.md from GitHub PRs, issues, releases and Case-Study folders.
 
-Preserves existing preamble text, curated PR summary notes, and curated issue
-dependencies/planned-version notes while keeping statuses, dates, releases,
-active version, and newly opened/merged/closed items in sync.
+Facts (status, dates, releases, active version) come from GitHub; curated text
+(summaries, status notes, extra rows, prose) is kept wherever it is still true.
+Running it twice changes nothing the second time.
 """
 
 from __future__ import annotations
@@ -14,13 +14,14 @@ import os
 import re
 import subprocess
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 SEMVER_RE = re.compile(r"^v(\d+)\.(\d+)\.(\d+)(?:-(.+))?$")
 SEMVER_SEARCH_RE = re.compile(r"\b(v\d+\.\d+\.\d+(?:-[A-Za-z0-9._-]+)?)\b")
 PR_LINK_NUM_RE = re.compile(r"\[#(\d+)\]\(")
+HASH_NUM_RE = re.compile(r"#(\d+)\b")
 ISSUE_CLOSING_RE = re.compile(
     r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)\b", re.IGNORECASE
 )
@@ -33,6 +34,15 @@ PLANNED_VER_RE = re.compile(
     re.IGNORECASE,
 )
 
+# Bot branches (maintain/<agent>) never appear in the tracker itself.
+BOT_BRANCH_PREFIX = "maintain/"
+
+SEC_ACTIVE = "Active version"
+SEC_RELEASES = "Releases"
+SEC_CHANGES = "Changes (newest first)"
+SEC_OPEN = "Open issues"
+KNOWN_SECTIONS = (SEC_ACTIVE, SEC_RELEASES, SEC_CHANGES, SEC_OPEN)
+
 DEFAULT_PREAMBLE = """\
 # CHANGES.md: work tracker
 
@@ -43,30 +53,34 @@ this file does not repeat it.
 
 **How to update:** updated automatically by
 [`.github/workflows/changes-tracker.yml`](.github/workflows/changes-tracker.yml)
-(or manually in a PR if needed; dates are UTC: merge/close date, or open date for open PRs).
+(dates are UTC: merge/close date, or open date for open PRs).
 """
 
 DEFAULT_RELEASES_FOOTER = "Versions before v3.0.0 have no release (see CHANGELOG.md)."
-DEFAULT_OPEN_ISSUES_PROSE = (
-    "All are sub-issues of epic [#36](https://github.com/stanuke/CS36-Class/issues/36), "
-    "done in this order.\n"
-    "Versions are planned (MAJOR for #31, MINOR for the rest, per each issue), not final."
-)
+DEFAULT_CHANGES_INTRO = '"Release" is the release that contains the change; "—" means none.'
+GENERATED_OPEN_INTRO = "Open issues, oldest first. Planned versions are not final."
+NONE_OPEN = "None open."
 
 
 @dataclass
 class ParsedChanges:
-    preamble: str
-    active_rows: list[list[str]]
-    releases_rows: list[list[str]]
-    releases_footer: str
-    changes_by_pr: dict[int, dict[str, str]]
-    open_issues_prose: str
-    open_issues_by_num: dict[int, dict[str, str]]
+    preamble: str = DEFAULT_PREAMBLE.rstrip("\n")
+    active_rows: list[list[str]] = field(default_factory=list)
+    releases_footer: str = DEFAULT_RELEASES_FOOTER
+    changes_intro: str = DEFAULT_CHANGES_INTRO
+    changes_by_pr: dict[int, dict[str, str]] = field(default_factory=dict)
+    changes_order: list[int] = field(default_factory=list)
+    open_issues_prose: str = ""
+    open_issues_had_table: bool = False
+    open_issues_by_num: dict[int, dict[str, str]] = field(default_factory=dict)
+    extra_sections: list[tuple[str, str]] = field(default_factory=list)
+
+
+# --- Markdown helpers -------------------------------------------------------
 
 
 def parse_version(tag: str) -> tuple[int, int, int, int, str]:
-    """Return a sortable SemVer key (pre-releases sort before final releases)."""
+    """Sortable SemVer key; pre-releases sort before the final release."""
     match = SEMVER_RE.match(tag.strip())
     if not match:
         return (-1, -1, -1, 0, tag)
@@ -76,7 +90,7 @@ def parse_version(tag: str) -> tuple[int, int, int, int, str]:
 
 
 def split_md_row(line: str) -> list[str]:
-    """Split a markdown table row into trimmed cells, honoring escaped pipes."""
+    """Split a table row into trimmed cells, keeping escaped pipes."""
     text = line.strip()
     if text.startswith("|"):
         text = text[1:]
@@ -102,17 +116,23 @@ def split_md_row(line: str) -> list[str]:
     return cells
 
 
+def md_row(cells: list[str]) -> str:
+    """Join cells back into a table row."""
+    return "| " + " | ".join(cells) + " |"
+
+
 def sanitize_cell(text: str) -> str:
-    """Collapse newlines/spaces and escape unescaped pipes for markdown table cells."""
+    """Collapse whitespace and escape bare pipes for a table cell."""
     collapsed = " ".join(text.split())
     return re.sub(r"(?<!\\)\|", r"\\|", collapsed)
 
 
 def extract_first_number(cell: str) -> int | None:
+    """First #N in a cell (link form preferred)."""
     match = PR_LINK_NUM_RE.search(cell)
     if match:
         return int(match.group(1))
-    num_match = re.search(r"#(\d+)", cell)
+    num_match = HASH_NUM_RE.search(cell)
     return int(num_match.group(1)) if num_match else None
 
 
@@ -120,204 +140,164 @@ def is_separator_row(cells: list[str]) -> bool:
     return bool(cells) and all(re.fullmatch(r":?-{3,}:?", c) for c in cells)
 
 
-def parse_table(lines: list[str]) -> tuple[list[list[str]], list[str]]:
-    """Parse the first markdown table in lines and return (data_rows, trailing_lines)."""
+def parse_table(lines: list[str]) -> tuple[list[str], list[list[str]], list[str]]:
+    """Split section lines into (text before table, data rows, text after)."""
+    before: list[str] = []
     rows: list[list[str]] = []
-    trailing: list[str] = []
-    in_table = False
-    finished_table = False
-
+    after: list[str] = []
+    state = "before"
     for line in lines:
-        stripped = line.strip()
-        if not finished_table and stripped.startswith("|"):
-            in_table = True
-            cells = split_md_row(stripped)
+        is_row = line.strip().startswith("|")
+        if state == "before" and is_row:
+            state = "table"
+        elif state == "table" and not is_row:
+            state = "after"
+        if state == "before":
+            before.append(line)
+        elif state == "table":
+            cells = split_md_row(line)
             if not is_separator_row(cells):
                 rows.append(cells)
-        elif in_table:
-            finished_table = True
-            trailing.append(line)
-        elif finished_table:
-            trailing.append(line)
-
-    # First parsed row is header if present
-    data_rows = rows[1:] if len(rows) > 1 else []
-    return data_rows, trailing
+        else:
+            after.append(line)
+    return before, rows[1:], after  # rows[0] is the header
 
 
-def parse_existing_changes(path: Path) -> ParsedChanges:
-    """Parse an existing CHANGES.md to preserve preamble and curated notes."""
-    if not path.exists():
-        return ParsedChanges(
-            preamble=DEFAULT_PREAMBLE.rstrip("\n"),
-            active_rows=[],
-            releases_rows=[],
-            releases_footer=DEFAULT_RELEASES_FOOTER,
-            changes_by_pr={},
-            open_issues_prose=DEFAULT_OPEN_ISSUES_PROSE,
-            open_issues_by_num={},
-        )
+def first_word(text: str) -> str:
+    match = re.match(r"\s*([A-Za-z]+)", text)
+    return match.group(1).lower() if match else ""
 
-    content = path.read_text(encoding="utf-8")
-    lines = content.splitlines()
 
+# --- Parse the existing file -----------------------------------------------
+
+
+def parse_changes_text(content: str) -> ParsedChanges:
+    """Parse CHANGES.md text, keeping everything curated."""
+    parsed = ParsedChanges()
     sections: dict[str, list[str]] = {}
+    order: list[str] = []
     preamble_lines: list[str] = []
-    current_section: str | None = None
-
-    for line in lines:
+    current: str | None = None
+    for line in content.splitlines():
         if line.startswith("## "):
-            current_section = line[3:].strip()
-            sections[current_section] = []
-        elif current_section is None:
+            current = line[3:].strip()
+            sections[current] = []
+            order.append(current)
+        elif current is None:
             preamble_lines.append(line)
         else:
-            sections[current_section].append(line)
+            sections[current].append(line)
 
-    preamble = "\n".join(preamble_lines).strip() or DEFAULT_PREAMBLE.rstrip("\n")
+    parsed.preamble = "\n".join(preamble_lines).strip() or parsed.preamble
 
-    active_rows, _ = parse_table(sections.get("Active version", []))
+    # Active version: raw rows (curated descriptors and extra rows).
+    _, parsed.active_rows, _ = parse_table(sections.get(SEC_ACTIVE, []))
 
-    releases_rows, releases_trailing = parse_table(sections.get("Releases", []))
-    releases_footer = "\n".join(releases_trailing).strip() or DEFAULT_RELEASES_FOOTER
+    # Releases: only the footer is curated.
+    _, _, rel_after = parse_table(sections.get(SEC_RELEASES, []))
+    parsed.releases_footer = "\n".join(rel_after).strip() or DEFAULT_RELEASES_FOOTER
 
-    changes_rows, _ = parse_table(sections.get("Changes (newest first)", []))
-    changes_by_pr: dict[int, dict[str, str]] = {}
-    for row in changes_rows:
+    # Changes: intro prose, rows by PR number, row order.
+    ch_before, ch_rows, _ = parse_table(sections.get(SEC_CHANGES, []))
+    parsed.changes_intro = "\n".join(ch_before).strip() or DEFAULT_CHANGES_INTRO
+    for row in ch_rows:
         if len(row) < 7:
             continue
         pr_num = extract_first_number(row[4])
-        if pr_num is None:
+        if pr_num is None or pr_num in parsed.changes_by_pr:
             continue
-        changes_by_pr[pr_num] = {
-            "date": row[0],
-            "release": row[1],
-            "branch": row[2],
-            "issue": row[3],
-            "pr": row[4],
-            "status": row[5],
-            "summary": row[6],
-        }
+        parsed.changes_order.append(pr_num)
+        parsed.changes_by_pr[pr_num] = dict(
+            zip(("date", "release", "branch", "issue", "pr", "status", "summary"), row)
+        )
 
-    open_section = sections.get("Open issues", [])
-    prose_lines: list[str] = []
-    for line in open_section:
-        if line.strip().startswith("|"):
-            break
-        prose_lines.append(line)
-    open_issues_prose = "\n".join(prose_lines).strip() or DEFAULT_OPEN_ISSUES_PROSE
-
-    open_rows, _ = parse_table(open_section)
-    open_issues_by_num: dict[int, dict[str, str]] = {}
-    for row in open_rows:
+    # Open issues: intro prose and curated depends/planned cells.
+    op_lines = sections.get(SEC_OPEN, [])
+    op_before, op_rows, op_after = parse_table(op_lines)
+    parsed.open_issues_had_table = any(line.strip().startswith("|") for line in op_lines)
+    prose = op_before if parsed.open_issues_had_table else op_before + op_after
+    parsed.open_issues_prose = "\n".join(prose).strip()
+    for row in op_rows:
         if len(row) < 4:
             continue
-        issue_num = extract_first_number(row[0])
-        if issue_num is None:
+        num = extract_first_number(row[0])
+        if num is None:
             continue
-        open_issues_by_num[issue_num] = {
+        parsed.open_issues_by_num[num] = {
             "title": row[1],
             "depends_on": row[2],
             "planned_version": row[3],
         }
 
-    return ParsedChanges(
-        preamble=preamble,
-        active_rows=active_rows,
-        releases_rows=releases_rows,
-        releases_footer=releases_footer,
-        changes_by_pr=changes_by_pr,
-        open_issues_prose=open_issues_prose,
-        open_issues_by_num=open_issues_by_num,
-    )
+    # Unknown sections are kept verbatim at the end.
+    for name in order:
+        if name not in KNOWN_SECTIONS:
+            parsed.extra_sections.append((name, "\n".join(sections[name]).strip()))
+    return parsed
+
+
+def parse_existing_changes(path: Path) -> ParsedChanges:
+    """Parse CHANGES.md from disk (defaults if missing)."""
+    if not path.exists():
+        return ParsedChanges(open_issues_prose=NONE_OPEN)
+    return parse_changes_text(path.read_text(encoding="utf-8"))
+
+
+# --- GitHub and git data ----------------------------------------------------
 
 
 def run_cmd(args: list[str], cwd: Path | None = None, check: bool = True) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        args,
-        cwd=str(cwd) if cwd else None,
-        text=True,
-        capture_output=True,
-        check=check,
+        args, cwd=str(cwd) if cwd else None, text=True, capture_output=True, check=check
     )
 
 
 def detect_repo(repo_root: Path) -> str:
+    """owner/repo from GITHUB_REPOSITORY or the origin remote."""
     env_repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
     if env_repo:
         return env_repo
     res = run_cmd(["git", "remote", "get-url", "origin"], cwd=repo_root, check=False)
     if res.returncode == 0:
-        url = res.stdout.strip()
-        match = re.search(r"github\.com[:/]([^/]+/[^/.]+?)(?:\.git)?$", url)
+        match = re.search(r"github\.com[:/]([^/]+/[^/.]+?)(?:\.git)?$", res.stdout.strip())
         if match:
             return match.group(1)
     return "stanuke/CS36-Class"
 
 
 def fetch_github_data(repo: str, repo_root: Path) -> dict[str, Any]:
+    """Read-only gh calls: all PRs, issues and releases."""
     prs_json = run_cmd(
-        [
-            "gh",
-            "pr",
-            "list",
-            "--repo",
-            repo,
-            "--state",
-            "all",
-            "--limit",
-            "500",
-            "--json",
-            "number,title,state,headRefName,baseRefName,createdAt,mergedAt,closedAt,url,body,mergeCommit",
-        ],
+        ["gh", "pr", "list", "--repo", repo, "--state", "all", "--limit", "500", "--json",
+         "number,title,state,headRefName,baseRefName,createdAt,mergedAt,closedAt,url,body,mergeCommit"],
         cwd=repo_root,
     ).stdout
     issues_json = run_cmd(
-        [
-            "gh",
-            "issue",
-            "list",
-            "--repo",
-            repo,
-            "--state",
-            "all",
-            "--limit",
-            "500",
-            "--json",
-            "number,title,state,createdAt,closedAt,url,body",
-        ],
+        ["gh", "issue", "list", "--repo", repo, "--state", "all", "--limit", "500", "--json",
+         "number,title,state,createdAt,closedAt,url,body"],
         cwd=repo_root,
     ).stdout
     releases_json = run_cmd(
-        ["gh", "api", f"repos/{repo}/releases", "--paginate"],
-        cwd=repo_root,
+        ["gh", "api", f"repos/{repo}/releases", "--paginate", "--jq", ".[]"], cwd=repo_root
     ).stdout
-    return {
-        "prs": json.loads(prs_json),
-        "issues": json.loads(issues_json),
-        "releases": json.loads(releases_json),
-    }
+    releases = [json.loads(line) for line in releases_json.splitlines() if line.strip()]
+    return {"prs": json.loads(prs_json), "issues": json.loads(issues_json), "releases": releases}
 
 
 def list_version_folders(case_study_dir: Path) -> list[str]:
+    """vX.Y.Z folder names, oldest first."""
     if not case_study_dir.is_dir():
         return []
-    versions = [
-        p.name
-        for p in case_study_dir.iterdir()
-        if p.is_dir() and SEMVER_RE.match(p.name)
-    ]
+    versions = [p.name for p in case_study_dir.iterdir() if p.is_dir() and SEMVER_RE.match(p.name)]
     return sorted(versions, key=parse_version)
 
 
 def resolve_release_commit(release: dict[str, Any], repo_root: Path) -> str | None:
+    """Commit a release tag points at (local tag first)."""
     tag = release.get("tag_name", "")
     if tag:
-        res = run_cmd(
-            ["git", "rev-parse", "--verify", f"refs/tags/{tag}^{{commit}}"],
-            cwd=repo_root,
-            check=False,
-        )
+        res = run_cmd(["git", "rev-parse", "--verify", f"refs/tags/{tag}^{{commit}}"],
+                      cwd=repo_root, check=False)
         if res.returncode == 0:
             return res.stdout.strip()
     target = release.get("target_commitish", "")
@@ -327,11 +307,8 @@ def resolve_release_commit(release: dict[str, Any], repo_root: Path) -> str | No
 
 
 def is_git_ancestor(ancestor: str, descendant: str, repo_root: Path) -> bool | None:
-    res = run_cmd(
-        ["git", "merge-base", "--is-ancestor", ancestor, descendant],
-        cwd=repo_root,
-        check=False,
-    )
+    res = run_cmd(["git", "merge-base", "--is-ancestor", ancestor, descendant],
+                  cwd=repo_root, check=False)
     if res.returncode == 0:
         return True
     if res.returncode == 1:
@@ -345,18 +322,15 @@ def map_prs_to_releases(
     repo_root: Path | None,
     explicit_map: dict[str, str] | None = None,
 ) -> dict[int, str]:
-    """Map each merged PR number to the first release tag that contains it."""
+    """Each merged PR -> first release containing it (git ancestry, else time)."""
     if explicit_map is not None:
         return {int(k): v for k, v in explicit_map.items()}
 
     ordered_releases = sorted(
         [r for r in releases if not r.get("draft")],
-        key=lambda r: (
-            r.get("published_at") or r.get("created_at") or "",
-            parse_version(r.get("tag_name", "")),
-        ),
+        key=lambda r: (r.get("published_at") or r.get("created_at") or "",
+                       parse_version(r.get("tag_name", ""))),
     )
-
     release_commits: dict[str, str | None] = {}
     if repo_root is not None and (repo_root / ".git").exists():
         for rel in ordered_releases:
@@ -366,37 +340,34 @@ def map_prs_to_releases(
     for pr in prs:
         if pr.get("state") != "MERGED":
             continue
-        pr_num = int(pr["number"])
         merge_oid = (pr.get("mergeCommit") or {}).get("oid")
         merged_at = pr.get("mergedAt") or ""
-
-        matched_tag: str | None = None
         for rel in ordered_releases:
             tag = rel["tag_name"]
             rel_commit = release_commits.get(tag)
             if repo_root is not None and merge_oid and rel_commit:
                 anc = is_git_ancestor(merge_oid, rel_commit, repo_root)
                 if anc is True:
-                    matched_tag = tag
+                    pr_to_release[int(pr["number"])] = tag
                     break
                 if anc is False:
                     continue
-            # Timestamp fallback if git objects/tags are unavailable locally
             rel_time = rel.get("published_at") or rel.get("created_at") or ""
             if merged_at and rel_time and merged_at <= rel_time:
-                matched_tag = tag
+                pr_to_release[int(pr["number"])] = tag
                 break
-
-        if matched_tag:
-            pr_to_release[pr_num] = matched_tag
-
     return pr_to_release
 
 
-def detect_pr_issue_numbers(
-    pr: dict[str, Any], issues_by_num: dict[int, dict[str, Any]]
-) -> list[int]:
-    """Infer issue number(s) linked to a PR from body, branch, and title."""
+# --- Per-PR / per-issue facts ----------------------------------------------
+
+
+def is_bot_pr(pr: dict[str, Any]) -> bool:
+    return (pr.get("headRefName") or "").startswith(BOT_BRANCH_PREFIX)
+
+
+def detect_pr_issue_numbers(pr: dict[str, Any], issues_by_num: dict[int, dict[str, Any]]) -> list[int]:
+    """Issues a PR closes: body/title keywords, then branch name, then title tag."""
     pr_num = int(pr["number"])
     body = pr.get("body") or ""
     title = pr.get("title") or ""
@@ -424,30 +395,24 @@ def detect_pr_issue_numbers(
     return found
 
 
-def format_issue_cell(
-    pr: dict[str, Any],
-    existing_row: dict[str, str] | None,
-    issues_by_num: dict[int, dict[str, Any]],
-    repo: str,
-) -> str:
+def format_issue_cell(pr: dict[str, Any], existing_row: dict[str, str] | None,
+                      issues_by_num: dict[int, dict[str, Any]], repo: str) -> str:
+    """Curated issue cell if set, else linked issues, else 'none'."""
     existing_issue = (existing_row or {}).get("issue", "").strip()
     if existing_issue and existing_issue not in {"none", "—"}:
         return existing_issue
     nums = detect_pr_issue_numbers(pr, issues_by_num)
     if not nums:
         return existing_issue or "none"
-    links = []
-    for num in nums:
-        url = (issues_by_num[num].get("url") or f"https://github.com/{repo}/issues/{num}")
-        links.append(f"[#{num}]({url})")
-    return ", ".join(links)
+    return ", ".join(
+        f"[#{n}]({issues_by_num[n].get('url') or f'https://github.com/{repo}/issues/{n}'})"
+        for n in nums
+    )
 
 
 def extract_version_from_text(text: str) -> str | None:
     matches = [m.group(1) for m in SEMVER_SEARCH_RE.finditer(text)]
-    if not matches:
-        return None
-    return max(matches, key=parse_version)
+    return max(matches, key=parse_version) if matches else None
 
 
 def detect_open_pr_planned_version(
@@ -457,24 +422,21 @@ def detect_open_pr_planned_version(
     issues_by_num: dict[int, dict[str, Any]],
     existing_open_issues: dict[int, dict[str, str]],
 ) -> str | None:
-    """Return target version if an open PR introduces a newer version than main."""
+    """Version an open PR will add, if newer than main's newest folder."""
     candidates: list[str] = []
     for text in (pr.get("title") or "", pr.get("headRefName") or ""):
         ver = extract_version_from_text(text)
         if ver:
             candidates.append(ver)
-
     if existing_row:
         ver = extract_version_from_text(existing_row.get("release", ""))
         if ver:
             candidates.append(ver)
-
     for issue_num in detect_pr_issue_numbers(pr, issues_by_num):
-        planned = existing_open_issues.get(issue_num, {}).get("planned_version", "")
-        ver = extract_version_from_text(planned)
+        ver = extract_version_from_text(
+            existing_open_issues.get(issue_num, {}).get("planned_version", ""))
         if ver:
             candidates.append(ver)
-
     if not candidates:
         return None
     best = max(candidates, key=parse_version)
@@ -483,43 +445,28 @@ def detect_open_pr_planned_version(
     return best
 
 
-def find_pr_for_version(
-    version: str,
-    prs: list[dict[str, Any]],
-    releases: list[dict[str, Any]],
-    pr_to_release: dict[int, str],
-) -> dict[str, Any] | None:
-    """Find the merged PR that corresponds to a released/current version folder."""
-    release_commit = None
-    for rel in releases:
-        if rel.get("tag_name") == version:
-            release_commit = rel.get("target_commitish")
-            break
-
+def find_pr_for_version(version: str, prs: list[dict[str, Any]], releases: list[dict[str, Any]],
+                        pr_to_release: dict[int, str]) -> dict[str, Any] | None:
+    """Merged PR that brought a version folder to main."""
+    release_commit = next(
+        (r.get("target_commitish") for r in releases if r.get("tag_name") == version), None)
     merged_prs = [p for p in prs if p.get("state") == "MERGED"]
     if release_commit:
         for pr in merged_prs:
             if (pr.get("mergeCommit") or {}).get("oid") == release_commit:
                 return pr
-
     for pr in sorted(merged_prs, key=lambda p: int(p["number"]), reverse=True):
-        title = pr.get("title") or ""
-        if SEMVER_SEARCH_RE.search(title) and extract_version_from_text(title) == version:
+        if extract_version_from_text(pr.get("title") or "") == version:
             return pr
-
-    in_release = [
-        pr for pr in merged_prs if pr_to_release.get(int(pr["number"])) == version
-    ]
-    if in_release:
-        return max(in_release, key=lambda p: int(p["number"]))
-    return None
+    in_release = [p for p in merged_prs if pr_to_release.get(int(p["number"])) == version]
+    return max(in_release, key=lambda p: int(p["number"])) if in_release else None
 
 
 def summarize_pr(pr: dict[str, Any], existing_row: dict[str, str] | None) -> str:
+    """Curated summary if any; new rows get the title minus a trailing (#N)."""
     if existing_row and existing_row.get("summary"):
         return existing_row["summary"]
     title = pr.get("title") or ""
-    # Strip trailing "(#123)" if PR title already ends with an issue tag
     cleaned = re.sub(r"\s*\(#\d+\)\s*$", "", title).strip() or title
     if len(cleaned) > 140:
         cleaned = cleaned[:137].rstrip() + "..."
@@ -527,23 +474,20 @@ def summarize_pr(pr: dict[str, Any], existing_row: dict[str, str] | None) -> str
 
 
 def infer_depends_on(issue: dict[str, Any]) -> str:
-    body = issue.get("body") or ""
-    match = DEPENDS_RE.search(body)
+    match = DEPENDS_RE.search(issue.get("body") or "")
     return match.group(1) if match else "—"
 
 
 def infer_planned_version(issue: dict[str, Any]) -> str:
-    body = issue.get("body") or ""
-    match = PLANNED_VER_RE.search(body)
+    match = PLANNED_VER_RE.search(issue.get("body") or "")
     if not match:
         return "—"
     token = match.group(1)
-    if token.upper() in {"MAJOR", "MINOR", "PATCH"}:
-        return f"next {token.upper()}"
-    return token
+    return f"next {token.upper()}" if token.upper() in {"MAJOR", "MINOR", "PATCH"} else token
 
 
 def pr_event_timestamp(pr: dict[str, Any]) -> str:
+    """Merge/close time, or open time for open PRs."""
     state = pr.get("state")
     if state == "MERGED":
         return pr.get("mergedAt") or pr.get("closedAt") or pr.get("createdAt") or ""
@@ -553,142 +497,122 @@ def pr_event_timestamp(pr: dict[str, Any]) -> str:
 
 
 def pr_status_label(pr: dict[str, Any]) -> str:
-    state = pr.get("state")
-    if state == "MERGED":
-        return "merged"
-    if state == "OPEN":
-        return "open"
-    return "closed unmerged"
+    return {"MERGED": "merged", "OPEN": "open"}.get(pr.get("state"), "closed unmerged")
 
 
-def generate_changes_md(
-    parsed: ParsedChanges,
-    data: dict[str, Any],
-    repo: str,
-    version_folders: list[str],
-    repo_root: Path | None,
-) -> str:
-    prs: list[dict[str, Any]] = data.get("prs", [])
-    issues: list[dict[str, Any]] = data.get("issues", [])
-    releases: list[dict[str, Any]] = [
-        r for r in data.get("releases", []) if not r.get("draft")
-    ]
-    explicit_map: dict[str, str] | None = data.get("pr_release_map")
+def keep_status(existing: str, computed: str) -> str:
+    """Keep a curated status note (e.g. 'open (awaiting review)') if still true."""
+    if existing and first_word(existing) == first_word(computed):
+        return existing
+    return computed
 
-    issues_by_num: dict[int, dict[str, Any]] = {int(i["number"]): i for i in issues}
-    pr_to_release = map_prs_to_releases(prs, releases, repo_root, explicit_map)
 
-    newest_main_ver = version_folders[-1] if version_folders else None
+def issue_nums_in(text: str) -> set[int]:
+    return {int(m.group(1)) for m in HASH_NUM_RE.finditer(text)}
 
-    # 1. Active version
-    open_prs = [p for p in prs if p.get("state") == "OPEN"]
+
+# --- Section builders -------------------------------------------------------
+
+
+def build_active_rows(parsed: ParsedChanges, prs: list[dict[str, Any]], releases: list[dict[str, Any]],
+                      issues_by_num: dict[int, dict[str, Any]], pr_to_release: dict[int, str],
+                      newest_main_ver: str | None, repo: str) -> list[str]:
+    """Active version: regenerate the first row only when its facts change."""
+    # Facts: (version, PR, open/merged) plus a generated row.
     in_progress: list[tuple[str, dict[str, Any]]] = []
-    for pr in open_prs:
-        pr_num = int(pr["number"])
+    for pr in prs:
+        if pr.get("state") != "OPEN":
+            continue
         planned = detect_open_pr_planned_version(
-            pr,
-            newest_main_ver,
-            parsed.changes_by_pr.get(pr_num),
-            issues_by_num,
-            parsed.open_issues_by_num,
-        )
+            pr, newest_main_ver, parsed.changes_by_pr.get(int(pr["number"])),
+            issues_by_num, parsed.open_issues_by_num)
         if planned:
             in_progress.append((planned, pr))
 
-    active_rows_md: list[str] = []
     if in_progress:
-        in_progress.sort(key=lambda item: (parse_version(item[0]), int(item[1]["number"])), reverse=True)
+        in_progress.sort(key=lambda it: (parse_version(it[0]), int(it[1]["number"])), reverse=True)
         ver, pr = in_progress[0]
-        pr_num = int(pr["number"])
-        issue_cell = format_issue_cell(
-            pr, parsed.changes_by_pr.get(pr_num), issues_by_num, repo
-        )
-        if issue_cell == "none":
-            issue_cell = "—"
-        ver_note = (
-            f"**{ver}** (in progress; newest folder on `main` is `{newest_main_ver}`)"
-            if newest_main_ver
-            else f"**{ver}** (in progress)"
-        )
-        active_rows_md.append(
-            f"| {ver_note} | {issue_cell} | `{pr['headRefName']}` | "
-            f"[#{pr_num}]({pr['url']}) (open) |"
-        )
+        note = (f"**{ver}** (in progress; newest folder on `main` is `{newest_main_ver}`)"
+                if newest_main_ver else f"**{ver}** (in progress)")
+        state = "open"
     elif newest_main_ver:
-        ver_pr = find_pr_for_version(newest_main_ver, prs, releases, pr_to_release)
-        if ver_pr:
-            pr_num = int(ver_pr["number"])
-            issue_cell = format_issue_cell(
-                ver_pr, parsed.changes_by_pr.get(pr_num), issues_by_num, repo
-            )
-            if issue_cell == "none":
-                issue_cell = "—"
-            active_rows_md.append(
-                f"| **{newest_main_ver}** (current on `main`) | {issue_cell} | "
-                f"`{ver_pr['headRefName']}` | [#{pr_num}]({ver_pr['url']}) (merged) |"
-            )
-        else:
-            active_rows_md.append(
-                f"| **{newest_main_ver}** (current on `main`) | — | `main` | — |"
-            )
+        ver, pr = newest_main_ver, find_pr_for_version(newest_main_ver, prs, releases, pr_to_release)
+        note = f"**{ver}** (newest folder on `main`)"
+        state = "merged"
     else:
-        active_rows_md.append("| _none_ | — | `main` | — |")
+        return ["| _none_ | — | `main` | — |"]
 
-    # 2. Releases
-    prs_by_release: dict[str, list[dict[str, Any]]] = {}
+    if pr:
+        num = int(pr["number"])
+        issue_cell = format_issue_cell(pr, parsed.changes_by_pr.get(num), issues_by_num, repo)
+        generated = [note, "—" if issue_cell == "none" else issue_cell,
+                     f"`{pr['headRefName']}`", f"[#{num}]({pr['url']}) ({state})"]
+        key: tuple[str | None, int | None, str] = (ver, num, state)
+    else:
+        generated = [note, "—", "`main`", "—"]
+        key = (ver, None, state)
+
+    # Same facts as the existing first row: keep the curated rows untouched.
+    if parsed.active_rows:
+        first = parsed.active_rows[0] + ["", "", "", ""]
+        old_key = (extract_version_from_text(first[0]), extract_first_number(first[3]),
+                   "open" if "(open)" in first[3] else "merged")
+        if old_key == key:
+            return [md_row(r) for r in parsed.active_rows]
+
+    # Facts changed: new first row; keep extra rows still valid (no closed issue, newer version).
+    rows = [md_row(generated)]
+    for extra in parsed.active_rows[1:]:
+        if any(issues_by_num.get(n, {}).get("state") == "CLOSED" for n in issue_nums_in(" ".join(extra))):
+            continue
+        extra_ver = extract_version_from_text(extra[0]) if extra else None
+        if extra_ver and parse_version(extra_ver) <= parse_version(ver):
+            continue
+        rows.append(md_row(extra))
+    return rows
+
+
+def build_release_rows(releases: list[dict[str, Any]], prs: list[dict[str, Any]],
+                       pr_to_release: dict[int, str], repo: str) -> list[str]:
+    """Releases: newest first, with the PRs each one contains."""
     prs_by_num = {int(p["number"]): p for p in prs}
-    for pr_num, tag in pr_to_release.items():
-        if pr_num in prs_by_num:
-            prs_by_release.setdefault(tag, []).append(prs_by_num[pr_num])
-
-    sorted_releases = sorted(
-        releases,
-        key=lambda r: (
-            parse_version(r.get("tag_name", "")),
-            r.get("published_at") or r.get("created_at") or "",
-        ),
-        reverse=True,
-    )
-    release_rows_md: list[str] = []
-    for rel in sorted_releases:
+    by_release: dict[str, list[dict[str, Any]]] = {}
+    for num, tag in pr_to_release.items():
+        if num in prs_by_num:
+            by_release.setdefault(tag, []).append(prs_by_num[num])
+    rows: list[str] = []
+    for rel in sorted(releases, key=lambda r: (parse_version(r.get("tag_name", "")),
+                                                r.get("published_at") or r.get("created_at") or ""),
+                      reverse=True):
         tag = rel["tag_name"]
-        ver_label = f"{tag} (pre-release)" if rel.get("prerelease") else tag
-        rel_url = rel.get("html_url") or f"https://github.com/{repo}/releases/tag/{tag}"
-        date_str = (rel.get("published_at") or rel.get("created_at") or "")[:10]
-        rel_prs = sorted(prs_by_release.get(tag, []), key=lambda p: int(p["number"]))
-        if rel_prs:
-            pr_links = ", ".join(f"[#{p['number']}]({p['url']})" for p in rel_prs)
-        else:
-            pr_links = "—"
-        release_rows_md.append(
-            f"| {ver_label} | [{tag}]({rel_url}) | {date_str} | {pr_links} |"
-        )
-    if not release_rows_md:
-        release_rows_md.append("| — | _None_ | — | — |")
+        label = f"{tag} (pre-release)" if rel.get("prerelease") else tag
+        url = rel.get("html_url") or f"https://github.com/{repo}/releases/tag/{tag}"
+        date = (rel.get("published_at") or rel.get("created_at") or "")[:10]
+        rel_prs = sorted(by_release.get(tag, []), key=lambda p: int(p["number"]))
+        links = ", ".join(f"[#{p['number']}]({p['url']})" for p in rel_prs) or "—"
+        rows.append(f"| {label} | [{tag}]({url}) | {date} | {links} |")
+    return rows or ["| — | _None_ | — | — |"]
 
-    # 3. Changes (newest first)
-    sorted_prs = sorted(
-        prs,
-        key=lambda p: (pr_event_timestamp(p), int(p["number"])),
-        reverse=True,
-    )
-    change_rows_md: list[str] = []
-    for pr in sorted_prs:
-        pr_num = int(pr["number"])
-        existing = parsed.changes_by_pr.get(pr_num)
-        date_str = pr_event_timestamp(pr)[:10]
+
+def build_change_rows(parsed: ParsedChanges, prs: list[dict[str, Any]],
+                      issues_by_num: dict[int, dict[str, Any]], pr_to_release: dict[int, str],
+                      newest_main_ver: str | None, repo: str) -> list[str]:
+    """Changes table: unchanged rows keep their place; new/changed rows go on top of their date."""
+    order_index = {n: i for i, n in enumerate(parsed.changes_order)}
+    fresh: list[tuple[str, str, int, str]] = []   # (date, timestamp, number, row)
+    kept: list[tuple[str, int, str]] = []         # (date, old index, row)
+    for pr in prs:
+        num = int(pr["number"])
+        existing = parsed.changes_by_pr.get(num)
+        date = pr_event_timestamp(pr)[:10]
         state = pr.get("state")
 
+        # Release cell: release containing it, or "vX (on merge)" for open version PRs.
         if state == "MERGED":
-            rel_cell = pr_to_release.get(pr_num, "—")
+            rel_cell = pr_to_release.get(num, "—")
         elif state == "OPEN":
             planned = detect_open_pr_planned_version(
-                pr,
-                newest_main_ver,
-                existing,
-                issues_by_num,
-                parsed.open_issues_by_num,
-            )
+                pr, newest_main_ver, existing, issues_by_num, parsed.open_issues_by_num)
             if planned:
                 rel_cell = f"{planned} (on merge)"
             elif existing and "(on merge)" in existing.get("release", ""):
@@ -698,129 +622,111 @@ def generate_changes_md(
         else:
             rel_cell = "—"
 
-        issue_cell = format_issue_cell(pr, existing, issues_by_num, repo)
-        status_cell = pr_status_label(pr)
-        summary_cell = summarize_pr(pr, existing)
-        change_rows_md.append(
-            f"| {date_str} | {rel_cell} | `{pr['headRefName']}` | {issue_cell} | "
-            f"[#{pr_num}]({pr['url']}) | {status_cell} | {summary_cell} |"
-        )
+        computed_status = pr_status_label(pr)
+        status = keep_status((existing or {}).get("status", ""), computed_status)
+        row = (f"| {date} | {rel_cell} | `{pr['headRefName']}` | "
+               f"{format_issue_cell(pr, existing, issues_by_num, repo)} | "
+               f"[#{num}]({pr['url']}) | {status} | {summarize_pr(pr, existing)} |")
 
-    # 4. Open issues
-    prose_issue_nums = {
-        int(m.group(1)) for m in PR_LINK_NUM_RE.finditer(parsed.open_issues_prose)
-    }
-    open_issues = sorted(
-        [
-            i
-            for i in issues
-            if i.get("state") == "OPEN" and int(i["number"]) not in prose_issue_nums
-        ],
-        key=lambda i: int(i["number"]),
-    )
-    open_issue_rows_md: list[str] = []
+        unchanged = (existing is not None and num in order_index
+                     and existing.get("date") == date
+                     and first_word(existing.get("status", "")) == first_word(computed_status))
+        if unchanged:
+            kept.append((date, order_index[num], row))
+        else:
+            fresh.append((date, pr_event_timestamp(pr), num, row))
+
+    fresh.sort(key=lambda r: (r[1], r[2]), reverse=True)
+    kept.sort(key=lambda r: r[1])
+    rows = [(d, row) for d, _, _, row in fresh] + [(d, row) for d, _, row in kept]
+    rows.sort(key=lambda r: r[0], reverse=True)  # stable: ties keep fresh-then-old order
+    return [row for _, row in rows]
+
+
+def build_open_issues(parsed: ParsedChanges, issues: list[dict[str, Any]],
+                      issues_by_num: dict[int, dict[str, Any]]) -> list[str]:
+    """Open issues: 'None open.' or a one-line intro plus table; no stale prose."""
+    open_issues = sorted((i for i in issues if i.get("state") == "OPEN"), key=lambda i: int(i["number"]))
+    prose = parsed.open_issues_prose.strip()
+    if not open_issues:
+        # Keep a curated "None ..." note; otherwise the plain line.
+        if prose.startswith("None") and not parsed.open_issues_had_table:
+            return [prose]
+        return [NONE_OPEN]
+
+    names_closed = any(issues_by_num.get(n, {}).get("state") == "CLOSED" for n in issue_nums_in(prose))
+    intro = prose if (prose and parsed.open_issues_had_table and not names_closed) else GENERATED_OPEN_INTRO
+    lines = [intro, "", "| Issue | Title | Depends on | Planned version |", "|---|---|---|---|"]
     for issue in open_issues:
         num = int(issue["number"])
-        existing_issue = parsed.open_issues_by_num.get(num, {})
-        title = sanitize_cell(issue.get("title") or "")
-        depends_on = existing_issue.get("depends_on") or infer_depends_on(issue)
-        planned_ver = existing_issue.get("planned_version") or infer_planned_version(issue)
-        open_issue_rows_md.append(
-            f"| [#{num}]({issue['url']}) | {title} | {depends_on} | {planned_ver} |"
+        old = parsed.open_issues_by_num.get(num, {})
+        lines.append(
+            f"| [#{num}]({issue['url']}) | {sanitize_cell(issue.get('title') or '')} | "
+            f"{old.get('depends_on') or infer_depends_on(issue)} | "
+            f"{old.get('planned_version') or infer_planned_version(issue)} |"
         )
-    if not open_issue_rows_md:
-        open_issue_rows_md.append("| — | _None open_ | — | — |")
+    return lines
+
+
+def generate_changes_md(parsed: ParsedChanges, data: dict[str, Any], repo: str,
+                        version_folders: list[str], repo_root: Path | None) -> str:
+    """Build the whole file from parsed curated text plus GitHub data."""
+    prs = [p for p in data.get("prs", []) if not is_bot_pr(p)]
+    issues: list[dict[str, Any]] = data.get("issues", [])
+    releases = [r for r in data.get("releases", []) if not r.get("draft")]
+    issues_by_num = {int(i["number"]): i for i in issues}
+    pr_to_release = map_prs_to_releases(prs, releases, repo_root, data.get("pr_release_map"))
+    newest_main_ver = version_folders[-1] if version_folders else None
 
     parts = [
-        parsed.preamble.rstrip(),
+        parsed.preamble.rstrip(), "",
+        f"## {SEC_ACTIVE}", "",
+        "| Version | Issue | Branch | PR |", "|---|---|---|---|",
+        *build_active_rows(parsed, prs, releases, issues_by_num, pr_to_release, newest_main_ver, repo),
         "",
-        "## Active version",
+        f"## {SEC_RELEASES}", "",
+        "| Version | Release | Date | PRs in it |", "|---|---|---|---|",
+        *build_release_rows(releases, prs, pr_to_release, repo),
+        "", parsed.releases_footer.strip(), "",
+        f"## {SEC_CHANGES}", "",
+        parsed.changes_intro.strip(), "",
+        "| Date | Release | Branch | Issue | PR | Status | Summary |", "|---|---|---|---|---|---|---|",
+        *build_change_rows(parsed, prs, issues_by_num, pr_to_release, newest_main_ver, repo),
         "",
-        "| Version | Issue | Branch | PR |",
-        "|---|---|---|---|",
-        *active_rows_md,
-        "",
-        "## Releases",
-        "",
-        "| Version | Release | Date | PRs in it |",
-        "|---|---|---|---|",
-        *release_rows_md,
-        "",
-        parsed.releases_footer.strip(),
-        "",
-        "## Changes (newest first)",
-        "",
-        '"Release" is the release that contains the change; "—" means none.',
-        "",
-        "| Date | Release | Branch | Issue | PR | Status | Summary |",
-        "|---|---|---|---|---|---|---|",
-        *change_rows_md,
-        "",
-        "## Open issues",
-        "",
-        parsed.open_issues_prose.strip(),
-        "",
-        "| Issue | Title | Depends on | Planned version |",
-        "|---|---|---|---|",
-        *open_issue_rows_md,
+        f"## {SEC_OPEN}", "",
+        *build_open_issues(parsed, issues, issues_by_num),
         "",
     ]
+    for name, body in parsed.extra_sections:
+        parts += [f"## {name}", ""] + ([body, ""] if body else [])
     return "\n".join(parts)
 
 
+# --- CLI ----------------------------------------------------------------------
+
+
 def parse_args(argv: list[str]) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(
-        description="Regenerate CHANGES.md from GitHub PRs, issues, and releases."
-    )
-    parser.add_argument(
-        "--changes-file",
-        type=Path,
-        default=Path("CHANGES.md"),
-        help="Path to CHANGES.md (default: CHANGES.md)",
-    )
-    parser.add_argument(
-        "--case-study-dir",
-        type=Path,
-        default=Path("Assignments/Case-Study"),
-        help="Path to Case-Study folder containing v*/ directories",
-    )
-    parser.add_argument(
-        "--repo",
-        default="",
-        help="GitHub owner/repo (default: GITHUB_REPOSITORY or origin remote)",
-    )
-    parser.add_argument(
-        "--input-json",
-        type=Path,
-        default=None,
-        help="Read PR/issue/release JSON fixture instead of calling gh",
-    )
-    parser.add_argument(
-        "--dump-json",
-        type=Path,
-        default=None,
-        help="Write fetched GitHub JSON data to this path",
-    )
-    parser.add_argument(
-        "--dry-run",
-        action="store_true",
-        help="Print generated CHANGES.md to stdout without modifying disk",
-    )
-    parser.add_argument(
-        "--check",
-        action="store_true",
-        help="Exit with code 1 if CHANGES.md is out of date",
-    )
-    return parser.parse_args(argv)
+    p = argparse.ArgumentParser(description="Regenerate CHANGES.md from GitHub PRs, issues and releases.")
+    p.add_argument("--changes-file", type=Path, default=Path("CHANGES.md"), help="CHANGES.md path")
+    p.add_argument("--case-study-dir", type=Path, default=Path("Assignments/Case-Study"),
+                   help="folder holding the v*/ version folders")
+    p.add_argument("--repo", default="", help="owner/repo (default: GITHUB_REPOSITORY or origin)")
+    p.add_argument("--repo-root", type=Path, default=None,
+                   help="git checkout with release tags (default: folder of --changes-file)")
+    p.add_argument("--input-json", type=Path, default=None, help="use a JSON fixture instead of gh")
+    p.add_argument("--dump-json", type=Path, default=None, help="save fetched GitHub data here")
+    p.add_argument("--dry-run", action="store_true", help="print the result; write nothing")
+    p.add_argument("--check", action="store_true", help="exit 1 if CHANGES.md is out of date")
+    return p.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv if argv is not None else sys.argv[1:])
-    repo_root = args.changes_file.resolve().parent
+    repo_root = (args.repo_root or args.changes_file.resolve().parent).resolve()
     repo = args.repo.strip() or detect_repo(repo_root)
-
     parsed = parse_existing_changes(args.changes_file)
 
+    # Data: fixture (tests) or live read-only gh calls.
     if args.input_json is not None:
         data = json.loads(args.input_json.read_text(encoding="utf-8"))
         version_folders = data.get("version_folders")
@@ -831,27 +737,20 @@ def main(argv: list[str] | None = None) -> int:
         data = fetch_github_data(repo, repo_root)
         version_folders = list_version_folders(args.case_study_dir)
         git_root = repo_root
-
     if args.dump_json is not None:
         args.dump_json.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
     updated = generate_changes_md(parsed, data, repo, version_folders, git_root)
-
     if args.dry_run:
         sys.stdout.write(updated)
         return 0
 
-    current = (
-        args.changes_file.read_text(encoding="utf-8")
-        if args.changes_file.exists()
-        else ""
-    )
+    current = args.changes_file.read_text(encoding="utf-8") if args.changes_file.exists() else ""
     if args.check:
         if current != updated:
             print(f"{args.changes_file} is out of date.", file=sys.stderr)
             return 1
         return 0
-
     if current != updated:
         args.changes_file.write_text(updated, encoding="utf-8")
         print(f"Updated {args.changes_file}")

@@ -237,9 +237,11 @@ class UpdateChangesTests(unittest.TestCase):
             self.assertIn("| v5.1.0 | `feat/32-learnable-skills` | [#32](https://github.com/stanuke/CS36-Class/issues/32) | [#42](https://github.com/stanuke/CS36-Class/pull/42) | merged | Curated summary for skills |", updated)
             self.assertIn("| 2026-12-14 | — | `docs/notes` | none | [#41](https://github.com/stanuke/CS36-Class/pull/41) | closed unmerged | Curated notes summary |", updated)
 
-            # Closed #32 removed; #33 preserved; #36 skipped; new #44 added with escaped pipe
-            self.assertNotIn("| [#32](", updated.split("## Open issues")[1])
-            self.assertNotIn("| [#36](", updated.split("## Open issues")[1])
+            # Closed #32 removed; stale intro (names closed #31) replaced; #44 added with escaped pipe
+            open_section = updated.split("## Open issues")[1]
+            self.assertNotIn("| [#32](", open_section)
+            self.assertIn(uc.GENERATED_OPEN_INTRO, open_section)
+            self.assertNotIn("MAJOR for #31", open_section)
             self.assertIn(
                 "| [#33](https://github.com/stanuke/CS36-Class/issues/33) | "
                 "XP bar, levels and saved character profiles | #32 | v5.2.0 |",
@@ -296,11 +298,152 @@ class UpdateChangesTests(unittest.TestCase):
         }
         md = uc.generate_changes_md(parsed, data, "stanuke/CS36-Class", ["v5.2.0-chaos"], None)
         self.assertIn(
-            "| **v5.2.0-chaos** (current on `main`) | — | `feat/chaos` | [#50](https://github.com/stanuke/CS36-Class/pull/50) (merged) |",
+            "| **v5.2.0-chaos** (newest folder on `main`) | — | `feat/chaos` | [#50](https://github.com/stanuke/CS36-Class/pull/50) (merged) |",
             md,
         )
         self.assertIn("v5.2.0-chaos (pre-release)", md)
-        self.assertIn("| — | _None open_ | — | — |", md)
+        self.assertTrue(md.endswith("## Open issues\n\nNone open.\n"))
+
+
+# --- Curated-content rules (fixture mirrors the real v5.4.0 tracker) ---------
+
+URL = "https://github.com/stanuke/CS36-Class"
+
+CURATED = f"""\
+# CHANGES.md: work tracker
+
+Preamble.
+
+## Active version
+
+| Version | Issue | Branch | PR |
+|---|---|---|---|
+| **v5.4.0** (newest folder on `main`; released, Latest) | [#35]({URL}/issues/35) | `feat/35-gear-slots` | [#48]({URL}/pull/48) (merged) |
+| next version | none planned: no open issues; epic [#36]({URL}/issues/36) closed | — | — |
+
+## Releases
+
+| Version | Release | Date | PRs in it |
+|---|---|---|---|
+| v5.4.0 | [v5.4.0]({URL}/releases/tag/v5.4.0) | 2026-12-13 | [#48]({URL}/pull/48) |
+
+Versions before v3.0.0 have no release (see CHANGELOG.md).
+
+## Changes (newest first)
+
+Hand note about #50.
+
+"Release" is the release that contains the change; "—" means none.
+
+| Date | Release | Branch | Issue | PR | Status | Summary |
+|---|---|---|---|---|---|---|
+| 2026-12-13 | — | `ci/auto-changes-tracker` | none | [#44]({URL}/pull/44) | open (awaiting user review) | Curated #44 summary |
+| 2026-12-13 | v5.4.0 | `feat/35-gear-slots` | [#35]({URL}/issues/35) | [#48]({URL}/pull/48) | merged | Curated gear summary |
+| 2026-12-13 | — | `docs/changes-tracker` | none | [#38]({URL}/pull/38) | merged | Curated #38 |
+| 2026-12-13 | — | `feat/31-turn-based-combat` | none | [#39]({URL}/pull/39) | merged | Curated #39 |
+
+## Open issues
+
+None. Epic [#36]({URL}/issues/36) and its sub-issues are closed.
+
+## Notes
+
+Keep me.
+"""
+
+
+def pr(num, title, state, branch, at, body=""):
+    """Minimal gh-style PR record."""
+    return {
+        "number": num, "title": title, "state": state, "headRefName": branch,
+        "createdAt": at, "mergedAt": at if state == "MERGED" else None,
+        "closedAt": at if state != "OPEN" else None, "url": f"{URL}/pull/{num}", "body": body,
+    }
+
+
+def issue(num, state, title="t", body=""):
+    return {"number": num, "title": title, "state": state, "url": f"{URL}/issues/{num}", "body": body}
+
+
+def live_data(**extra):
+    data = {
+        "version_folders": ["v5.4.0"],
+        "pr_release_map": {"48": "v5.4.0"},
+        "releases": [{"tag_name": "v5.4.0", "published_at": "2026-12-13T23:40:00Z",
+                      "html_url": f"{URL}/releases/tag/v5.4.0"}],
+        "issues": [issue(35, "CLOSED"), issue(36, "CLOSED")],
+        "prs": [
+            pr(38, "Add tracker", "MERGED", "docs/changes-tracker", "2026-12-13T19:00:00Z"),  # listed above #39 on purpose
+            pr(39, "v5.0.0: combat", "MERGED", "feat/31-turn-based-combat", "2026-12-13T20:00:00Z"),
+            pr(44, "CI: automate tracker", "OPEN", "ci/auto-changes-tracker", "2026-12-13T10:00:00Z"),
+            pr(48, "v5.4.0: gear slots (#35)", "MERGED", "feat/35-gear-slots", "2026-12-13T23:39:00Z",
+               "Closes #35"),
+        ],
+    }
+    for key, value in extra.items():
+        data[key] = data[key] + value if isinstance(value, list) else value
+    return data
+
+
+def gen(text, data):
+    return uc.generate_changes_md(uc.parse_changes_text(text), data, "stanuke/CS36-Class",
+                                  data["version_folders"], None)
+
+
+class CuratedContentTests(unittest.TestCase):
+    def test_unchanged_facts_keep_curated_text_exactly(self) -> None:
+        self.assertEqual(gen(CURATED, live_data()), CURATED)
+
+    def test_new_pr_row_uses_title_without_issue_tag(self) -> None:
+        out = gen(CURATED, live_data(prs=[pr(50, "Credit agents (#12)", "MERGED", "docs/x",
+                                             "2026-12-14T01:00:00Z")]))
+        self.assertIn(f"| [#50]({URL}/pull/50) | merged | Credit agents |", out)
+        rows = [l for l in out.splitlines() if l.startswith("| 2026")]
+        self.assertIn("[#50]", rows[0])  # newest date on top
+        self.assertEqual(gen(out, live_data(prs=[pr(50, "Credit agents (#12)", "MERGED", "docs/x",
+                                                    "2026-12-14T01:00:00Z")])), out)
+
+    def test_status_note_dropped_only_when_state_changes(self) -> None:
+        data = live_data()
+        data["prs"][2] = pr(44, "CI: automate tracker", "MERGED", "ci/auto-changes-tracker",
+                            "2026-12-13T23:50:00Z")
+        out = gen(CURATED, data)
+        self.assertIn(f"| [#44]({URL}/pull/44) | merged | Curated #44 summary |", out)
+        self.assertNotIn("awaiting user review", out)
+
+    def test_bot_prs_are_excluded(self) -> None:
+        out = gen(CURATED, live_data(prs=[pr(60, "maintain(changes-tracker): x", "MERGED",
+                                             "maintain/changes-tracker", "2026-12-14T00:00:00Z")]),)
+        self.assertNotIn("[#60]", out)
+
+    def test_new_version_replaces_active_row_and_drops_stale_extra(self) -> None:
+        data = live_data(version_folders=["v5.4.0", "v5.5.0"])
+        data["prs"].append(pr(53, "v5.5.0: pets (#54)", "MERGED", "feat/54-pets", "2026-12-15T00:00:00Z",
+                              "Closes #54"))
+        data["issues"].append(issue(54, "CLOSED"))
+        out = gen(CURATED, data)
+        self.assertIn(f"| **v5.5.0** (newest folder on `main`) | [#54]({URL}/issues/54) | "
+                      f"`feat/54-pets` | [#53]({URL}/pull/53) (merged) |", out)
+        self.assertNotIn("next version", out)  # it names closed epic #36
+
+    def test_open_issues_table_with_generated_intro(self) -> None:
+        data = live_data(issues=[issue(70, "OPEN", "Pets", "Depends on #54. Planned version: v5.5.0")])
+        out = gen(CURATED, data)
+        section = out.split("## Open issues")[1]
+        self.assertIn(uc.GENERATED_OPEN_INTRO, section)
+        self.assertIn(f"| [#70]({URL}/issues/70) | Pets | #54 | v5.5.0 |", section)
+        self.assertNotIn("None.", section)
+        self.assertEqual(gen(out, data), out)  # idempotent
+
+    def test_all_closed_gives_none_open(self) -> None:
+        stale = CURATED.replace(
+            f"None. Epic [#36]({URL}/issues/36) and its sub-issues are closed.",
+            "Sub-issues of #36 (#31 is closed).\n\n| Issue | Title | Depends on | Planned version |\n"
+            f"|---|---|---|---|\n| [#35]({URL}/issues/35) | Gear | #33 | v5.4.0 |",
+        )
+        out = gen(stale, live_data())
+        self.assertIn("## Open issues\n\nNone open.\n\n## Notes", out)
+        self.assertEqual(gen(out, live_data()), out)
 
 
 if __name__ == "__main__":
