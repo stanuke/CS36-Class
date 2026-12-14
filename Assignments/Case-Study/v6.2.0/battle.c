@@ -19,37 +19,58 @@
 void mageInit(Mage *m)
 {
     printf("\n=== Create your Mage ===\n");
-    setName(m->mName, "Enter the mage's name (one word): ");
-    m->weight = MAGE_WEIGHT;
-    setAccuracy(&m->accuracy, m->weight);
-    setDodgeChance(&m->dodgeChance, m->weight);
-    setCritChance(&m->critChance, BASE_CRIT_CHANCE);
-    setCritDamage(&m->critDamage, BASE_CRIT_DAMAGE);
-    m->mHealth = mageInitHealth();
-    m->mMana = mageInitMana();
-    m->spellPower = mageInitSpellPower();
-    m->defence = mageInitDefense();
-    m->maxHealth = m->mHealth;
-    m->maxMana = m->mMana;
-    m->level = 1;
+    char name[MAX_LENGTH];
+    setName(name, "Enter the mage's name (one word): ");
+    int health = mageInitHealth();
+    int mana = mageInitMana();
+    int power = mageInitSpellPower();
+    int defence = mageInitDefense();
+    mageCreate(m, name, health, mana, power, defence);
     printf("\n");
 }
 
 void warriorInit(Warrior *w)
 {
     printf("\n=== Create your Warrior ===\n");
-    setName(w->wName, "Enter the warrior's name (one word): ");
+    char name[MAX_LENGTH];
+    setName(name, "Enter the warrior's name (one word): ");
+    int health = warriorInitHealth();
+    int attack = warriorInitAttack();
+    int defence = warriorInitDefense();
+    warriorCreate(w, name, health, attack, defence);
+    printf("\n");
+}
+
+void mageCreate(Mage *m, const char *name, int health, int mana, int power, int defence)
+{
+    snprintf(m->mName, sizeof m->mName, "%s", name);
+    m->weight = MAGE_WEIGHT;
+    setAccuracy(&m->accuracy, m->weight);
+    setDodgeChance(&m->dodgeChance, m->weight);
+    setCritChance(&m->critChance, BASE_CRIT_CHANCE);
+    setCritDamage(&m->critDamage, BASE_CRIT_DAMAGE);
+    m->mHealth = health;
+    m->mMana = mana;
+    m->spellPower = power;
+    m->defence = defence;
+    m->maxHealth = m->mHealth;
+    m->maxMana = m->mMana;
+    m->level = 1;
+}
+
+void warriorCreate(Warrior *w, const char *name, int health, int attack, int defence)
+{
+    snprintf(w->wName, sizeof w->wName, "%s", name);
     w->weight = WARRIOR_WEIGHT;
     setAccuracy(&w->accuracy, w->weight);
     setDodgeChance(&w->dodgeChance, w->weight);
     setCritChance(&w->critChance, BASE_CRIT_CHANCE);
     setCritDamage(&w->critDamage, BASE_CRIT_DAMAGE);
-    w->wHealth = warriorInitHealth();
-    w->attack = warriorInitAttack();
-    w->defence = warriorInitDefense();
+    w->wHealth = health;
+    w->attack = attack;
+    w->defence = defence;
     w->maxHealth = w->wHealth;
     w->level = 1;
-    printf("\n");
 }
 
 // ---------- Mage creation: stat initilization ----------
@@ -384,7 +405,7 @@ int initializeStat(const char *statPrompt)
         {
             input = -1;
         }
-    } while (input < 0);
+    } while (input < STAT_MIN);
     return input;
 }
 

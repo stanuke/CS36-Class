@@ -1,8 +1,9 @@
 // Arena Battle: main program
 //
 // Parses argv (default SDL2 window, --no-gfx/--text for the terminal, or
-// "history"), seeds rand() from $ARENA_SEED or the clock, asks which side
-// the player controls, runs one turn-based battle,
+// "history"), seeds rand() from $ARENA_SEED or the clock, sets up the
+// fighters (terminal prompts with --no-gfx, the setup screen in the window),
+// runs one turn-based battle,
 // prints the report, appends it to the CSV logs and shows the bonus tally.
 
 #include <stdio.h>
@@ -95,19 +96,14 @@ int main(int argc, char *argv[])
         return EXIT_FAILURE;
     }
 
-    mageInit(m);
-    warriorInit(w);
-    giveStarterMoves(m, w);
-    loadFighters(PROFILES_FILE, m, w); // level, XP and skills from earlier battles
-    char playerSide = askPlayerSide(); // 'M', 'W', or 0 for auto-battle
-
     int roundNum = 0;
     if (use_gfx)
     {
+        // The window asks for the fighters itself (setup screen, or ARENA_AUTOSETUP=1).
         const char *frames_env = getenv("ARENA_GFX_FRAMES");
         int max_frames = frames_env != NULL ? atoi(frames_env) : 0;
-        int rc = present_run_battle_window(m, w, &roundNum, &logs, &capacity, playerSide,
-                                           "sprites", max_frames);
+        int rc = present_run_battle_window(m, w, &roundNum, &logs, &capacity, "sprites",
+                                           max_frames);
         if (rc != 0)
         {
             free(m);
@@ -118,6 +114,11 @@ int main(int argc, char *argv[])
     }
     else
     {
+        mageInit(m);
+        warriorInit(w);
+        giveStarterMoves(m, w);
+        loadFighters(PROFILES_FILE, m, w); // level, XP and skills from earlier battles
+        char playerSide = askPlayerSide(); // 'M', 'W', or 0 for auto-battle
         roundNum = simulateRounds(0, &logs, &capacity, m, w, playerSide);
     }
 

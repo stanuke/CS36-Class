@@ -52,9 +52,26 @@ void game_text(Game *g, const char *text)
     if (g->screen == SCREEN_SETUP)
         setup_text(g, text);
 }
+// ARENA_AUTOSETUP=1: the key a watcher would press next, or 0 to let time run.
+// SPACE plays each round and skips its playback, so a headless run ends quickly.
+static int autoplay_key(Game *g)
+{
+    if (g->log_open || g->screen == SCREEN_END || g->screen < SCREEN_BATTLE)
+        return KEY_ENTER;
+    if (g->screen == SCREEN_REWARDS)
+        return '0';
+    if (g->screen == SCREEN_REST)
+        return '1';
+    if (g->ending || game_busy(g) || game_choice(g) == ADVANCE)
+        return ' ';
+    return 0;
+}
 void game_tick(Game *g)
 {
     route(g);
+    int key = g->autoplay && !g->done ? autoplay_key(g) : 0;
+    if (key)
+        game_key(g, key);
     switch (g->screen)
     {
     case SCREEN_TITLE:

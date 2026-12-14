@@ -1,6 +1,7 @@
 // Screen router (plan 4.1): a scripted game reaches every screen in order,
 // title -> setup -> battle -> rewards -> rest -> end, through keys alone.
 #include "combat.h"
+#include "profile.h"
 #include "screen_battle.h"
 #include "turn.h"
 #include <assert.h>
@@ -37,23 +38,38 @@ static int next_key(Game *g)
             return '1' + i;
     return KEY_ENTER;
 }
-// Plays a whole game from the title; returns the screens seen, in first-seen order.
+static void keys(Game *g, const char *list)
+{
+    for (; *list; list++)
+        game_key(g, *list == '\n' ? KEY_ENTER : *list == 'v' ? KEY_DOWN : *list);
+}
+// Plays a whole game from the title, typing the setup; returns the screens
+// seen, in first-seen order.
 static int play(unsigned seed, Screen order[SCREEN_COUNT])
 {
-    Mage m;
-    Warrior w;
-    fighters(&m, &w);
+    Mage m = {0};
+    Warrior w = {0};
     int count = 0, cap = 4, seen = 0, visited[SCREEN_COUNT] = {0};
     BattleRound *logs = calloc(cap, sizeof *logs);
     Game g;
     srand(seed);
-    game_open(&g, &m, &w, &count, &logs, &cap, 'M', "sprites", SCREEN_TITLE);
+    game_open(&g, &m, &w, &count, &logs, &cap, 0, "sprites", SCREEN_TITLE);
+    snprintf(g.profiles, sizeof g.profiles, "build/no-such-profiles.csv");
     for (int i = 0; i < 20000 && !g.done; i++)
     {
         if (!visited[g.screen])
         {
             visited[g.screen] = 1;
             order[seen++] = g.screen;
+        }
+        if (g.screen == SCREEN_SETUP)
+        {
+            // Long fights reach the rest stop: 400 HP each.
+            keys(&g, "\n400v300v30v5\n\n400v25v5\nm");
+            assert(g.screen == SCREEN_BATTLE && g.side == 'M' && m.mHealth == 400 &&
+                   m.mMana == 300 && m.spellPower == 30 && m.defence == 5 && w.wHealth == 400 &&
+                   w.attack == 25 && w.defence == 5 && !strcmp(m.mName, "Merlin"));
+            continue;
         }
         game_key(&g, next_key(&g));
         game_tick(&g);
@@ -62,6 +78,113 @@ static int play(unsigned seed, Screen order[SCREEN_COUNT])
     game_close(&g);
     free(logs);
     return seen;
+}
+// Feeds the terminal prompts from a file, as tests/ui does.
+static void stdin_from(const char *text)
+{
+    FILE *f = fopen("build/screens_stdin.txt", "w");
+    assert(f);
+    fputs(text, f);
+    fclose(f);
+    assert(freopen("build/screens_stdin.txt", "r", stdin));
+}
+// Setup (plan 4.2): typing names, steppers, limits, ESC back, and the result
+// matches the terminal prompts answered the same way, profiles included.
+static void setup_screen(void)
+{
+    char name[MAX_LENGTH] = "";
+    setup_type(name, "Sir Lancelot,the");
+    assert(!strcmp(name, "SirLancelotthe"));
+    setup_type(name, "abcdefghij");
+    assert(strlen(name) == MAX_LENGTH - 1);
+    assert(setup_clamp(-5) == STAT_MIN && setup_clamp(123456) == STAT_STEP_MAX);
+
+    FILE *f = fopen("build/screens_profiles.csv", "w");
+    assert(f);
+    fputs("name,class,level,xp,skills,gear\n"
+          "Gandalf,M,3,180,Frost Lance|Soul Drain,Oak Staff\n"
+          "Conan,W,2,90,Cleave,\n",
+          f);
+    fclose(f);
+
+    // The terminal way: main() with --no-gfx.
+    Mage tm = {0};
+    Warrior tw = {0};
+    stdin_from("Gandalf\n150\n120\n25\n8\nConan\n160\n22\n6\n");
+    mageInit(&tm);
+    warriorInit(&tw);
+    giveStarterMoves(&tm, &tw);
+    loadFighters("build/screens_profiles.csv", &tm, &tw);
+
+    // The same answers on the setup screen.
+    Mage m = {0};
+    Warrior w = {0};
+    int count = 0, cap = 4;
+    BattleRound *logs = calloc(cap, sizeof *logs);
+    Game g;
+    game_open(&g, &m, &w, &count, &logs, &cap, 0, "sprites", SCREEN_TITLE);
+    snprintf(g.profiles, sizeof g.profiles, "build/screens_profiles.csv");
+    game_key(&g, KEY_ENTER);
+    assert(g.screen == SCREEN_SETUP && g.setup.step == SETUP_MAGE_NAME);
+    for (int i = 0; i < 6; i++)
+        game_key(&g, 8); // backspace "Merlin"
+    game_key(&g, KEY_ENTER); // an empty name is not taken
+    assert(g.setup.step == SETUP_MAGE_NAME);
+    game_text(&g, "Gand");
+    game_key(&g, 'x'); // letters come as text, not as keys
+    game_text(&g, "alf");
+    keys(&g, "\n");
+    assert(g.setup.step == SETUP_MAGE_STATS && !strcmp(g.setup.name[0], "Gandalf"));
+    game_text(&g, "99"); // no typing into the steppers as text
+    keys(&g, "150v120v");
+    game_key(&g, KEY_PGUP); // 30 + 10
+    game_key(&g, KEY_PGDN);
+    game_key(&g, KEY_PGDN); // 30 - 10 = 20
+    for (int i = 0; i < 5; i++)
+        game_key(&g, KEY_RIGHT); // 25
+    keys(&g, "v");
+    game_key(&g, KEY_LEFT);
+    game_key(&g, KEY_LEFT);
+    game_key(&g, KEY_LEFT);
+    game_key(&g, KEY_LEFT);
+    game_key(&g, KEY_LEFT);
+    game_key(&g, KEY_LEFT); // 5 - 6 stops at STAT_MIN
+    assert(g.setup.stats[0][3] == STAT_MIN);
+    keys(&g, "8");
+    game_key(&g, KEY_UP);
+    game_key(&g, KEY_UP);
+    game_key(&g, KEY_UP);
+    assert(g.setup.row == 0);
+    keys(&g, "1500");
+    game_key(&g, 8); // backspace: 150
+    assert(g.setup.stats[0][0] == 150 && g.setup.stats[0][1] == 120 &&
+           g.setup.stats[0][2] == 25 && g.setup.stats[0][3] == 8);
+    keys(&g, "\n");
+    assert(g.setup.step == SETUP_WARRIOR_NAME);
+    game_key(&g, KEY_ESC); // back to the mage's stats, values kept
+    assert(g.setup.step == SETUP_MAGE_STATS && g.setup.stats[0][2] == 25);
+    keys(&g, "\n\n160v22v6\n");
+    assert(g.setup.step == SETUP_SIDE && g.setup.saved_level[0] == 3 &&
+           g.setup.saved_level[1] == 2);
+    game_key(&g, KEY_RIGHT);
+    game_key(&g, KEY_RIGHT);
+    assert(g.setup.pick == 2);
+    game_key(&g, KEY_RIGHT);
+    game_key(&g, KEY_RIGHT);
+    assert(g.setup.pick == 1);
+    game_key(&g, KEY_ENTER);
+    assert(g.screen == SCREEN_BATTLE && g.side == 'W' && g.staged);
+    assert(!memcmp(&m, &tm, sizeof m) && !memcmp(&w, &tw, sizeof w));
+    assert(m.level == 3 && w.level == 2 && !count && !g.events.count);
+    game_close(&g);
+
+    // 'a' picks auto-battle like the terminal prompt.
+    game_open(&g, &m, &w, &count, &logs, &cap, 'M', "sprites", SCREEN_SETUP);
+    snprintf(g.profiles, sizeof g.profiles, "build/no-such-profiles.csv");
+    keys(&g, "\n\n\n\na");
+    assert(g.screen == SCREEN_BATTLE && g.side == 0 && m.mHealth == 100 && w.wHealth == 120);
+    game_close(&g);
+    free(logs);
 }
 int main(void)
 {
@@ -76,6 +199,8 @@ int main(void)
     const Screen want[SCREEN_COUNT] = {SCREEN_TITLE,   SCREEN_SETUP, SCREEN_BATTLE,
                                        SCREEN_REWARDS, SCREEN_REST,  SCREEN_END};
     assert(!memcmp(order, want, sizeof want));
+
+    setup_screen();
 
     // ESC on the title closes the window with nothing to save; ESC on setup goes back.
     Mage m;

@@ -238,14 +238,25 @@ int main(int argc, char **argv)
     snapshot("status", fb);
     game_close(&g);
 
-    // Screens (plan 4.1): the title and the setup screen.
+    // Screens (plan 4.1): the title and the setup screen's name entry.
     count = 0;
     game_open(&g, &m2, &w2, &count, &logs, &cap, 'M', "sprites", SCREEN_TITLE);
     game_draw(&g, fb);
     snapshot("title", fb);
+    snprintf(g.profiles, sizeof g.profiles, "build/no-such-profiles.csv");
     game_key(&g, KEY_ENTER);
     game_draw(&g, fb);
     snapshot("setup", fb);
+    // Setup (plan 4.2): the mage's steppers on Spell power, then the side picker.
+    game_key(&g, KEY_ENTER);
+    game_key(&g, KEY_DOWN);
+    game_key(&g, KEY_DOWN);
+    game_draw(&g, fb);
+    snapshot("setup_stats", fb);
+    for (int i = 0; i < 3; i++)
+        game_key(&g, KEY_ENTER);
+    game_draw(&g, fb);
+    snapshot("setup_side", fb);
     game_close(&g);
     free(logs);
 

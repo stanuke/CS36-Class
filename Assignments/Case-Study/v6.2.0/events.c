@@ -4,6 +4,7 @@
 #include <stdio.h>
 static EventQueue *sink;
 void events_set_sink(EventQueue *q) { sink = q; }
+EventQueue *events_get_sink(void) { return sink; }
 void events_emit(BattleEvent e)
 {
     EventQueue *q = sink;
