@@ -445,6 +445,46 @@ class CuratedContentTests(unittest.TestCase):
         self.assertIn("## Open issues\n\nNone open.\n\n## Notes", out)
         self.assertEqual(gen(out, live_data()), out)
 
+    def test_pr_notes_in_intro_fold_into_rows(self) -> None:
+        noted = CURATED.replace(
+            "Hand note about #50.",
+            f"2026-12-14 · [#50]({URL}/pull/50) (`docs/x`) · Credit the AI collaborators.\n\n"
+            f"2026-12-14 · [#99]({URL}/pull/99) · Unknown PR stays.")
+        data = live_data(prs=[pr(50, "Credit agents (#12)", "MERGED", "docs/x", "2026-12-14T01:00:00Z")])
+        out = gen(noted, data)
+        intro = out.split("## Changes (newest first)")[1].split("| Date |")[0]
+        self.assertNotIn("[#50]", intro)                      # no duplicate above the table
+        self.assertIn("[#99]", intro)
+        self.assertIn('"Release" is the release', intro)
+        self.assertIn(f"| [#50]({URL}/pull/50) | merged | Credit the AI collaborators |", out)
+        self.assertEqual(gen(out, data), out)
+
+    def test_open_issues_intro_is_always_generated(self) -> None:
+        listed = CURATED.replace(
+            f"None. Epic [#36]({URL}/issues/36) and its sub-issues are closed.",
+            f"Only [#70]({URL}/issues/70) is left.\n\n| Issue | Title | Depends on | Planned version |\n"
+            f"|---|---|---|---|\n| [#70]({URL}/issues/70) | Pets | — | v5.5.0 |")
+        out = gen(listed, live_data(issues=[issue(70, "OPEN", "Pets"), issue(71, "OPEN", "Mounts")]))
+        section = out.split("## Open issues")[1]
+        self.assertNotIn("Only", section)
+        self.assertIn(uc.GENERATED_OPEN_INTRO, section)
+        self.assertIn("[#71]", section)
+
+    def test_no_open_issues_claim_dropped_when_an_issue_opens(self) -> None:
+        out = gen(CURATED, live_data(issues=[issue(53, "OPEN", "Pets", "Planned version: v5.5.0")]))
+        active = out.split("## Active version")[1].split("## Releases")[0]
+        self.assertNotIn("next version", active)
+        self.assertIn("(newest folder on `main`; released, Latest)", active)  # curated first row kept
+
+    def test_hand_update_note_in_preamble_becomes_automated(self) -> None:
+        manual = CURATED.replace("Preamble.", "Preamble.\n\n**How to update:** every agent updates this file\n"
+                                              "in the same PR as its change.")
+        out = gen(manual, live_data())
+        self.assertNotIn("every agent", out)
+        self.assertIn("updated automatically by", out)
+        self.assertIn("Preamble.", out)
+        self.assertEqual(gen(out, live_data()), out)
+
 
 if __name__ == "__main__":
     unittest.main()

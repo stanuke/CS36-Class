@@ -34,6 +34,11 @@ PLANNED_VER_RE = re.compile(
     re.IGNORECASE,
 )
 
+# Hand note above the Changes table: "2026-12-14 · [#52](url) (`branch`) · text".
+PR_NOTE_RE = re.compile(r"^\d{4}-\d{2}-\d{2} · \[#(\d+)\]\([^)]*\)(?: \(`[^`]*`\))?(?: · (.*))?$", re.S)
+NO_OPEN_CLAIM_RE = re.compile(r"\bno open issues\b", re.IGNORECASE)
+HOW_TO_UPDATE = "**How to update:**"
+
 # Bot branches (maintain/<agent>) never appear in the tracker itself.
 BOT_BRANCH_PREFIX = "maintain/"
 
@@ -68,6 +73,7 @@ class ParsedChanges:
     active_rows: list[list[str]] = field(default_factory=list)
     releases_footer: str = DEFAULT_RELEASES_FOOTER
     changes_intro: str = DEFAULT_CHANGES_INTRO
+    pr_notes: dict[int, str] = field(default_factory=dict)   # per-PR hand notes in the intro
     changes_by_pr: dict[int, dict[str, str]] = field(default_factory=dict)
     changes_order: list[int] = field(default_factory=list)
     open_issues_prose: str = ""
@@ -163,6 +169,17 @@ def parse_table(lines: list[str]) -> tuple[list[str], list[list[str]], list[str]
     return before, rows[1:], after  # rows[0] is the header
 
 
+def paragraphs(text: str) -> list[str]:
+    """Blank-line separated paragraphs."""
+    return [p.strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
+
+
+def refresh_preamble(preamble: str) -> str:
+    """Swap a hand-written 'How to update' paragraph for the automated one."""
+    auto = next(p for p in paragraphs(DEFAULT_PREAMBLE) if p.startswith(HOW_TO_UPDATE))
+    return "\n\n".join(auto if p.startswith(HOW_TO_UPDATE) else p for p in paragraphs(preamble))
+
+
 def first_word(text: str) -> str:
     match = re.match(r"\s*([A-Za-z]+)", text)
     return match.group(1).lower() if match else ""
@@ -205,6 +222,10 @@ def parse_changes_text(content: str) -> ParsedChanges:
     # Changes: intro prose, rows by PR number, row order.
     ch_before, ch_rows, _ = parse_table(sections.get(SEC_CHANGES, []))
     parsed.changes_intro = "\n".join(ch_before).strip() or DEFAULT_CHANGES_INTRO
+    for para in paragraphs(parsed.changes_intro):
+        note = PR_NOTE_RE.match(para)
+        if note:
+            parsed.pr_notes[int(note.group(1))] = " ".join((note.group(2) or "").split()).rstrip(".")
     for row in ch_rows:
         if len(row) < 7:
             continue
@@ -467,10 +488,12 @@ def find_pr_for_version(version: str, prs: list[dict[str, Any]], releases: list[
     return max(in_release, key=lambda p: int(p["number"])) if in_release else None
 
 
-def summarize_pr(pr: dict[str, Any], existing_row: dict[str, str] | None) -> str:
-    """Curated summary if any; new rows get the title minus a trailing (#N)."""
+def summarize_pr(pr: dict[str, Any], existing_row: dict[str, str] | None, note: str = "") -> str:
+    """Curated summary, else its hand note, else the title minus a trailing (#N)."""
     if existing_row and existing_row.get("summary"):
         return existing_row["summary"]
+    if note:
+        return sanitize_cell(note)
     title = pr.get("title") or ""
     cleaned = re.sub(r"\s*\(#\d+\)\s*$", "", title).strip() or title
     if len(cleaned) > 140:
@@ -505,6 +528,18 @@ def pr_status_label(pr: dict[str, Any]) -> str:
     return {"MERGED": "merged", "OPEN": "open"}.get(pr.get("state"), "closed unmerged")
 
 
+def changes_intro(parsed: ParsedChanges, row_nums: set[int]) -> str:
+    """Intro minus per-PR hand notes whose PR now has a table row."""
+    kept = [p for p in paragraphs(parsed.changes_intro)
+            if not ((m := PR_NOTE_RE.match(p)) and int(m.group(1)) in row_nums)]
+    return "\n\n".join(kept) or DEFAULT_CHANGES_INTRO
+
+
+def claims_no_open(row: list[str], any_open: bool) -> bool:
+    """Extra row saying 'no open issues' while some are open."""
+    return any_open and bool(NO_OPEN_CLAIM_RE.search(" ".join(row)))
+
+
 def keep_status(existing: str, computed: str) -> str:
     """Keep a curated status note (e.g. 'open (awaiting review)') if still true."""
     if existing and first_word(existing) == first_word(computed):
@@ -523,6 +558,7 @@ def build_active_rows(parsed: ParsedChanges, prs: list[dict[str, Any]], releases
                       issues_by_num: dict[int, dict[str, Any]], pr_to_release: dict[int, str],
                       newest_main_ver: str | None, repo: str) -> list[str]:
     """Active version: regenerate the first row only when its facts change."""
+    any_open = any(i.get("state") == "OPEN" for i in issues_by_num.values())
     # Facts: (version, PR, open/merged) plus a generated row.
     in_progress: list[tuple[str, dict[str, Any]]] = []
     for pr in prs:
@@ -563,12 +599,14 @@ def build_active_rows(parsed: ParsedChanges, prs: list[dict[str, Any]], releases
         old_key = (extract_version_from_text(first[0]), extract_first_number(first[3]),
                    "open" if "(open)" in first[3] else "merged")
         if old_key == key:
-            return [md_row(r) for r in parsed.active_rows]
+            return [md_row(r) for r in parsed.active_rows[:1]] + [
+                md_row(r) for r in parsed.active_rows[1:] if not claims_no_open(r, any_open)]
 
     # Facts changed: new first row; keep extra rows still valid (no closed issue, newer version).
     rows = [md_row(generated)]
     for extra in parsed.active_rows[1:]:
-        if any(issues_by_num.get(n, {}).get("state") == "CLOSED" for n in issue_nums_in(" ".join(extra))):
+        if claims_no_open(extra, any_open) or any(
+                issues_by_num.get(n, {}).get("state") == "CLOSED" for n in issue_nums_in(" ".join(extra))):
             continue
         extra_ver = extract_version_from_text(extra[0]) if extra else None
         if extra_ver and parse_version(extra_ver) <= parse_version(ver):
@@ -631,7 +669,7 @@ def build_change_rows(parsed: ParsedChanges, prs: list[dict[str, Any]],
         status = keep_status((existing or {}).get("status", ""), computed_status)
         row = (f"| {date} | {rel_cell} | `{pr['headRefName']}` | "
                f"{format_issue_cell(pr, existing, issues_by_num, repo)} | "
-               f"[#{num}]({pr['url']}) | {status} | {summarize_pr(pr, existing)} |")
+               f"[#{num}]({pr['url']}) | {status} | {summarize_pr(pr, existing, parsed.pr_notes.get(num, ''))} |")
 
         unchanged = (existing is not None and num in order_index
                      and existing.get("date") == date
@@ -648,8 +686,7 @@ def build_change_rows(parsed: ParsedChanges, prs: list[dict[str, Any]],
     return [row for _, row in rows]
 
 
-def build_open_issues(parsed: ParsedChanges, issues: list[dict[str, Any]],
-                      issues_by_num: dict[int, dict[str, Any]]) -> list[str]:
+def build_open_issues(parsed: ParsedChanges, issues: list[dict[str, Any]]) -> list[str]:
     """Open issues: 'None open.' or a one-line intro plus table; no stale prose."""
     open_issues = sorted((i for i in issues if i.get("state") == "OPEN"), key=lambda i: int(i["number"]))
     prose = parsed.open_issues_prose.strip()
@@ -659,9 +696,7 @@ def build_open_issues(parsed: ParsedChanges, issues: list[dict[str, Any]],
             return [prose]
         return [NONE_OPEN]
 
-    names_closed = any(issues_by_num.get(n, {}).get("state") == "CLOSED" for n in issue_nums_in(prose))
-    intro = prose if (prose and parsed.open_issues_had_table and not names_closed) else GENERATED_OPEN_INTRO
-    lines = [intro, "", "| Issue | Title | Depends on | Planned version |", "|---|---|---|---|"]
+    lines = [GENERATED_OPEN_INTRO, "", "| Issue | Title | Depends on | Planned version |", "|---|---|---|---|"]
     for issue in open_issues:
         num = int(issue["number"])
         old = parsed.open_issues_by_num.get(num, {})
@@ -684,7 +719,7 @@ def generate_changes_md(parsed: ParsedChanges, data: dict[str, Any], repo: str,
     newest_main_ver = version_folders[-1] if version_folders else None
 
     parts = [
-        parsed.preamble.rstrip(), "",
+        refresh_preamble(parsed.preamble), "",
         f"## {SEC_ACTIVE}", "",
         "| Version | Issue | Branch | PR |", "|---|---|---|---|",
         *build_active_rows(parsed, prs, releases, issues_by_num, pr_to_release, newest_main_ver, repo),
@@ -694,12 +729,12 @@ def generate_changes_md(parsed: ParsedChanges, data: dict[str, Any], repo: str,
         *build_release_rows(releases, prs, pr_to_release, repo),
         "", parsed.releases_footer.strip(), "",
         f"## {SEC_CHANGES}", "",
-        parsed.changes_intro.strip(), "",
+        changes_intro(parsed, {int(p["number"]) for p in prs}), "",
         "| Date | Release | Branch | Issue | PR | Status | Summary |", "|---|---|---|---|---|---|---|",
         *build_change_rows(parsed, prs, issues_by_num, pr_to_release, newest_main_ver, repo),
         "",
         f"## {SEC_OPEN}", "",
-        *build_open_issues(parsed, issues, issues_by_num),
+        *build_open_issues(parsed, issues),
         "",
     ]
     for name, body in parsed.extra_sections:
