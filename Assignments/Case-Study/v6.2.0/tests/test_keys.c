@@ -181,6 +181,8 @@ static void pause_menu(void)
     assert(!g.paused && g.ending == END_BANNER && !g.log_open && !count && !g.done);
     key(&g, ' ');
     assert(g.log_open && g.ending == END_LOG);
+    key(&g, SDLK_RETURN); // on to the end screen
+    assert(g.screen == SCREEN_END && !g.log_open && !g.done && !count);
     key(&g, SDLK_RETURN);
     assert(g.done && !g.quit && !count);
     game_close(&g);
@@ -274,6 +276,8 @@ static void end_sequence(void)
     assert(g.log_offset == 0);
     key(&g, SDLK_DOWN);
     assert(g.log_offset == (last > 0));
+    key(&g, SDLK_RETURN);
+    assert(g.screen == SCREEN_END && !g.done);
     key(&g, SDLK_RETURN);
     assert(g.done && !g.quit);
     game_close(&g);

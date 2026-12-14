@@ -167,7 +167,7 @@ int present_run_battle_window(Mage *m, Warrior *w, int *roundNum, BattleRound **
     int interval = LOGIC_HZ / app_fps();
     ui_init();
     Game game;
-    game_init(&game, m, w, roundNum, logs, capacity, playerSide, sprite_dir);
+    game_open(&game, m, w, roundNum, logs, capacity, playerSide, sprite_dir, SCREEN_TITLE);
     int rendered = 0, last_w = 0, last_h = 0;
     while (!game.done)
     {
@@ -199,6 +199,7 @@ int present_run_battle_window(Mage *m, Warrior *w, int *roundNum, BattleRound **
         if (max_frames > 0 && ++rendered >= max_frames)
             break;
     }
+    int aborted = game.aborted || !game.staged; // closed before the fight began
     game_close(&game);
     ui_close();
     SDL_DestroyTexture(tex);
@@ -207,6 +208,8 @@ int present_run_battle_window(Mage *m, Warrior *w, int *roundNum, BattleRound **
     SDL_Quit();
     fb_destroy(fb);
 
+    if (aborted)
+        return 1;
     // A stalemate ends at the tea party, which asks its questions in the terminal.
     if (!dead(m->mHealth) && !dead(w->wHealth) && isStalemate(m, w))
     {

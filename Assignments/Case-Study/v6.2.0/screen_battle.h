@@ -28,6 +28,18 @@ typedef enum
     ADVANCE,
     FINISHED
 } Choice;
+// Screens (plan 4.1): the window moves title -> setup -> battle, the battle
+// hands off to rewards and the rest stop and back, and ends on the end screen.
+typedef enum
+{
+    SCREEN_TITLE,
+    SCREEN_SETUP,
+    SCREEN_BATTLE,
+    SCREEN_REWARDS,
+    SCREEN_REST,
+    SCREEN_END,
+    SCREEN_COUNT
+} Screen;
 typedef struct
 {
     Mage *m;
@@ -59,9 +71,22 @@ typedef struct
     // Status overlays (plan 2.7): burn and stun as the playback has shown
     // them so far, per fighter (0 mage, 1 warrior).
     int burning[2], stunned[2];
+    // Router (plan 4.1): the screen that gets keys, ticks and draws; root is
+    // the sprite folder the stage loads from once the fighters are ready.
+    // aborted = closed before the fight began (nothing to save).
+    Screen screen;
+    char root[128];
+    int staged, aborted;
 } Game;
 void game_init(Game *g, Mage *m, Warrior *w, int *count, BattleRound **logs, int *capacity,
                char side, const char *root);
+// Opens the window's game on screen first; the stage loads when the battle starts.
+void game_open(Game *g, Mage *m, Warrior *w, int *count, BattleRound **logs, int *capacity,
+               char side, const char *root, Screen first);
+// Switches screens (starting the battle loads the arena for the fighters' level).
+void game_goto(Game *g, Screen screen);
+// Typed text (SDL_TEXTINPUT) for the screen that takes it.
+void game_text(Game *g, const char *text);
 void game_close(Game *g);
 void game_draw(Game *g, Framebuffer *fb);
 void game_tick(Game *g);
@@ -100,4 +125,25 @@ void game_shake(const Game *g, int *dx, int *dy);
 // Whether fighter (0 mage, 1 warrior) shows flames / stars this tick.
 void game_status(const Game *g, int fighter, int *burning, int *stunned);
 void app_poll(Game *g, void *window);
+// The battle screen itself; game_key/tick/draw route to these (and to the
+// other screens) by g->screen.
+void battle_key(Game *g, int key);
+void battle_tick(Game *g);
+void battle_draw(Game *g, Framebuffer *fb);
+// Each screen's handlers (screen_*.c).
+void title_key(Game *g, int key);
+void title_draw(Game *g, Framebuffer *fb);
+void setup_key(Game *g, int key);
+void setup_text(Game *g, const char *text);
+void setup_tick(Game *g);
+void setup_draw(Game *g, Framebuffer *fb);
+void rewards_key(Game *g, int key);
+void rewards_tick(Game *g);
+void rewards_draw(Game *g, Framebuffer *fb);
+void rest_key(Game *g, int key);
+void rest_tick(Game *g);
+void rest_draw(Game *g, Framebuffer *fb);
+void end_key(Game *g, int key);
+void end_tick(Game *g);
+void end_draw(Game *g, Framebuffer *fb);
 #endif
