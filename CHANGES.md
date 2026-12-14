@@ -89,3 +89,5 @@ Open issues, oldest first. Planned versions are not final.
 | [#68](https://github.com/stanuke/CS36-Class/issues/68) | [v6.0.0 · 1.1] Load and draw three bitmap fonts | — | — |
 | [#69](https://github.com/stanuke/CS36-Class/issues/69) | [v6.0.0 · 1.2] Build reusable pixel UI widgets | — | — |
 | [#70](https://github.com/stanuke/CS36-Class/issues/70) | [v6.0.0 · 1.3] Keep both fighter panels readable | — | — |
+| [#71](https://github.com/stanuke/CS36-Class/issues/71) | [v6.0.0 · 1.4] Navigate paged move cards | — | — |
+| [#72](https://github.com/stanuke/CS36-Class/issues/72) | [v6.0.0 · 1.5] Offer skills, gear and rest with cards | — | — |
