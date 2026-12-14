@@ -5,16 +5,16 @@ What each version *adds to the game* is in
 [`Assignments/Case-Study/CHANGELOG.md`](Assignments/Case-Study/CHANGELOG.md);
 this file does not repeat it.
 
-**How to update:** updated automatically by
-[`.github/workflows/changes-tracker.yml`](.github/workflows/changes-tracker.yml)
-(`.github/scripts/update_changes.py`) on PR, issue, release, and `main` push events.
+**How to update:** every agent updates this file in the same PR as its change
+(when a PR opens or merges, an issue closes, or a release is published).
 Dates are UTC: merge/close date, or open date for open PRs.
 
 ## Active version
 
 | Version | Issue | Branch | PR |
 |---|---|---|---|
-| **v5.1.0** (current on `main`) | [#32](https://github.com/stanuke/CS36-Class/issues/32) | `feat/32-learnable-skills` | [#42](https://github.com/stanuke/CS36-Class/pull/42) (merged) |
+| **v5.1.0** (newest folder on `main`; released) | [#32](https://github.com/stanuke/CS36-Class/issues/32) | `feat/32-learnable-skills` | [#42](https://github.com/stanuke/CS36-Class/pull/42) (merged) |
+| v5.2.0 (next, planned) | [#33](https://github.com/stanuke/CS36-Class/issues/33) | not created | not opened |
 
 ## Releases
 
@@ -41,8 +41,8 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 | 2026-12-13 | v5.1.0 | `feat/32-learnable-skills` | [#32](https://github.com/stanuke/CS36-Class/issues/32) | [#42](https://github.com/stanuke/CS36-Class/pull/42) | merged | Learnable skills with 5 rarity tiers (burn, stun, lifesteal); folder `v5.0.0/` → `v5.1.0/` |
 | 2026-12-13 | v5.1.0 | `test/v4-edge-cases` | none | [#41](https://github.com/stanuke/CS36-Class/pull/41) | merged | Edge-case unit tests across combat, moves, logs, graphics, sprites (`tests/test_edge_cases.c`) |
 | 2026-12-13 | v5.1.0 | `docs/changes-update-1` | none | [#40](https://github.com/stanuke/CS36-Class/pull/40) | merged | Tracker update: #38 merged, #39 open |
-| 2026-12-13 | v5.0.0 | `feat/31-turn-based-combat` | [#31](https://github.com/stanuke/CS36-Class/issues/31) | [#39](https://github.com/stanuke/CS36-Class/pull/39) | merged | Turn-based combat: side picker, move menu, AI move choice, Warrior stamina; folder `v4.0.0/` → `v5.0.0/` |
 | 2026-12-13 | v5.0.0 | `docs/changes-tracker` | none | [#38](https://github.com/stanuke/CS36-Class/pull/38) | merged | Add this tracker; point agents to it from AGENTS.md, CLAUDE.md, GEMINI.md |
+| 2026-12-13 | v5.0.0 | `feat/31-turn-based-combat` | [#31](https://github.com/stanuke/CS36-Class/issues/31) | [#39](https://github.com/stanuke/CS36-Class/pull/39) | merged | Turn-based combat: side picker, move menu, AI move choice, Warrior stamina; folder `v4.0.0/` → `v5.0.0/` |
 | 2026-12-13 | v5.0.0 | `docs/version-history` | none | [#37](https://github.com/stanuke/CS36-Class/pull/37) | merged | Header doc comments, `-std=c17` Makefile, CHANGELOG.md, README for v4.0.0 |
 | 2026-12-13 | v4.0.0 | `feat/27-sdl2-window` | [#27](https://github.com/stanuke/CS36-Class/issues/27) | [#30](https://github.com/stanuke/CS36-Class/pull/30) | merged | SDL2 window presenter, graphics by default, `--no-gfx` for text mode |
 | 2026-12-13 | v4.0.0 | `feat/26-bobbing-scene` | [#26](https://github.com/stanuke/CS36-Class/issues/26) | [#29](https://github.com/stanuke/CS36-Class/pull/29) | merged | Pokemon-style battle environment and vertical bobbing scene |
