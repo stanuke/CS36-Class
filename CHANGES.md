@@ -106,3 +106,5 @@ Open issues, oldest first. Planned versions are not final.
 | [#85](https://github.com/stanuke/CS36-Class/issues/85) | [v6.1.0 · 2.5] Add hit flash, impact and reduced motion | — | — |
 | [#86](https://github.com/stanuke/CS36-Class/issues/86) | [v6.1.0 · 2.6] Animate projectiles and particles | — | — |
 | [#87](https://github.com/stanuke/CS36-Class/issues/87) | [v6.1.0 · 2.7] Keep status effects visible | — | — |
+| [#88](https://github.com/stanuke/CS36-Class/issues/88) | [v6.1.0 · 2.A] Complete fighter animation sets | — | — |
+| [#89](https://github.com/stanuke/CS36-Class/issues/89) | [v6.1.0 · 2.B] Map all move effects and draw VFX | — | — |
