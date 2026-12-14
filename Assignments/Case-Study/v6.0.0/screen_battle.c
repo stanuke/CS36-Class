@@ -170,8 +170,11 @@ static int navigate(int cursor, int key, int count)
 }
 static void round_step(Game *g, int move)
 {
+    size_t first = g->events.count;
     step_one_round(g->m, g->w, g->count, g->rounds, g->capacity, g->side, move, g->offers,
                    &g->skills, g->gear, &g->items, &g->rest);
+    for (size_t i = first; i < g->events.count; i++)
+        stage_react(&g->stage, &g->events.items[i], g->tick);
     g->cursor = 0;
 }
 // Skill and gear offers end with a Skip card; the rest stop has two cards.
@@ -218,6 +221,9 @@ static void start_end(Game *g)
     g->confirm = 0;
     g->ending = END_BANNER;
     g->end_tick = 0;
+    char winner = battleWinner(g->m, g->w);
+    if (winner)
+        anim_play(&g->stage.anim[stage_slot(winner)], ANIM_VICTORY, g->tick);
 }
 // Builds the lines from every event so far and scrolls to the newest one.
 static void open_log(Game *g)
