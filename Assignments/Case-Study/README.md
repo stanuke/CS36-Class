@@ -21,6 +21,19 @@ bonus-point tally. Since v4.0.0 the fight plays in an SDL2 window with
 The code lives in the newest version folder, currently [`v6.0.0/`](v6.0.0/).
 What changed in each version: [`CHANGELOG.md`](CHANGELOG.md).
 
+## Playing through noVNC
+
+Open [the remote desktop](http://localhost:6080/vnc.html?autoconnect=true&resize=remote)
+in a browser tab. Set the desktop-lite container environment to
+`"VNC_RESOLUTION": "1440x768x24"` and rebuild for 24-bit colour.
+Use browser zoom 100%. Remote resizing lets SDL choose the largest whole zoom
+that fits a 640×360 canvas (2× at 1366×768, 3× at 1920×1080). Smaller tabs
+use 1× and then smooth downscaling. F11 toggles fullscreen in Fluxbox.
+If the browser intercepts F11, start with `./arena --windowed`.
+
+The simulation ticks at 60 Hz. Presentation defaults to 30 fps.
+Use `ARENA_FPS=60 ./arena` for 60 fps or `./arena --lite` for 20 fps.
+
 ## Build, run, test
 
 From `v6.0.0/`:
