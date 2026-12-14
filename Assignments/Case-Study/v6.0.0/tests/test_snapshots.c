@@ -152,6 +152,33 @@ int main(int argc, char **argv)
     g.confirm = 1;
     game_draw(&g, fb);
     snapshot("pause_quit", fb);
+    g.confirm = 0;
+    g.paused = 0;
+    g.rest = 0;
+    g.cursor = 0;
+
+    // End sequence (plan 3.2): banner fade steps 0, 4 and 8, then the log page.
+    events_set_sink(&g.events);
+    srand(42);
+    w.wHealth = 30;
+    m.spellPower = 400;
+    for (int i = 0; i < 100 && game_choice(&g) != FINISHED; i++)
+    {
+        Choice c = game_choice(&g);
+        game_key(&g, c == PICK_MOVE || c == PICK_REST ? '1' : c == ADVANCE ? ' ' : '0');
+    }
+    assert(game_choice(&g) == FINISHED);
+    game_tick(&g);
+    const int steps[] = {BANNER_TICKS - 1, 14, BANNER_FADE};
+    for (int i = 0; i < 3; i++)
+    {
+        g.end_tick = steps[i];
+        game_draw(&g, fb);
+        snapshot((const char *[]){"banner_0", "banner_4", "banner_8"}[i], fb);
+    }
+    game_key(&g, KEY_ENTER);
+    game_draw(&g, fb);
+    snapshot("log", fb);
     game_close(&g);
     free(logs);
 

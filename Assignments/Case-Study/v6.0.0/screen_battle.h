@@ -1,5 +1,6 @@
 #ifndef SCREEN_BATTLE_H
 #define SCREEN_BATTLE_H
+#include "battle_log.h"
 #include "events.h"
 #include "gear.h"
 #include "skills.h"
@@ -38,6 +39,10 @@ typedef struct
     // confirmation and whether its cursor is on Yes. quit = closed without
     // the end sequence.
     int paused, menu, confirm, yes, quit;
+    // End sequence (plan 3.2): ending is END_BANNER then END_LOG, end_tick
+    // times the banner fade; log_open shows the log page (also from the menu).
+    int ending, end_tick, log_open, log_offset;
+    BattleLog log;
     int offers[MAX_OFFERS], skills, gear[MAX_GEAR_OFFERS], items, rest;
     EventQueue events;
 } Game;
@@ -47,6 +52,23 @@ void game_close(Game *g);
 void game_draw(Game *g, Framebuffer *fb);
 void game_tick(Game *g);
 void game_key(Game *g, int key);
+enum
+{
+    END_NONE,
+    END_BANNER,
+    END_LOG
+};
+// Banner timing in 60 Hz ticks: fade in, hold, fade out (plan 3.2).
+enum
+{
+    BANNER_FADE = 30,
+    BANNER_HOLD = 90,
+    BANNER_TICKS = 2 * BANNER_FADE + BANNER_HOLD
+};
+// Dither level 0-8 of the outcome banner end_tick ticks after the fight ends.
+int banner_level(int end_tick);
+// "YOU WON", "YOU LOST", "MERLIN WINS", "DRAW" or "STALEMATE"; *color is its strip colour.
+const char *game_outcome(const Game *g, char *buf, size_t size, int *color);
 // Pause menu rows, numbered 1-4 on screen.
 enum
 {
