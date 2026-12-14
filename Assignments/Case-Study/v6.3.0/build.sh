@@ -97,3 +97,12 @@ done
 # Terminal UI (golden) tests: play scripted games, compare the output
 echo "== tests/ui"
 tests/ui/run_ui_tests.sh
+
+# Play: the window shows in noVNC (http://localhost:6080/vnc.html), so set the
+# display first. Only when a person runs this in a terminal; CI and agents
+# (no terminal, or CI=true) just get the hint.
+echo "To play: export DISPLAY=:1 && ./arena --windowed"
+if [[ -t 0 && -t 1 && "${CI:-}" != "true" ]]; then
+    export DISPLAY="${DISPLAY:-:1}"
+    ./arena --windowed
+fi
