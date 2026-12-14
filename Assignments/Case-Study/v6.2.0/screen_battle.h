@@ -86,6 +86,9 @@ typedef struct
     Sprite2B *portrait[2];
     int autoplay;
     char profiles[128]; // profiles.csv the setup loads saved fighters from
+    // Rewards (plan 4.3): levels the player gained in the last round and the
+    // level reached; the reward screen shows them before any offer.
+    int levelup, level_to;
 } Game;
 void game_init(Game *g, Mage *m, Warrior *w, int *count, BattleRound **logs, int *capacity,
                char side, const char *root);
@@ -139,6 +142,14 @@ void app_poll(Game *g, void *window);
 void battle_key(Game *g, int key);
 void battle_tick(Game *g);
 void battle_draw(Game *g, Framebuffer *fb);
+// Shared with the other screens: the pause menu and log page overlays, and
+// the move and gear details the cards show.
+void battle_pause_draw(Game *g, Framebuffer *fb);
+void battle_log_draw(Game *g, Framebuffer *fb);
+const char *move_effect_line(int effect);
+IconId move_effect_icon(int effect);
+int move_power_pips(const Move *mv);
+IconId slot_icon(GearSlot slot);
 // Each screen's handlers (screen_*.c).
 void title_key(Game *g, int key);
 void title_draw(Game *g, Framebuffer *fb);

@@ -23,7 +23,7 @@ static void fighters(Mage *m, Warrior *w)
 static int next_key(Game *g)
 {
     if (g->screen == SCREEN_REWARDS)
-        return '1';
+        return g->levelup ? KEY_ENTER : '1';
     if (g->screen == SCREEN_REST)
         return '2';
     if (g->screen != SCREEN_BATTLE || g->ending || game_busy(g))
@@ -234,6 +234,37 @@ int main(void)
     assert(g.paused && g.screen == SCREEN_REST);
     game_key(&g, '3'); // End battle: back to the battle for the banner
     assert(g.screen == SCREEN_BATTLE && g.ending == END_BANNER);
+    game_close(&g);
+
+    // Rewards (plan 4.3): a round that levels the player up shows the
+    // level-up first (number keys wait), then the offers, then the battle.
+    fighters(&m, &w);
+    m.spellPower = 150; // 150 damage = 150 XP: level 2
+    count = 0;
+    srand(3);
+    game_init(&g, &m, &w, &count, &logs, &cap, 'M', "sprites");
+    game_key(&g, '1');
+    assert(count == 1 && game_busy(&g) && g.screen == SCREEN_BATTLE);
+    assert(g.levelup == m.level - 1 && g.level_to == m.level && m.level >= 2);
+    game_key(&g, ' '); // skip the playback
+    game_tick(&g);
+    assert(g.screen == SCREEN_REWARDS);
+    int known = m.moveCount, skills = g.skills;
+    game_key(&g, '1');
+    assert(g.levelup && m.moveCount == known && g.skills == skills);
+    game_key(&g, 'p');
+    assert(g.paused);
+    game_key(&g, KEY_ESC);
+    assert(!g.paused && g.levelup);
+    game_key(&g, KEY_ENTER);
+    assert(!g.levelup);
+    while (g.skills || g.items)
+    {
+        assert(g.screen == SCREEN_REWARDS);
+        game_key(&g, '0');
+    }
+    assert(g.screen == SCREEN_BATTLE || g.screen == SCREEN_REST);
+    assert(m.moveCount == known && count == 1);
     game_close(&g);
     free(logs);
     printf("test_screens: all passed\n");
