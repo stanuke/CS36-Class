@@ -102,3 +102,5 @@ Open issues, oldest first. Planned versions are not final.
 | [#81](https://github.com/stanuke/CS36-Class/issues/81) | [v6.1.0 · 2.1] Play fighter animations by tick | — | — |
 | [#82](https://github.com/stanuke/CS36-Class/issues/82) | [v6.1.0 · 2.2] Sequence combat feedback without rerolling | — | — |
 | [#83](https://github.com/stanuke/CS36-Class/issues/83) | [v6.1.0 · 2.3] Float and fade combat numbers | — | — |
+| [#84](https://github.com/stanuke/CS36-Class/issues/84) | [v6.1.0 · 2.4] Animate resource and health bars | — | — |
+| [#85](https://github.com/stanuke/CS36-Class/issues/85) | [v6.1.0 · 2.5] Add hit flash, impact and reduced motion | — | — |
