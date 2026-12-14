@@ -113,3 +113,5 @@ Open issues, oldest first. Planned versions are not final.
 | [#92](https://github.com/stanuke/CS36-Class/issues/92) | [v6.2.0 · 3.3] Choose an arena by level or seed | — | — |
 | [#93](https://github.com/stanuke/CS36-Class/issues/93) | [v6.2.0 · 3.A] Complete Sunlit Colosseum | — | — |
 | [#94](https://github.com/stanuke/CS36-Class/issues/94) | [v6.2.0 · 3.B] Build Forest Ruins | — | — |
+| [#95](https://github.com/stanuke/CS36-Class/issues/95) | [v6.2.0 · 3.C] Build Volcanic Forge | — | — |
+| [#96](https://github.com/stanuke/CS36-Class/issues/96) | [v6.2.0 · 3.D] Build Moonlit Castle | — | — |
