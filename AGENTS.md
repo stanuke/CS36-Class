@@ -114,6 +114,26 @@ the one to work in: always use the highest version.
 - Don't push, force-push, close issues, or delete branches unless the user
   asked for it.
 
+### Credit collaborators on new commits
+
+When an agent writes code or documentation included in a commit, keep the
+human author and add the matching trailer after a blank line at the end of
+the message. Use one line per actual co-author. Keep existing credits,
+including any the client adds automatically, and avoid duplicates.
+
+| Contributor | Commit trailer |
+|---|---|
+| Claude | `Co-authored-by: Claude <noreply@anthropic.com>` |
+| Codex | `Co-authored-by: Codex <noreply@openai.com>` |
+| Gemini Code Assist | `Co-authored-by: Gemini Code Assist <200291788+gemini-code-assist@users.noreply.github.com>` |
+| Gemini CLI GitHub App | `Co-authored-by: Gemini CLI <218312386+gemini-cli[bot]@users.noreply.github.com>` |
+
+Use a Gemini account only when that specific integration contributed.
+For Gemini in another client, such as Antigravity, use `Assisted-by: Gemini`
+until a matching GitHub identity is verified. This gives text credit only.
+Skip attribution for review alone and for human-only commits. Leave past
+commits unchanged.
+
 ### Keep the user's checkout on `main`
 
 The user's terminal works in `/workspaces/ai-sandbox/CS36-Class`, and other
