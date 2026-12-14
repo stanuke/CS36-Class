@@ -38,6 +38,7 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 
 | Date | Release | Branch | Issue | PR | Status | Summary |
 |---|---|---|---|---|---|---|
+| 2026-12-14 | — | `art/v6.1.0` | none | [#146](https://github.com/stanuke/CS36-Class/pull/146) | open | Add v6.1.0 pixel art pack (palette, fonts, fighters, UI kit, Colosseum) |
 | 2026-12-14 | v6.2.0 (on merge) | `release/v6.2.0` | [#90](https://github.com/stanuke/CS36-Class/issues/90), [#91](https://github.com/stanuke/CS36-Class/issues/91), [#92](https://github.com/stanuke/CS36-Class/issues/92) | [#145](https://github.com/stanuke/CS36-Class/pull/145) | open | Release v6.2.0: arenas |
 | 2026-12-14 | — | `chore/v6.2.0-folder` | none | [#141](https://github.com/stanuke/CS36-Class/pull/141) | merged | Move the game into v6.2.0 |
 | 2026-12-14 | — | `feat/92-arena-choice` | [#92](https://github.com/stanuke/CS36-Class/issues/92) | [#140](https://github.com/stanuke/CS36-Class/pull/140) | merged | [v6.2.0 · 3.3] Choose an arena by level or seed |
