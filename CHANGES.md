@@ -82,3 +82,5 @@ Open issues, oldest first. Planned versions are not final.
 | [#60](https://github.com/stanuke/CS36-Class/issues/60) | [v6.0.0 · 0.4] Preview assets with pixview | — | — |
 | [#61](https://github.com/stanuke/CS36-Class/issues/61) | [v6.0.0 · 0.5] Detect rendering regressions with snapshots | — | — |
 | [#63](https://github.com/stanuke/CS36-Class/issues/63) | [v6.0.0 · 0.6] Validate art during builds | — | — |
+| [#64](https://github.com/stanuke/CS36-Class/issues/64) | [v6.0.0 · 0.7] Emit battle events | — | — |
+| [#65](https://github.com/stanuke/CS36-Class/issues/65) | [v6.0.0 · 0.8] Separate SDL input from battle logic | — | — |
