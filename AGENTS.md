@@ -26,8 +26,8 @@ GitHub: `stanuke/CS36-Class`, default branch `main`.
    first, point to `man` pages, ask a leading question). It does not apply to
    Arena Battle.
 3. **`CHANGES.md`**: the work tracker (active version, branches, issues,
-   PRs, releases). Read it before starting work; update it in the same PR as
-   your change.
+   PRs, releases). Read it before starting work. Don't edit it by hand: the
+   changes-tracker workflow proposes its updates (see "Version control rules").
 
 ## Layout
 
@@ -103,6 +103,10 @@ the one to work in: always use the highest version.
 - One issue per branch, named `<type>/<issue#>-<short-name>`
   (`feat/2-combat-mechanics`, `ci/8-build-workflow`, `test/7-ui-golden`).
   Always branch from fresh `origin/main`.
+- Bot branches are `maintain/<agent-name>` (an exception to the above). The
+  changes-tracker workflow owns CHANGES.md via stacked `maintain/changes-tracker(-N)`
+  PRs the user merges bottom-first; don't open manual `docs/changes-update-*` PRs.
+  Bot PRs skip the 📘 Concepts comment.
 - Small commits; message in imperative mood, saying *why*.
 - PR body includes `Closes #N`. After opening it, add a **📘 Concepts**
   comment (see `Assignments/CLAUDE.md`).
