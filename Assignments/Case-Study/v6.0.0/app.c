@@ -1,10 +1,4 @@
 #include "screen_battle.h"
-// Arena Battle: SDL2 streaming-texture window presenter
-//
-// Turn-based since v5.0.0 (issue #31): a text box along the bottom shows the
-// player's moves; number keys pick one, SPACE plays a round when the player
-// has nothing to pick (auto-battle, or out of mana/stamina).
-
 #include <stdio.h>
 #include <stdlib.h>
 #include "layout.h"
@@ -40,6 +34,54 @@ int present_sdl_available(void) { return HAVE_SDL2; }
 
 #if HAVE_SDL2
 
+void app_poll(Game *g, void *window)
+{
+    SDL_Window *win = window;
+    SDL_Event ev;
+    while (!g->done && SDL_PollEvent(&ev))
+    {
+        if (ev.type == SDL_QUIT)
+        {
+            g->done = 1;
+            return;
+        }
+        if (ev.type != SDL_KEYDOWN || ev.key.repeat)
+            continue;
+        int key = ev.key.keysym.sym;
+        switch (key)
+        {
+        case SDLK_F11:
+            if (win)
+                SDL_SetWindowFullscreen(win, SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN
+                                                 ? 0
+                                                 : SDL_WINDOW_FULLSCREEN_DESKTOP);
+            continue;
+        case SDLK_UP:
+            key = KEY_UP;
+            break;
+        case SDLK_DOWN:
+            key = KEY_DOWN;
+            break;
+        case SDLK_LEFT:
+            key = KEY_LEFT;
+            break;
+        case SDLK_RIGHT:
+            key = KEY_RIGHT;
+            break;
+        case SDLK_PAGEUP:
+            key = KEY_PGUP;
+            break;
+        case SDLK_PAGEDOWN:
+            key = KEY_PGDN;
+            break;
+        case SDLK_KP_ENTER:
+            key = KEY_ENTER;
+            break;
+        }
+        game_key(g, key);
+    }
+}
+
 static void resize(SDL_Renderer *ren, SDL_Texture *tex)
 {
     int w, h;
@@ -59,13 +101,12 @@ int present_run_battle_window(Mage *m, Warrior *w, int *roundNum, BattleRound **
         return -1;
     }
 
-    BattleScene *scene = scene_create(sprite_dir, m, w);
-    Framebuffer *fb = fb_create(SCENE_WIDTH, SCENE_HEIGHT);
-    if (scene == NULL || fb == NULL)
+    Framebuffer *fb = fb_create(CANVAS_W, CANVAS_H);
+    if (fb == NULL)
     {
         fprintf(stderr, "Failed to load battle sprites or framebuffer.\n");
         fb_destroy(fb);
-        scene_destroy(scene);
+
         return -1;
     }
 
@@ -73,23 +114,22 @@ int present_run_battle_window(Mage *m, Warrior *w, int *roundNum, BattleRound **
     {
         fprintf(stderr, "SDL_Init failed: %s\n", SDL_GetError());
         fb_destroy(fb);
-        scene_destroy(scene);
+
         return -1;
     }
 
     SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "0");
 
-    SDL_Window *win =
-        SDL_CreateWindow("Arena Battle (1-9: pick a move, SPACE: next round, ESC: finish)",
-                         SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, CANVAS_W, CANVAS_H,
-                         SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE |
-                             (options.windowed ? 0 : SDL_WINDOW_FULLSCREEN_DESKTOP));
+    SDL_Window *win = SDL_CreateWindow("Arena Battle", SDL_WINDOWPOS_CENTERED,
+                                       SDL_WINDOWPOS_CENTERED, CANVAS_W, CANVAS_H,
+                                       SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE |
+                                           (options.windowed ? 0 : SDL_WINDOW_FULLSCREEN_DESKTOP));
     if (win == NULL)
     {
         fprintf(stderr, "SDL_CreateWindow failed: %s\n", SDL_GetError());
         SDL_Quit();
         fb_destroy(fb);
-        scene_destroy(scene);
+
         return -1;
     }
 
@@ -104,12 +144,12 @@ int present_run_battle_window(Mage *m, Warrior *w, int *roundNum, BattleRound **
         SDL_DestroyWindow(win);
         SDL_Quit();
         fb_destroy(fb);
-        scene_destroy(scene);
+
         return -1;
     }
 
     SDL_Texture *tex = SDL_CreateTexture(ren, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING,
-                                         SCENE_WIDTH, SCENE_HEIGHT);
+                                         CANVAS_W, CANVAS_H);
     if (tex == NULL)
     {
         fprintf(stderr, "SDL_CreateTexture failed: %s\n", SDL_GetError());
@@ -117,7 +157,7 @@ int present_run_battle_window(Mage *m, Warrior *w, int *roundNum, BattleRound **
         SDL_DestroyWindow(win);
         SDL_Quit();
         fb_destroy(fb);
-        scene_destroy(scene);
+
         return -1;
     }
 
@@ -125,15 +165,11 @@ int present_run_battle_window(Mage *m, Warrior *w, int *roundNum, BattleRound **
     Uint64 next = SDL_GetPerformanceCounter(), freq = SDL_GetPerformanceFrequency();
     unsigned ticks = 0;
     int interval = LOGIC_HZ / app_fps();
-    int running = 1;
-    int rendered = 0;
-    int nuked = 0;
-    int offers[MAX_OFFERS];
-    int offerCount = 0;  // the player's skill offers waiting for a pick
-    int restPending = 0; // the player's rest stop choice is waiting
-    int gearOffers[MAX_GEAR_OFFERS];
-    int gearOfferCount = 0; // the player's gear offers waiting for a pick
-    while (running)
+    ui_init();
+    Game game;
+    game_init(&game, m, w, roundNum, logs, capacity, playerSide, sprite_dir);
+    int rendered = 0, last_w = 0, last_h = 0;
+    while (!game.done)
     {
         Uint64 now = SDL_GetPerformanceCounter();
         if (now < next)
@@ -144,138 +180,35 @@ int present_run_battle_window(Mage *m, Warrior *w, int *roundNum, BattleRound **
         if (now - next > freq / 4)
             next = now;
         next += freq / LOGIC_HZ;
-        // Input/UI state priority per frame (mutually exclusive):
-        // over -> learning skill -> equipping gear -> rest stop -> player move -> auto-step.
-        int over = nuked || dead(m->mHealth) || dead(w->wHealth) || isStalemate(m, w);
-        // The player picks with a number key only when they have a move to pay for
-        int learning = !over && offerCount > 0;
-        int equipping = !over && !learning && gearOfferCount > 0;
-        int resting = !over && !learning && !equipping && restPending;
-        int playerPicks =
-            !over && !learning && !equipping && !resting && player_can_pick(m, w, playerSide);
-
-        // Drain queued events; state-changing keys break immediately so flags
-        // recompute on the next frame before consuming further buffered input.
-        SDL_Event ev;
-        while (SDL_PollEvent(&ev))
-        {
-            if (ev.type == SDL_QUIT)
-            {
-                running = 0;
-            }
-            else if (ev.type == SDL_WINDOWEVENT && ev.window.event == SDL_WINDOWEVENT_SIZE_CHANGED)
-                resize(ren, tex);
-            else if (ev.type == SDL_KEYDOWN && !ev.key.repeat)
-            {
-                SDL_Keycode key = ev.key.keysym.sym;
-                if (key == SDLK_F11)
-                {
-                    SDL_SetWindowFullscreen(win, SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN
-                                                     ? 0
-                                                     : SDL_WINDOW_FULLSCREEN_DESKTOP);
-                    resize(ren, tex);
-                }
-                else if (key == SDLK_ESCAPE || key == SDLK_q)
-                {
-                    running = 0;
-                }
-                else if (over)
-                {
-                    continue; // only ESC/Q/close once the fight is decided
-                }
-                else if (learning && key >= SDLK_0 && key <= SDLK_9)
-                {
-                    int pick = (int)(key - SDLK_0);
-                    if (pick <= offerCount)
-                    {
-                        if (pick > 0)
-                        {
-                            learnSkill(playerSide, m, w, offers[pick - 1]);
-                        }
-                        offerCount = 0;
-                        break;
-                    }
-                }
-                else if (equipping && key >= SDLK_0 && key <= SDLK_9)
-                {
-                    int pick = (int)(key - SDLK_0);
-                    if (pick <= gearOfferCount)
-                    {
-                        if (pick > 0)
-                        {
-                            wearGear(playerSide, m, w, gearOffers[pick - 1]);
-                        }
-                        gearOfferCount = 0;
-                        break;
-                    }
-                }
-                else if (resting && (key == SDLK_1 || key == SDLK_2))
-                {
-                    doRestStop(playerSide, key == SDLK_1 ? REST_CHOICE_REST : REST_CHOICE_SIDE, m,
-                               w);
-                    restPending = 0;
-                    break;
-                }
-                else if (playerPicks && key >= SDLK_1 && key <= SDLK_9)
-                {
-                    int moves[MAX_KNOWN_MOVES];
-                    int count = playerSide == CLASS_MAGE
-                                    ? knownMoves(CLASS_MAGE, m->moves, m->moveCount, moves)
-                                    : knownMoves(CLASS_WARRIOR, w->moves, w->moveCount, moves);
-                    int pick = (int)(key - SDLK_1);
-                    const Move *mv = pick < count ? getMove(moves[pick]) : NULL;
-                    if (mv != NULL && mv->cost <= resourceOf(playerSide, m, w))
-                    {
-                        nuked = step_one_round(m, w, roundNum, logs, capacity, playerSide,
-                                               moves[pick], offers, &offerCount, gearOffers,
-                                               &gearOfferCount, &restPending);
-                        break; // re-check the state before reading more keys
-                    }
-                }
-                else if (!learning && !equipping && !resting && !playerPicks &&
-                         (key == SDLK_SPACE || key == SDLK_RETURN))
-                {
-                    nuked =
-                        step_one_round(m, w, roundNum, logs, capacity, playerSide, NO_MOVE, offers,
-                                       &offerCount, gearOffers, &gearOfferCount, &restPending);
-                    break;
-                }
-            }
-        }
-
-        if (ticks % 4 == 0)
-            scene_step(scene);
+        app_poll(&game, win);
+        game_tick(&game);
         if (ticks++ % interval)
             continue;
-        over = nuked || dead(m->mHealth) || dead(w->wHealth) || isStalemate(m, w);
-        char buf[SCENE_TEXT_LINES][48] = {{0}};
-        const char *lines[SCENE_TEXT_LINES];
-        int n = build_textbox(m, w, playerSide, over, *roundNum, *logs, offers, offerCount,
-                              gearOffers, gearOfferCount, restPending, buf, lines);
-
-        scene_render(fb, m, w, scene);
-        scene_draw_textbox(fb, lines, n);
-        SDL_UpdateTexture(tex, NULL, fb->pixels, fb->width * (int)sizeof(uint32_t));
-        SDL_RenderClear(ren);
-        SDL_RenderCopy(ren, tex, NULL, &(SDL_Rect){0, 0, CANVAS_W, CANVAS_H});
-        SDL_RenderPresent(ren);
-
-        rendered++;
-        if (max_frames > 0 && rendered >= max_frames)
+        int w_out, h_out;
+        if (!SDL_GetRendererOutputSize(ren, &w_out, &h_out) && (w_out != last_w || h_out != last_h))
         {
-            running = 0;
+            resize(ren, tex);
+            last_w = w_out;
+            last_h = h_out;
         }
+        game_draw(&game, fb);
+        SDL_UpdateTexture(tex, NULL, fb->pixels, CANVAS_W * sizeof(uint32_t));
+        SDL_RenderClear(ren);
+        SDL_RenderCopy(ren, tex, NULL, NULL);
+        SDL_RenderPresent(ren);
+        if (max_frames > 0 && ++rendered >= max_frames)
+            break;
     }
-
+    game_close(&game);
+    ui_close();
     SDL_DestroyTexture(tex);
     SDL_DestroyRenderer(ren);
     SDL_DestroyWindow(win);
     SDL_Quit();
     fb_destroy(fb);
-    scene_destroy(scene);
 
     // A stalemate ends at the tea party, which asks its questions in the terminal.
-    if (!nuked && !dead(m->mHealth) && !dead(w->wHealth) && isStalemate(m, w))
+    if (!dead(m->mHealth) && !dead(w->wHealth) && isStalemate(m, w))
     {
         teaParty(m, w, playerSide);
     }

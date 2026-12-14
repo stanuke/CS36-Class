@@ -1,3 +1,5 @@
+#include "screen_battle.h"
+#include "moves.h"
 #include "stage.h"
 #include "hud.h"
 #include "ui.h"
@@ -113,6 +115,16 @@ int main(int argc, char **argv)
         snapshot((const char *[]){"mage", "warrior", "auto"}[i], fb);
     }
     stage_close(&stage);
+
+    giveStarterMoves(&m, &w);
+    Game g;
+    int count = 0, cap = 4;
+    BattleRound *logs = calloc(cap, sizeof *logs);
+    game_init(&g, &m, &w, &count, &logs, &cap, 'M', "sprites");
+    game_draw(&g, fb);
+    snapshot("moves", fb);
+    game_close(&g);
+    free(logs);
 
     ui_close();
     fb_destroy(fb);

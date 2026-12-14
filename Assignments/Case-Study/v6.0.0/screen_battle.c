@@ -22,10 +22,10 @@
 // go to offers[] / *offerCount for the window to show (issue #32).
 // Returns 1 if the nuke dropped.
 int step_one_round(Mage *m, Warrior *w, int *roundNum, BattleRound **logs, int *capacity,
-                          char playerSide, int playerMove, int offers[MAX_OFFERS], int *offerCount,
-                          int gearOffers[MAX_GEAR_OFFERS], int *gearOfferCount, int *restPending)
+                   char playerSide, int playerMove, int offers[MAX_OFFERS], int *offerCount,
+                   int gearOffers[MAX_GEAR_OFFERS], int *gearOfferCount, int *restPending)
 {
-    events_emit((BattleEvent){EV_ROUND,0,0,*roundNum+1,NO_MOVE});
+    events_emit((BattleEvent){EV_ROUND, 0, 0, *roundNum + 1, NO_MOVE});
     if (randomRoll() < NUKE_CHANCE)
     {
         printf("\n*** A nuke drops on the arena. Nobody walks away. ***\n");
@@ -116,116 +116,149 @@ int player_can_pick(const Mage *m, const Warrior *w, char playerSide)
            aiMoveFor(playerSide, m, w) != NO_MOVE;
 }
 
-// Text box contents for this frame. buf holds the strings lines[] points at.
-int build_textbox(const Mage *m, const Warrior *w, char playerSide, int over, int roundNum,
-                         const BattleRound *logs, const int offers[], int offerCount,
-                         const int gearOffers[], int gearOfferCount, int restPending,
-                         char buf[SCENE_TEXT_LINES][48], const char *lines[])
+void game_init(Game *g, Mage *m, Warrior *w, int *count, BattleRound **logs, int *capacity,
+               char side, const char *root)
 {
-    int n = 0;
-    if (!over && offerCount == 0 && gearOfferCount > 0)
+    *g = (Game){.m = m, .w = w, .count = count, .rounds = logs, .capacity = capacity, .side = side};
+    stage_init(&g->stage, root, m, w);
+    events_set_sink(&g->events);
+}
+void game_close(Game *g)
+{
+    stage_close(&g->stage);
+    events_free(&g->events);
+}
+Choice game_choice(Game *g)
+{
+    if (dead(g->m->mHealth) || dead(g->w->wHealth))
+        return FINISHED;
+    if (g->skills)
+        return PICK_SKILL;
+    if (g->items)
+        return PICK_GEAR;
+    if (g->rest)
+        return PICK_REST;
+    if (isStalemate(g->m, g->w))
+        return FINISHED;
+    return player_can_pick(g->m, g->w, g->side) ? PICK_MOVE : ADVANCE;
+}
+static int move_list(Game *g, int *ids)
+{
+    return g->side == 'M' ? knownMoves('M', g->m->moves, g->m->moveCount, ids)
+                          : knownMoves('W', g->w->moves, g->w->moveCount, ids);
+}
+static int navigate(int cursor, int key, int count)
+{
+    int pages = (count + 3) / 4;
+    int next = cursor;
+    if (key == 'e' || key == 'q')
+        return ((cursor / 4 + (key == 'e' ? 1 : pages - 1)) % pages) * 4;
+    if (key == KEY_LEFT || key == 'a')
+        next--;
+    if (key == KEY_RIGHT || key == 'd')
+        next++;
+    if (key == KEY_UP || key == 'w')
+        next -= 2;
+    if (key == KEY_DOWN || key == 's')
+        next += 2;
+    return (next + count * 2) % count;
+}
+static void round_step(Game *g, int move)
+{
+    step_one_round(g->m, g->w, g->count, g->rounds, g->capacity, g->side, move, g->offers,
+                   &g->skills, g->gear, &g->items, &g->rest);
+    g->cursor = 0;
+}
+void game_key(Game *g, int key)
+{
+    Choice choice = game_choice(g);
+    if (key == KEY_ESC)
     {
-        snprintf(buf[n++], sizeof(buf[0]), "NEW GEAR! PICK 1-%d, 0: SKIP", gearOfferCount);
-        for (int i = 0; i < gearOfferCount && n < SCENE_TEXT_LINES; i++)
-        {
-            const Gear *g = getGear(gearOffers[i]);
-            snprintf(buf[n++], sizeof(buf[0]), "%d %.7s %.16s %.4s", i + 1, slotName(g->slot),
-                     g->name, rarityName(g->rarity));
-        }
+        g->done = 1;
+        return;
     }
-    else if (!over && offerCount == 0 && restPending)
+    int pick = key == KEY_ENTER ? g->cursor : key >= '1' && key <= '9' ? key - '1' : -1;
+    if (choice == PICK_MOVE)
     {
-        int isMage = playerSide == CLASS_MAGE;
-        snprintf(buf[n++], sizeof(buf[0]), "REST STOP! HP %d/%d", isMage ? m->mHealth : w->wHealth,
-                 isMage ? m->maxHealth : w->maxHealth);
-        snprintf(buf[n++], sizeof(buf[0]), "1 REST: HEAL %d%%, REFILL %s", REST_HEAL_PCT,
-                 isMage ? "MANA" : "STAMINA");
-        snprintf(buf[n++], sizeof(buf[0]), "2 SIDE BATTLE: +%d XP",
-                 sideBattleXp(isMage ? m->level : w->level));
+        int ids[MAX_KNOWN_MOVES], n = move_list(g, ids);
+        g->cursor = navigate(g->cursor, key, n);
+        if (pick >= 0 && pick < n && getMove(ids[pick])->cost <= resourceOf(g->side, g->m, g->w))
+            round_step(g, ids[pick]);
     }
-    else if (!over && offerCount > 0)
+    else if (choice == ADVANCE && (key == ' ' || key == KEY_ENTER))
+        round_step(g, NO_MOVE);
+    else if (choice == PICK_SKILL && key >= '0' && key <= '0' + g->skills)
     {
-        snprintf(buf[n++], sizeof(buf[0]), "NEW SKILL! PICK 1-%d, 0: SKIP", offerCount);
-        for (int i = 0; i < offerCount && n < SCENE_TEXT_LINES; i++)
-        {
-            const Move *mv = getMove(offers[i]);
-            snprintf(buf[n++], sizeof(buf[0]), "%d %.11s %.15s %d %.9s", i + 1,
-                     rarityTag(mv->rarity), mv->name, mv->cost, effectName(mv->effect));
-        }
+        if (key != '0')
+            learnSkill(g->side, g->m, g->w, g->offers[pick]);
+        g->skills = 0;
     }
-    else if (over)
+    else if (choice == PICK_GEAR && key >= '0' && key <= '0' + g->items)
     {
-        char winner = battleWinner((Mage *)m, (Warrior *)w);
-        if (winner != 0)
-        {
-            snprintf(buf[n], sizeof(buf[0]), "%.19s WINS!", winner == 'M' ? m->mName : w->wName);
-        }
-        else if (!dead(m->mHealth) && isStalemate((Mage *)m, (Warrior *)w))
-        {
-            snprintf(buf[n], sizeof(buf[0]), "STALEMATE: TEA IN THE TERMINAL");
-        }
-        else
-        {
-            snprintf(buf[n], sizeof(buf[0]), "THE BATTLE IS A DRAW.");
-        }
-        n++;
-        snprintf(buf[n++], sizeof(buf[0]), "PRESS ESC FOR THE REPORT");
+        if (key != '0')
+            wearGear(g->side, g->m, g->w, g->gear[pick]);
+        g->items = 0;
     }
-    else if (player_can_pick(m, w, playerSide))
+    else if (choice == PICK_REST && (key == '1' || key == '2'))
     {
-        int moves[MAX_KNOWN_MOVES];
-        int count = playerSide == CLASS_MAGE
-                        ? knownMoves(CLASS_MAGE, m->moves, m->moveCount, moves)
-                        : knownMoves(CLASS_WARRIOR, w->moves, w->moveCount, moves);
-        int resource = resourceOf(playerSide, m, w);
-        // the box covers the mage's HUD, so the title repeats the player's HP
-        snprintf(buf[n++], sizeof(buf[0]), "%.8s HP %d %s %d: PICK A MOVE",
-                 playerSide == CLASS_MAGE ? m->mName : w->wName,
-                 playerSide == CLASS_MAGE ? m->mHealth : w->wHealth, resourceName(playerSide),
-                 resource);
-        // 2 moves: one per row with the cost; more: 3 rows x 3 columns, names
-        // cut to fit, an X after the number marks a move it can't afford
-        int rows = SCENE_TEXT_LINES - 1;
-        for (int i = 0; i < count && i < MAX_KNOWN_MOVES; i++)
-        {
-            const Move *mv = getMove(moves[i]);
-            char item[24];
-            if (count <= rows)
-            {
-                snprintf(item, sizeof(item), "%d%s%.15s %d", i + 1, mv->cost > resource ? "X" : " ",
-                         mv->name, mv->cost);
-            }
-            else
-            {
-                snprintf(item, sizeof(item), "%d%s%.9s", i + 1, mv->cost > resource ? "X" : " ",
-                         mv->name);
-            }
-            int row = 1 + i % rows;
-            size_t len = strlen(buf[row]);
-            snprintf(buf[row] + len, sizeof(buf[0]) - len, "%-12s", item);
-            n = row + 1 > n ? row + 1 : n;
-        }
+        doRestStop(g->side, key - '0', g->m, g->w);
+        g->rest = 0;
     }
+}
+void game_tick(Game *g) { g->tick++; }
+static void move_cards(Game *g, Framebuffer *fb)
+{
+    int ids[MAX_KNOWN_MOVES], n = move_list(g, ids), page = g->cursor / 4;
+    char buf[128];
+    const Move *mv = getMove(ids[g->cursor]);
+    const char *effects[] = {"Direct damage.", "Burns for 3 rounds.", "Stuns for one turn.",
+                             "Heals 50% of damage dealt."};
+    const IconId icons[] = {NONE, BURN, STUN, DRAIN};
+    ui_window(fb, 6, CARD_Y, 248, 88, NORMAL);
+    ui_text(fb, TITLE, 16, 276, mv->name, NAVY, 0);
+    snprintf(buf, sizeof buf, "%s   %d %s   PWR %d%%", rarityName(mv->rarity), mv->cost,
+             g->side == 'M' ? "MP" : "ST", mv->powerPct);
+    ui_text(fb, BODY, 16, 295, buf, INK, 0);
+    ui_text(fb, BODY, 16, 310, effects[mv->effect], SLATE, 0);
+    snprintf(buf, sizeof buf, "Q/E page %d/%d   Enter to play", page + 1, (n + 3) / 4);
+    ui_text(fb, BODY, 16, 333, buf, DARK_GOLD, 0);
+    for (int j = 0; j < 4 && 4 * page + j < n; j++)
+    {
+        int i = 4 * page + j, x = CARD_X + (j % 2) * (CARD_W + 6),
+            y = CARD_Y + (j / 2) * (CARD_H + 5);
+        mv = getMove(ids[i]);
+        int locked = mv->cost > resourceOf(g->side, g->m, g->w);
+        ui_card(fb, x, y, CARD_W, CARD_H, mv->rarity,
+                locked           ? DISABLED
+                : i == g->cursor ? HIGHLIGHT
+                                 : NORMAL);
+        if (i == g->cursor)
+            ui_cursor(fb, x + 12, y + 20, g->tick);
+        snprintf(buf, sizeof buf, "%d %s", i + 1, mv->name);
+        ui_text(fb, BODY, x + 22, y + 9, buf, locked ? SLATE : INK, 0);
+        ui_icon(fb, locked ? LOCK : icons[mv->effect], x + 154, y + 11);
+        snprintf(buf, sizeof buf, "%d %s", mv->cost, g->side == 'M' ? "MP" : "ST");
+        ui_text(fb, SMALL, x + 22, y + 23, buf, SLATE, 0);
+        for (int p = 0; p < 10 && p * 40 < mv->powerPct; p++)
+            gfx_fill_rect(fb, x + 68 + p * 7, y + 25, 5, 4, palette[locked ? STEEL : DARK_GOLD]);
+    }
+}
+void game_draw(Game *g, Framebuffer *fb)
+{
+    for (int i = 0; i < 2; i++)
+        g->stage.shown[i] = meters(i ? 'W' : 'M', g->m, g->w);
+    stage_draw(fb, &g->stage, g->m, g->w, g->side, g->tick);
+    gfx_fill_rect(fb, 0, MESSAGE_Y, CANVAS_W, CANVAS_H - MESSAGE_Y, palette[NAVY]);
+    Choice choice = game_choice(g);
+    if (choice == PICK_MOVE)
+        move_cards(g, fb);
     else
     {
-        if (roundNum > 0)
-        {
-            const BattleRound *r = &logs[roundNum - 1];
-            snprintf(buf[n++], sizeof(buf[0]), "ROUND %d: %.10s %d  %.10s %d", r->round, m->mName,
-                     r->mageDamage, w->wName, r->warriorDamage);
-        }
-        if (playerSide != 0)
-        {
-            snprintf(buf[n++], sizeof(buf[0]), "%s",
-                     statusOf(playerSide, m, w)->stunned ? "STUNNED!"
-                     : playerSide == CLASS_MAGE          ? "OUT OF MANA!"
-                                                         : "TOO TIRED!");
-        }
-        snprintf(buf[n++], sizeof(buf[0]), "SPACE: NEXT ROUND  ESC: FINISH");
+        ui_window(fb, 6, CARD_Y, 628, 88, NORMAL);
+        ui_text(fb, BODY, 24, 298,
+                choice == FINISHED  ? "Battle over. ESC for report."
+                : choice == ADVANCE ? "SPACE  Next round"
+                                    : "Choose 1-3 or skip with 0",
+                INK, 0);
     }
-    for (int i = 0; i < n; i++)
-    {
-        lines[i] = buf[i];
-    }
-    return n;
 }
