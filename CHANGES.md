@@ -124,3 +124,4 @@ Open issues, oldest first. Planned versions are not final.
 | [#103](https://github.com/stanuke/CS36-Class/issues/103) | [v6.3.0 · 4.B] Draw setup portraits and steppers | — | — |
 | [#104](https://github.com/stanuke/CS36-Class/issues/104) | [v6.3.0 · 4.C] Draw gear and reward panels | — | — |
 | [#105](https://github.com/stanuke/CS36-Class/issues/105) | [v6.3.0 · 4.D] Draw camp and monster animations | — | — |
+| [#106](https://github.com/stanuke/CS36-Class/issues/106) | [v6.3.0 · 4.E] Draw outcome scenes and the tea table | — | — |
