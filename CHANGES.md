@@ -13,12 +13,13 @@ this file does not repeat it.
 
 | Version | Issue | Branch | PR |
 |---|---|---|---|
-| **v6.2.0** (in progress; newest folder on `main` is `v6.1.0`) | [#90](https://github.com/stanuke/CS36-Class/issues/90), [#91](https://github.com/stanuke/CS36-Class/issues/91), [#92](https://github.com/stanuke/CS36-Class/issues/92) | `release/v6.2.0` | [#145](https://github.com/stanuke/CS36-Class/pull/145) (open) |
+| **v6.2.0** (newest folder on `main`) | [#90](https://github.com/stanuke/CS36-Class/issues/90), [#91](https://github.com/stanuke/CS36-Class/issues/91), [#92](https://github.com/stanuke/CS36-Class/issues/92) | `release/v6.2.0` | [#145](https://github.com/stanuke/CS36-Class/pull/145) (merged) |
 
 ## Releases
 
 | Version | Release | Date | PRs in it |
 |---|---|---|---|
+| v6.2.0 | [v6.2.0](https://github.com/stanuke/CS36-Class/releases/tag/v6.2.0) | 2026-12-14 | [#138](https://github.com/stanuke/CS36-Class/pull/138), [#139](https://github.com/stanuke/CS36-Class/pull/139), [#140](https://github.com/stanuke/CS36-Class/pull/140), [#141](https://github.com/stanuke/CS36-Class/pull/141), [#145](https://github.com/stanuke/CS36-Class/pull/145) |
 | v6.1.0 | [v6.1.0](https://github.com/stanuke/CS36-Class/releases/tag/v6.1.0) | 2026-12-14 | [#126](https://github.com/stanuke/CS36-Class/pull/126), [#127](https://github.com/stanuke/CS36-Class/pull/127), [#128](https://github.com/stanuke/CS36-Class/pull/128), [#129](https://github.com/stanuke/CS36-Class/pull/129), [#130](https://github.com/stanuke/CS36-Class/pull/130), [#132](https://github.com/stanuke/CS36-Class/pull/132), [#133](https://github.com/stanuke/CS36-Class/pull/133), [#134](https://github.com/stanuke/CS36-Class/pull/134), [#137](https://github.com/stanuke/CS36-Class/pull/137) |
 | v6.0.0 | [v6.0.0](https://github.com/stanuke/CS36-Class/releases/tag/v6.0.0) | 2026-12-14 | [#44](https://github.com/stanuke/CS36-Class/pull/44), [#49](https://github.com/stanuke/CS36-Class/pull/49), [#50](https://github.com/stanuke/CS36-Class/pull/50), [#51](https://github.com/stanuke/CS36-Class/pull/51), [#52](https://github.com/stanuke/CS36-Class/pull/52), [#107](https://github.com/stanuke/CS36-Class/pull/107), [#108](https://github.com/stanuke/CS36-Class/pull/108), [#109](https://github.com/stanuke/CS36-Class/pull/109), [#110](https://github.com/stanuke/CS36-Class/pull/110), [#111](https://github.com/stanuke/CS36-Class/pull/111), [#112](https://github.com/stanuke/CS36-Class/pull/112), [#114](https://github.com/stanuke/CS36-Class/pull/114), [#115](https://github.com/stanuke/CS36-Class/pull/115), [#116](https://github.com/stanuke/CS36-Class/pull/116), [#117](https://github.com/stanuke/CS36-Class/pull/117), [#118](https://github.com/stanuke/CS36-Class/pull/118), [#119](https://github.com/stanuke/CS36-Class/pull/119), [#120](https://github.com/stanuke/CS36-Class/pull/120), [#121](https://github.com/stanuke/CS36-Class/pull/121), [#122](https://github.com/stanuke/CS36-Class/pull/122), [#123](https://github.com/stanuke/CS36-Class/pull/123), [#124](https://github.com/stanuke/CS36-Class/pull/124), [#125](https://github.com/stanuke/CS36-Class/pull/125) |
 | v5.4.0 | [v5.4.0](https://github.com/stanuke/CS36-Class/releases/tag/v5.4.0) | 2026-12-13 | [#48](https://github.com/stanuke/CS36-Class/pull/48) |
@@ -38,12 +39,12 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 
 | Date | Release | Branch | Issue | PR | Status | Summary |
 |---|---|---|---|---|---|---|
+| 2026-12-14 | v6.2.0 | `release/v6.2.0` | [#90](https://github.com/stanuke/CS36-Class/issues/90), [#91](https://github.com/stanuke/CS36-Class/issues/91), [#92](https://github.com/stanuke/CS36-Class/issues/92) | [#145](https://github.com/stanuke/CS36-Class/pull/145) | merged | Release v6.2.0: arenas |
 | 2026-12-14 | — | `art/v6.1.0` | none | [#146](https://github.com/stanuke/CS36-Class/pull/146) | open | Add v6.1.0 pixel art pack (palette, fonts, fighters, UI kit, Colosseum) |
-| 2026-12-14 | v6.2.0 (on merge) | `release/v6.2.0` | [#90](https://github.com/stanuke/CS36-Class/issues/90), [#91](https://github.com/stanuke/CS36-Class/issues/91), [#92](https://github.com/stanuke/CS36-Class/issues/92) | [#145](https://github.com/stanuke/CS36-Class/pull/145) | open | Release v6.2.0: arenas |
-| 2026-12-14 | — | `chore/v6.2.0-folder` | none | [#141](https://github.com/stanuke/CS36-Class/pull/141) | merged | Move the game into v6.2.0 |
-| 2026-12-14 | — | `feat/92-arena-choice` | [#92](https://github.com/stanuke/CS36-Class/issues/92) | [#140](https://github.com/stanuke/CS36-Class/pull/140) | merged | [v6.2.0 · 3.3] Choose an arena by level or seed |
-| 2026-12-14 | — | `feat/91-ambient` | [#91](https://github.com/stanuke/CS36-Class/issues/91) | [#139](https://github.com/stanuke/CS36-Class/pull/139) | merged | [v6.2.0 · 3.2] Animate scenery within the frame budget |
-| 2026-12-14 | — | `feat/90-tilemaps` | [#90](https://github.com/stanuke/CS36-Class/issues/90) | [#138](https://github.com/stanuke/CS36-Class/pull/138) | merged | [v6.2.0 · 3.1] Render layered arena tilemaps |
+| 2026-12-14 | v6.2.0 | `chore/v6.2.0-folder` | none | [#141](https://github.com/stanuke/CS36-Class/pull/141) | merged | Move the game into v6.2.0 |
+| 2026-12-14 | v6.2.0 | `feat/92-arena-choice` | [#92](https://github.com/stanuke/CS36-Class/issues/92) | [#140](https://github.com/stanuke/CS36-Class/pull/140) | merged | [v6.2.0 · 3.3] Choose an arena by level or seed |
+| 2026-12-14 | v6.2.0 | `feat/91-ambient` | [#91](https://github.com/stanuke/CS36-Class/issues/91) | [#139](https://github.com/stanuke/CS36-Class/pull/139) | merged | [v6.2.0 · 3.2] Animate scenery within the frame budget |
+| 2026-12-14 | v6.2.0 | `feat/90-tilemaps` | [#90](https://github.com/stanuke/CS36-Class/issues/90) | [#138](https://github.com/stanuke/CS36-Class/pull/138) | merged | [v6.2.0 · 3.1] Render layered arena tilemaps |
 | 2026-12-14 | v6.1.0 | `release/v6.1.0` | [#81](https://github.com/stanuke/CS36-Class/issues/81), [#82](https://github.com/stanuke/CS36-Class/issues/82), [#83](https://github.com/stanuke/CS36-Class/issues/83), [#84](https://github.com/stanuke/CS36-Class/issues/84), [#85](https://github.com/stanuke/CS36-Class/issues/85), [#86](https://github.com/stanuke/CS36-Class/issues/86), [#87](https://github.com/stanuke/CS36-Class/issues/87) | [#137](https://github.com/stanuke/CS36-Class/pull/137) | merged | Release v6.1.0: animation and combat VFX |
 | 2026-12-14 | v6.1.0 | `chore/v6.1.0-folder` | none | [#134](https://github.com/stanuke/CS36-Class/pull/134) | merged | Move the game into v6.1.0 |
 | 2026-12-14 | v6.1.0 | `feat/87-status-overlays` | [#87](https://github.com/stanuke/CS36-Class/issues/87) | [#133](https://github.com/stanuke/CS36-Class/pull/133) | merged | [v6.1.0 · 2.7] Keep status effects visible |
@@ -110,9 +111,6 @@ Open issues, oldest first. Planned versions are not final.
 
 | Issue | Title | Depends on | Planned version |
 |---|---|---|---|
-| [#90](https://github.com/stanuke/CS36-Class/issues/90) | [v6.2.0 · 3.1] Render layered arena tilemaps | — | — |
-| [#91](https://github.com/stanuke/CS36-Class/issues/91) | [v6.2.0 · 3.2] Animate scenery within the frame budget | — | — |
-| [#92](https://github.com/stanuke/CS36-Class/issues/92) | [v6.2.0 · 3.3] Choose an arena by level or seed | — | — |
 | [#97](https://github.com/stanuke/CS36-Class/issues/97) | [v6.3.0 · 4.1] Route input between game screens | — | — |
 | [#98](https://github.com/stanuke/CS36-Class/issues/98) | [v6.3.0 · 4.2] Set up fighters inside SDL | — | — |
 | [#99](https://github.com/stanuke/CS36-Class/issues/99) | [v6.3.0 · 4.3] Explain level, skill and gear rewards | — | — |
