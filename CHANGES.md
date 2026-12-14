@@ -93,3 +93,5 @@ Open issues, oldest first. Planned versions are not final.
 | [#72](https://github.com/stanuke/CS36-Class/issues/72) | [v6.0.0 · 1.5] Offer skills, gear and rest with cards | — | — |
 | [#73](https://github.com/stanuke/CS36-Class/issues/73) | [v6.0.0 · 1.6] Render both fighters from the chosen perspective | — | — |
 | [#74](https://github.com/stanuke/CS36-Class/issues/74) | [v6.0.0 · 1.A] Draw small, body and title glyphs | — | — |
+| [#75](https://github.com/stanuke/CS36-Class/issues/75) | [v6.0.0 · 1.B] Draw UI frames, cursors and icons | — | — |
+| [#76](https://github.com/stanuke/CS36-Class/issues/76) | [v6.0.0 · 1.C] Draw four idle fighter views | — | — |
