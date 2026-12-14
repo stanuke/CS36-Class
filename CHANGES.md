@@ -13,7 +13,7 @@ this file does not repeat it.
 
 | Version | Issue | Branch | PR |
 |---|---|---|---|
-| **v6.1.0** (newest folder on `main`) | [#81](https://github.com/stanuke/CS36-Class/issues/81), [#82](https://github.com/stanuke/CS36-Class/issues/82), [#83](https://github.com/stanuke/CS36-Class/issues/83), [#84](https://github.com/stanuke/CS36-Class/issues/84), [#85](https://github.com/stanuke/CS36-Class/issues/85), [#86](https://github.com/stanuke/CS36-Class/issues/86), [#87](https://github.com/stanuke/CS36-Class/issues/87) | `release/v6.1.0` | [#137](https://github.com/stanuke/CS36-Class/pull/137) (merged) |
+| **v6.2.0** (in progress; newest folder on `main` is `v6.1.0`) | [#90](https://github.com/stanuke/CS36-Class/issues/90), [#91](https://github.com/stanuke/CS36-Class/issues/91), [#92](https://github.com/stanuke/CS36-Class/issues/92) | `release/v6.2.0` | [#145](https://github.com/stanuke/CS36-Class/pull/145) (open) |
 
 ## Releases
 
@@ -38,6 +38,7 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 
 | Date | Release | Branch | Issue | PR | Status | Summary |
 |---|---|---|---|---|---|---|
+| 2026-12-14 | v6.2.0 (on merge) | `release/v6.2.0` | [#90](https://github.com/stanuke/CS36-Class/issues/90), [#91](https://github.com/stanuke/CS36-Class/issues/91), [#92](https://github.com/stanuke/CS36-Class/issues/92) | [#145](https://github.com/stanuke/CS36-Class/pull/145) | open | Release v6.2.0: arenas |
 | 2026-12-14 | — | `chore/v6.2.0-folder` | none | [#141](https://github.com/stanuke/CS36-Class/pull/141) | merged | Move the game into v6.2.0 |
 | 2026-12-14 | — | `feat/92-arena-choice` | [#92](https://github.com/stanuke/CS36-Class/issues/92) | [#140](https://github.com/stanuke/CS36-Class/pull/140) | merged | [v6.2.0 · 3.3] Choose an arena by level or seed |
 | 2026-12-14 | — | `feat/91-ambient` | [#91](https://github.com/stanuke/CS36-Class/issues/91) | [#139](https://github.com/stanuke/CS36-Class/pull/139) | merged | [v6.2.0 · 3.2] Animate scenery within the frame budget |
