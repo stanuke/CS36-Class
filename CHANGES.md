@@ -13,7 +13,7 @@ this file does not repeat it.
 
 | Version | Issue | Branch | PR |
 |---|---|---|---|
-| **v6.3.0** (in progress; newest folder on `main` is `v6.2.0`) | [#99](https://github.com/stanuke/CS36-Class/issues/99) | `feat/99-rewards` | [#150](https://github.com/stanuke/CS36-Class/pull/150) (open) |
+| **v6.3.0** (in progress; newest folder on `main` is `v6.2.0`) | — | `chore/v6.3.0-folder` | [#154](https://github.com/stanuke/CS36-Class/pull/154) (open) |
 
 ## Releases
 
@@ -39,6 +39,9 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 
 | Date | Release | Branch | Issue | PR | Status | Summary |
 |---|---|---|---|---|---|---|
+| 2026-12-14 | v6.3.0 (on merge) | `chore/v6.3.0-folder` | none | [#154](https://github.com/stanuke/CS36-Class/pull/154) | open | Move the game into v6.3.0 |
+| 2026-12-14 | v6.3.0 (on merge) | `feat/101-end-screens` | [#101](https://github.com/stanuke/CS36-Class/issues/101) | [#152](https://github.com/stanuke/CS36-Class/pull/152) | open | [v6.3.0 · 4.5] Show tea choices, XP and bonus totals |
+| 2026-12-14 | v6.3.0 (on merge) | `feat/100-rest-scene` | [#100](https://github.com/stanuke/CS36-Class/issues/100) | [#151](https://github.com/stanuke/CS36-Class/pull/151) | open | [v6.3.0 · 4.4] Play rest stops and monster exchanges in-window |
 | 2026-12-14 | v6.3.0 (on merge) | `feat/99-rewards` | [#99](https://github.com/stanuke/CS36-Class/issues/99) | [#150](https://github.com/stanuke/CS36-Class/pull/150) | open | [v6.3.0 · 4.3] Explain level, skill and gear rewards |
 | 2026-12-14 | v6.3.0 (on merge) | `feat/98-sdl-setup` | [#98](https://github.com/stanuke/CS36-Class/issues/98) | [#149](https://github.com/stanuke/CS36-Class/pull/149) | open | [v6.3.0 · 4.2] Set up fighters inside SDL |
 | 2026-12-14 | v6.3.0 (on merge) | `feat/97-screen-router` | [#97](https://github.com/stanuke/CS36-Class/issues/97) | [#148](https://github.com/stanuke/CS36-Class/pull/148) | open | [v6.3.0 · 4.1] Route input between game screens |
