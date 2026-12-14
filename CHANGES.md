@@ -13,12 +13,13 @@ this file does not repeat it.
 
 | Version | Issue | Branch | PR |
 |---|---|---|---|
-| **v6.1.0** (in progress; newest folder on `main` is `v6.0.0`) | — | `chore/v6.1.0-folder` | [#134](https://github.com/stanuke/CS36-Class/pull/134) (open) |
+| **v6.1.0** (newest folder on `main`) | [#81](https://github.com/stanuke/CS36-Class/issues/81), [#82](https://github.com/stanuke/CS36-Class/issues/82), [#83](https://github.com/stanuke/CS36-Class/issues/83), [#84](https://github.com/stanuke/CS36-Class/issues/84), [#85](https://github.com/stanuke/CS36-Class/issues/85), [#86](https://github.com/stanuke/CS36-Class/issues/86), [#87](https://github.com/stanuke/CS36-Class/issues/87) | `release/v6.1.0` | [#137](https://github.com/stanuke/CS36-Class/pull/137) (merged) |
 
 ## Releases
 
 | Version | Release | Date | PRs in it |
 |---|---|---|---|
+| v6.1.0 | [v6.1.0](https://github.com/stanuke/CS36-Class/releases/tag/v6.1.0) | 2026-12-14 | [#126](https://github.com/stanuke/CS36-Class/pull/126), [#127](https://github.com/stanuke/CS36-Class/pull/127), [#128](https://github.com/stanuke/CS36-Class/pull/128), [#129](https://github.com/stanuke/CS36-Class/pull/129), [#130](https://github.com/stanuke/CS36-Class/pull/130), [#132](https://github.com/stanuke/CS36-Class/pull/132), [#133](https://github.com/stanuke/CS36-Class/pull/133), [#134](https://github.com/stanuke/CS36-Class/pull/134), [#137](https://github.com/stanuke/CS36-Class/pull/137) |
 | v6.0.0 | [v6.0.0](https://github.com/stanuke/CS36-Class/releases/tag/v6.0.0) | 2026-12-14 | [#44](https://github.com/stanuke/CS36-Class/pull/44), [#49](https://github.com/stanuke/CS36-Class/pull/49), [#50](https://github.com/stanuke/CS36-Class/pull/50), [#51](https://github.com/stanuke/CS36-Class/pull/51), [#52](https://github.com/stanuke/CS36-Class/pull/52), [#107](https://github.com/stanuke/CS36-Class/pull/107), [#108](https://github.com/stanuke/CS36-Class/pull/108), [#109](https://github.com/stanuke/CS36-Class/pull/109), [#110](https://github.com/stanuke/CS36-Class/pull/110), [#111](https://github.com/stanuke/CS36-Class/pull/111), [#112](https://github.com/stanuke/CS36-Class/pull/112), [#114](https://github.com/stanuke/CS36-Class/pull/114), [#115](https://github.com/stanuke/CS36-Class/pull/115), [#116](https://github.com/stanuke/CS36-Class/pull/116), [#117](https://github.com/stanuke/CS36-Class/pull/117), [#118](https://github.com/stanuke/CS36-Class/pull/118), [#119](https://github.com/stanuke/CS36-Class/pull/119), [#120](https://github.com/stanuke/CS36-Class/pull/120), [#121](https://github.com/stanuke/CS36-Class/pull/121), [#122](https://github.com/stanuke/CS36-Class/pull/122), [#123](https://github.com/stanuke/CS36-Class/pull/123), [#124](https://github.com/stanuke/CS36-Class/pull/124), [#125](https://github.com/stanuke/CS36-Class/pull/125) |
 | v5.4.0 | [v5.4.0](https://github.com/stanuke/CS36-Class/releases/tag/v5.4.0) | 2026-12-13 | [#48](https://github.com/stanuke/CS36-Class/pull/48) |
 | v5.3.0 | [v5.3.0](https://github.com/stanuke/CS36-Class/releases/tag/v5.3.0) | 2026-12-13 | [#46](https://github.com/stanuke/CS36-Class/pull/46), [#47](https://github.com/stanuke/CS36-Class/pull/47) |
@@ -37,14 +38,15 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 
 | Date | Release | Branch | Issue | PR | Status | Summary |
 |---|---|---|---|---|---|---|
-| 2026-12-14 | v6.1.0 (on merge) | `chore/v6.1.0-folder` | none | [#134](https://github.com/stanuke/CS36-Class/pull/134) | open | Move the game into v6.1.0 |
-| 2026-12-14 | v6.1.0 (on merge) | `feat/87-status-overlays` | [#87](https://github.com/stanuke/CS36-Class/issues/87) | [#133](https://github.com/stanuke/CS36-Class/pull/133) | open | [v6.1.0 · 2.7] Keep status effects visible |
-| 2026-12-14 | v6.1.0 (on merge) | `feat/86-particles` | [#86](https://github.com/stanuke/CS36-Class/issues/86) | [#132](https://github.com/stanuke/CS36-Class/pull/132) | open | [v6.1.0 · 2.6] Animate projectiles and particles |
-| 2026-12-14 | v6.1.0 (on merge) | `feat/85-impact` | [#85](https://github.com/stanuke/CS36-Class/issues/85) | [#130](https://github.com/stanuke/CS36-Class/pull/130) | open | [v6.1.0 · 2.5] Add hit flash, impact and reduced motion |
-| 2026-12-14 | v6.1.0 (on merge) | `feat/84-bar-drain` | [#84](https://github.com/stanuke/CS36-Class/issues/84) | [#129](https://github.com/stanuke/CS36-Class/pull/129) | open | [v6.1.0 · 2.4] Animate resource and health bars |
-| 2026-12-14 | v6.1.0 (on merge) | `feat/83-numbers` | [#83](https://github.com/stanuke/CS36-Class/issues/83) | [#128](https://github.com/stanuke/CS36-Class/pull/128) | open | [v6.1.0 · 2.3] Float and fade combat numbers |
-| 2026-12-14 | v6.1.0 (on merge) | `feat/82-sequencer` | [#82](https://github.com/stanuke/CS36-Class/issues/82) | [#127](https://github.com/stanuke/CS36-Class/pull/127) | open | [v6.1.0 · 2.2] Sequence combat feedback without rerolling |
-| 2026-12-14 | v6.1.0 (on merge) | `feat/81-anim-player` | [#81](https://github.com/stanuke/CS36-Class/issues/81) | [#126](https://github.com/stanuke/CS36-Class/pull/126) | open | [v6.1.0 · 2.1] Play fighter animations by tick |
+| 2026-12-14 | v6.1.0 | `release/v6.1.0` | [#81](https://github.com/stanuke/CS36-Class/issues/81), [#82](https://github.com/stanuke/CS36-Class/issues/82), [#83](https://github.com/stanuke/CS36-Class/issues/83), [#84](https://github.com/stanuke/CS36-Class/issues/84), [#85](https://github.com/stanuke/CS36-Class/issues/85), [#86](https://github.com/stanuke/CS36-Class/issues/86), [#87](https://github.com/stanuke/CS36-Class/issues/87) | [#137](https://github.com/stanuke/CS36-Class/pull/137) | merged | Release v6.1.0: animation and combat VFX |
+| 2026-12-14 | v6.1.0 | `chore/v6.1.0-folder` | none | [#134](https://github.com/stanuke/CS36-Class/pull/134) | merged | Move the game into v6.1.0 |
+| 2026-12-14 | v6.1.0 | `feat/87-status-overlays` | [#87](https://github.com/stanuke/CS36-Class/issues/87) | [#133](https://github.com/stanuke/CS36-Class/pull/133) | merged | [v6.1.0 · 2.7] Keep status effects visible |
+| 2026-12-14 | v6.1.0 | `feat/86-particles` | [#86](https://github.com/stanuke/CS36-Class/issues/86) | [#132](https://github.com/stanuke/CS36-Class/pull/132) | merged | [v6.1.0 · 2.6] Animate projectiles and particles |
+| 2026-12-14 | v6.1.0 | `feat/85-impact` | [#85](https://github.com/stanuke/CS36-Class/issues/85) | [#130](https://github.com/stanuke/CS36-Class/pull/130) | merged | [v6.1.0 · 2.5] Add hit flash, impact and reduced motion |
+| 2026-12-14 | v6.1.0 | `feat/84-bar-drain` | [#84](https://github.com/stanuke/CS36-Class/issues/84) | [#129](https://github.com/stanuke/CS36-Class/pull/129) | merged | [v6.1.0 · 2.4] Animate resource and health bars |
+| 2026-12-14 | v6.1.0 | `feat/83-numbers` | [#83](https://github.com/stanuke/CS36-Class/issues/83) | [#128](https://github.com/stanuke/CS36-Class/pull/128) | merged | [v6.1.0 · 2.3] Float and fade combat numbers |
+| 2026-12-14 | v6.1.0 | `feat/82-sequencer` | [#82](https://github.com/stanuke/CS36-Class/issues/82) | [#127](https://github.com/stanuke/CS36-Class/pull/127) | merged | [v6.1.0 · 2.2] Sequence combat feedback without rerolling |
+| 2026-12-14 | v6.1.0 | `feat/81-anim-player` | [#81](https://github.com/stanuke/CS36-Class/issues/81) | [#126](https://github.com/stanuke/CS36-Class/pull/126) | merged | [v6.1.0 · 2.1] Play fighter animations by tick |
 | 2026-12-14 | v6.0.0 | `release/v6.0.0` | [#54](https://github.com/stanuke/CS36-Class/issues/54), [#55](https://github.com/stanuke/CS36-Class/issues/55), [#57](https://github.com/stanuke/CS36-Class/issues/57), [#58](https://github.com/stanuke/CS36-Class/issues/58), [#60](https://github.com/stanuke/CS36-Class/issues/60), [#61](https://github.com/stanuke/CS36-Class/issues/61), [#63](https://github.com/stanuke/CS36-Class/issues/63), [#64](https://github.com/stanuke/CS36-Class/issues/64), [#65](https://github.com/stanuke/CS36-Class/issues/65), [#68](https://github.com/stanuke/CS36-Class/issues/68), [#69](https://github.com/stanuke/CS36-Class/issues/69), [#70](https://github.com/stanuke/CS36-Class/issues/70), [#71](https://github.com/stanuke/CS36-Class/issues/71), [#72](https://github.com/stanuke/CS36-Class/issues/72), [#73](https://github.com/stanuke/CS36-Class/issues/73), [#78](https://github.com/stanuke/CS36-Class/issues/78), [#79](https://github.com/stanuke/CS36-Class/issues/79) | [#125](https://github.com/stanuke/CS36-Class/pull/125) | merged | Release v6.0.0: pixel UI |
 | 2026-12-14 | v6.0.0 | `feat/79-end-log` | [#79](https://github.com/stanuke/CS36-Class/issues/79) | [#124](https://github.com/stanuke/CS36-Class/pull/124) | merged | [v6.0.0 · 1.8] Show an outcome banner and scrollable event log |
 | 2026-12-14 | v6.0.0 | `feat/78-pause-menu` | [#78](https://github.com/stanuke/CS36-Class/issues/78) | [#123](https://github.com/stanuke/CS36-Class/pull/123) | merged | [v6.0.0 · 1.7] Pause safely and confirm quitting |
@@ -102,13 +104,6 @@ Open issues, oldest first. Planned versions are not final.
 
 | Issue | Title | Depends on | Planned version |
 |---|---|---|---|
-| [#81](https://github.com/stanuke/CS36-Class/issues/81) | [v6.1.0 · 2.1] Play fighter animations by tick | — | — |
-| [#82](https://github.com/stanuke/CS36-Class/issues/82) | [v6.1.0 · 2.2] Sequence combat feedback without rerolling | — | — |
-| [#83](https://github.com/stanuke/CS36-Class/issues/83) | [v6.1.0 · 2.3] Float and fade combat numbers | — | — |
-| [#84](https://github.com/stanuke/CS36-Class/issues/84) | [v6.1.0 · 2.4] Animate resource and health bars | — | — |
-| [#85](https://github.com/stanuke/CS36-Class/issues/85) | [v6.1.0 · 2.5] Add hit flash, impact and reduced motion | — | — |
-| [#86](https://github.com/stanuke/CS36-Class/issues/86) | [v6.1.0 · 2.6] Animate projectiles and particles | — | — |
-| [#87](https://github.com/stanuke/CS36-Class/issues/87) | [v6.1.0 · 2.7] Keep status effects visible | — | — |
 | [#90](https://github.com/stanuke/CS36-Class/issues/90) | [v6.2.0 · 3.1] Render layered arena tilemaps | — | — |
 | [#91](https://github.com/stanuke/CS36-Class/issues/91) | [v6.2.0 · 3.2] Animate scenery within the frame budget | — | — |
 | [#92](https://github.com/stanuke/CS36-Class/issues/92) | [v6.2.0 · 3.3] Choose an arena by level or seed | — | — |
