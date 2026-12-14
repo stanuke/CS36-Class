@@ -33,6 +33,7 @@ export DISPLAY=:1
 
 Then open [noVNC](http://localhost:6080/vnc.html) and click **Connect**;
 the game shows up there, not in the terminal.
+Step-by-step guide and troubleshooting: [`v6.3.0/README.md`](v6.3.0/README.md).
 
 ## Playing through noVNC
 
