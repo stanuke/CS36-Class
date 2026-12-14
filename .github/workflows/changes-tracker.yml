@@ -1,29 +1,28 @@
 name: Update CHANGES.md Tracker
 
-# Keeps CHANGES.md synchronized with PRs, issues, releases, and Case-Study
-# version folders on main.
-#
-# Security: pull_request_target runs only against trusted main code (ref: main,
-# never checking out PR head commits) so fork/untrusted PRs cannot execute code
-# with contents: write.
+# Proposes CHANGES.md updates as PRs from maintain/changes-tracker(-N).
+# Never pushes to main; the user reviews and merges (bottom PR first).
 
 on:
-  push:
-    branches:
-      - main
+  # After a release run, so new releases already exist (covers every push to main).
+  workflow_run:
+    workflows: ["Arena Battle Release"]
+    types: [completed]
+    branches: [main]
+  # Security: runs trusted main code only; PR head code is never checked out.
   pull_request_target:
-    types: [opened, edited, reopened, closed]
+    types: [opened, reopened, closed]
   issues:
-    types: [opened, edited, closed, reopened]
-  release:
-    types: [published, edited]
+    types: [opened, closed, reopened]
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: read
+  contents: write        # push maintain/* branches
+  pull-requests: write   # open, retarget and comment on bot PRs
   issues: read
+  actions: read
 
+# One run at a time; queued runs build on the previous run's PR.
 concurrency:
   group: changes-tracker
   cancel-in-progress: false
@@ -31,16 +30,16 @@ concurrency:
 jobs:
   update-changes:
     runs-on: ubuntu-latest
+    # Skip bot PRs (no self-trigger) and PR merges into main (workflow_run handles those).
     if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (
-        !(github.event_name == 'push' && github.actor == 'github-actions[bot]') &&
-        !contains(github.event.head_commit.message, '[skip ci]') &&
-        !contains(github.event.head_commit.message, '[skip tracker]')
-      )
+      ${{ !startsWith(github.event.pull_request.head.ref, 'maintain/') &&
+      !(github.event_name == 'pull_request_target' &&
+        github.event.pull_request.merged &&
+        github.event.pull_request.base.ref == 'main') }}
 
     steps:
-      - name: Check out trusted main branch
+      # Trusted main only, full history and tags for release mapping.
+      - name: Check out main
         uses: actions/checkout@v4
         with:
           ref: main
@@ -51,38 +50,12 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Run tracker script unit tests
-        run: python3 -B -m unittest discover -s .github/scripts -p "test_*.py" -v
+      - name: Run tracker unit tests
+        run: python3 -B -m unittest discover -s .github/scripts -p "test_*.py"
 
-      - name: Regenerate and push CHANGES.md if changed
+      # Regenerates CHANGES.md and opens/stacks the bot PR (see the script header).
+      - name: Propose CHANGES.md update
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-          for attempt in 1 2 3; do
-            git fetch origin main --tags
-            git reset --hard origin/main
-            python3 -B .github/scripts/update_changes.py
-
-            if git diff --quiet CHANGES.md; then
-              echo "CHANGES.md is already up to date."
-              exit 0
-            fi
-
-            git add CHANGES.md
-            git commit -m "chore(tracker): update CHANGES.md [skip ci] [skip tracker]"
-            if git push origin HEAD:main; then
-              echo "Pushed updated CHANGES.md on attempt $attempt."
-              exit 0
-            fi
-
-            echo "Push failed on attempt $attempt; retrying against latest main..."
-            sleep 2
-          done
-
-          echo "Failed to push CHANGES.md after 3 attempts." >&2
-          exit 1
+        run: python3 -B .github/scripts/tracker_pr.py
