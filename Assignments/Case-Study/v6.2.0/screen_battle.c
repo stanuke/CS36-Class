@@ -121,6 +121,11 @@ int player_can_pick(const Mage *m, const Warrior *w, char playerSide)
 void game_init(Game *g, Mage *m, Warrior *w, int *count, BattleRound **logs, int *capacity,
                char side, const char *root)
 {
+    game_open(g, m, w, count, logs, capacity, side, root, SCREEN_BATTLE);
+}
+void game_open(Game *g, Mage *m, Warrior *w, int *count, BattleRound **logs, int *capacity,
+               char side, const char *root, Screen first)
+{
     *g = (Game){.m = m,
                 .w = w,
                 .count = count,
@@ -128,13 +133,26 @@ void game_init(Game *g, Mage *m, Warrior *w, int *count, BattleRound **logs, int
                 .capacity = capacity,
                 .side = side,
                 .speed = 1};
-    stage_init(&g->stage, root, m, w);
+    snprintf(g->root, sizeof g->root, "%s", root);
     fx_seed(&g->fx, 0x5EED0000u);
     events_set_sink(&g->events);
+    game_goto(g, first);
+}
+void game_goto(Game *g, Screen screen)
+{
+    g->screen = screen;
+    g->cursor = 0;
+    if (screen >= SCREEN_BATTLE && !g->staged)
+    {
+        stage_init(&g->stage, g->root, g->m, g->w);
+        g->staged = 1;
+    }
 }
 void game_close(Game *g)
 {
-    stage_close(&g->stage);
+    if (g->staged)
+        stage_close(&g->stage);
+    g->staged = 0;
     log_free(&g->log);
     events_free(&g->events);
 }
@@ -367,6 +385,7 @@ static void start_end(Game *g)
 {
     g->paused = 0;
     g->confirm = 0;
+    g->screen = SCREEN_BATTLE; // End battle from the menu over an offer or the rest stop
     g->ending = END_BANNER;
     g->end_tick = 0;
     char winner = battleWinner(g->m, g->w);
@@ -397,8 +416,13 @@ static void log_key(Game *g, int key)
         g->log_offset = 0;
     if (key != KEY_ENTER && key != KEY_ESC)
         return;
-    if (g->ending)
-        g->done = 1; // continue to the terminal report (and the tea party on a stalemate)
+    if (g->ending && key == KEY_ENTER)
+    {
+        g->log_open = 0; // on to the end screen
+        game_goto(g, SCREEN_END);
+    }
+    else if (g->ending)
+        g->done = 1; // ESC: straight to the terminal report
     else
         g->log_open = 0; // back to the pause menu
 }
@@ -481,7 +505,7 @@ static void open_pause(Game *g)
     g->menu = MENU_RESUME;
     g->confirm = 0;
 }
-void game_key(Game *g, int key)
+void battle_key(Game *g, int key)
 {
     Choice choice = game_choice(g);
     if (g->log_open)
@@ -553,7 +577,7 @@ void game_key(Game *g, int key)
     }
 }
 // Animations run off tick, so holding it still freezes the scene under the menu.
-void game_tick(Game *g)
+void battle_tick(Game *g)
 {
     if (g->paused || g->log_open)
         return;
@@ -853,7 +877,7 @@ static void messages(Game *g, Framebuffer *fb)
     const char *hint = g->speed == 2 ? "SPACE skip   F speed 2x" : "SPACE skip   F speed 1x";
     ui_text(fb, SMALL, 618 - ui_width(SMALL, hint), 338, hint, SLATE, 0);
 }
-void game_draw(Game *g, Framebuffer *fb)
+void battle_draw(Game *g, Framebuffer *fb)
 {
     if (g->log_open)
     {

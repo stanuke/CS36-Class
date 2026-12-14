@@ -106,13 +106,14 @@ int main(int argc, char *argv[])
     {
         const char *frames_env = getenv("ARENA_GFX_FRAMES");
         int max_frames = frames_env != NULL ? atoi(frames_env) : 0;
-        if (present_run_battle_window(m, w, &roundNum, &logs, &capacity, playerSide, "sprites",
-                                      max_frames) != 0)
+        int rc = present_run_battle_window(m, w, &roundNum, &logs, &capacity, playerSide,
+                                           "sprites", max_frames);
+        if (rc != 0)
         {
             free(m);
             free(w);
             free(logs);
-            return EXIT_FAILURE;
+            return rc < 0 ? EXIT_FAILURE : EXIT_SUCCESS; // 1: closed before the fight
         }
     }
     else

@@ -237,6 +237,16 @@ int main(int argc, char **argv)
     game_draw(&g, fb);
     snapshot("status", fb);
     game_close(&g);
+
+    // Screens (plan 4.1): the title and the setup screen.
+    count = 0;
+    game_open(&g, &m2, &w2, &count, &logs, &cap, 'M', "sprites", SCREEN_TITLE);
+    game_draw(&g, fb);
+    snapshot("title", fb);
+    game_key(&g, KEY_ENTER);
+    game_draw(&g, fb);
+    snapshot("setup", fb);
+    game_close(&g);
     free(logs);
 
     ui_close();
