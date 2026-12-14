@@ -5,9 +5,9 @@ What each version *adds to the game* is in
 [`Assignments/Case-Study/CHANGELOG.md`](Assignments/Case-Study/CHANGELOG.md);
 this file does not repeat it.
 
-**How to update:** every agent updates this file in the same PR as its change
-(when a PR opens or merges, an issue closes, or a release is published).
-Dates are UTC: merge/close date, or open date for open PRs.
+**How to update:** updated automatically by
+[`.github/workflows/changes-tracker.yml`](.github/workflows/changes-tracker.yml)
+(dates are UTC: merge/close date, or open date for open PRs).
 
 ## Active version
 
@@ -37,15 +37,15 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 
 | Date | Release | Branch | Issue | PR | Status | Summary |
 |---|---|---|---|---|---|---|
+| 2026-12-14 | — | `ci/auto-changes-tracker` | none | [#44](https://github.com/stanuke/CS36-Class/pull/44) | merged | CI workflow + script to update CHANGES.md automatically |
+| 2026-12-14 | — | `docs/agent-workflow` | none | [#51](https://github.com/stanuke/CS36-Class/pull/51) | merged | Agent workflow rules, `research`/`flex` agent definitions, v5.4.0 comment fixes |
+| 2026-12-14 | — | `docs/changes-update-3` | none | [#49](https://github.com/stanuke/CS36-Class/pull/49) | merged | Tracker update: #45–#48 merged, releases v5.2.0–v5.4.0, epic #36 closed |
 | 2026-12-14 | — | `docs/commit-attribution` | none | [#52](https://github.com/stanuke/CS36-Class/pull/52) | merged | Commit-trailer guidance for crediting participating agents (AGENTS.md) |
-| 2026-12-14 | — | `docs/agent-workflow` | none | [#51](https://github.com/stanuke/CS36-Class/pull/51) | open | Agent workflow rules, `research`/`flex` agent definitions, v5.4.0 comment fixes |
 | 2026-12-13 | — | `docs/ai-collaboration` | none | [#50](https://github.com/stanuke/CS36-Class/pull/50) | merged | Credit Claude, ChatGPT and Gemini as Arena Battle collaborators |
-| 2026-12-13 | — | `docs/changes-update-3` | none | [#49](https://github.com/stanuke/CS36-Class/pull/49) | open | Tracker update: #45–#48 merged, releases v5.2.0–v5.4.0, epic #36 closed |
 | 2026-12-13 | v5.4.0 | `feat/35-gear-slots` | [#35](https://github.com/stanuke/CS36-Class/issues/35) | [#48](https://github.com/stanuke/CS36-Class/pull/48) | merged | Gear slots unlocked at level 3/5/8, 20 pieces in 5 rarity tiers, saved in the profile; folder `v5.3.0/` → `v5.4.0/` |
 | 2026-12-13 | v5.3.0 | `feat/34-rest-stop` | [#34](https://github.com/stanuke/CS36-Class/issues/34) | [#47](https://github.com/stanuke/CS36-Class/pull/47) | merged | Rest stop every 5 rounds: heal 30% or side battle vs level-scaled monster for XP; folder `v5.2.0/` → `v5.3.0/` |
 | 2026-12-13 | v5.3.0 | `docs/ai-credits` | none | [#46](https://github.com/stanuke/CS36-Class/pull/46) | merged | Credit AI tools used for Arena Battle and check README assets, clean builds and SDL2 in CI |
 | 2026-12-13 | v5.2.0 | `feat/33-xp-levels` | [#33](https://github.com/stanuke/CS36-Class/issues/33) | [#45](https://github.com/stanuke/CS36-Class/pull/45) | merged | XP, levels and XP bar; `profiles.csv` saves level and learned skills; folder `v5.1.0/` → `v5.2.0/` |
-| 2026-12-13 | — | `ci/auto-changes-tracker` | none | [#44](https://github.com/stanuke/CS36-Class/pull/44) | open (awaiting user review) | CI workflow + script to update CHANGES.md automatically |
 | 2026-12-13 | v5.2.0 | `docs/changes-update-2` | none | [#43](https://github.com/stanuke/CS36-Class/pull/43) | merged | Tracker update: #39–#42 merged, releases v5.0.0 and v5.1.0 |
 | 2026-12-13 | v5.1.0 | `feat/32-learnable-skills` | [#32](https://github.com/stanuke/CS36-Class/issues/32) | [#42](https://github.com/stanuke/CS36-Class/pull/42) | merged | Learnable skills with 5 rarity tiers (burn, stun, lifesteal); folder `v5.0.0/` → `v5.1.0/` |
 | 2026-12-13 | v5.1.0 | `test/v4-edge-cases` | none | [#41](https://github.com/stanuke/CS36-Class/pull/41) | merged | Edge-case unit tests across combat, moves, logs, graphics, sprites (`tests/test_edge_cases.c`) |
