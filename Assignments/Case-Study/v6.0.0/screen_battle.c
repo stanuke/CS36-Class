@@ -169,6 +169,36 @@ static void round_step(Game *g, int move)
                    &g->skills, g->gear, &g->items, &g->rest);
     g->cursor = 0;
 }
+// Skill and gear offers end with a Skip card; the rest stop has two cards.
+static int option_count(const Game *g, Choice choice)
+{
+    return choice == PICK_SKILL  ? g->skills + 1
+           : choice == PICK_GEAR ? g->items + 1
+           : choice == PICK_REST ? 2
+                                 : 0;
+}
+// Card index pick: an offer, the Skip card (last) or REST_CHOICE_REST/SIDE - 1.
+static void take_offer(Game *g, Choice choice, int pick)
+{
+    if (choice == PICK_SKILL)
+    {
+        if (pick < g->skills)
+            learnSkill(g->side, g->m, g->w, g->offers[pick]);
+        g->skills = 0;
+    }
+    else if (choice == PICK_GEAR)
+    {
+        if (pick < g->items)
+            wearGear(g->side, g->m, g->w, g->gear[pick]);
+        g->items = 0;
+    }
+    else
+    {
+        doRestStop(g->side, pick + 1, g->m, g->w);
+        g->rest = 0;
+    }
+    g->cursor = 0;
+}
 void game_key(Game *g, int key)
 {
     Choice choice = game_choice(g);
@@ -187,60 +217,151 @@ void game_key(Game *g, int key)
     }
     else if (choice == ADVANCE && (key == ' ' || key == KEY_ENTER))
         round_step(g, NO_MOVE);
-    else if (choice == PICK_SKILL && key >= '0' && key <= '0' + g->skills)
+    else if (choice == PICK_SKILL || choice == PICK_GEAR || choice == PICK_REST)
     {
-        if (key != '0')
-            learnSkill(g->side, g->m, g->w, g->offers[pick]);
-        g->skills = 0;
-    }
-    else if (choice == PICK_GEAR && key >= '0' && key <= '0' + g->items)
-    {
-        if (key != '0')
-            wearGear(g->side, g->m, g->w, g->gear[pick]);
-        g->items = 0;
-    }
-    else if (choice == PICK_REST && (key == '1' || key == '2'))
-    {
-        doRestStop(g->side, key - '0', g->m, g->w);
-        g->rest = 0;
+        // Number keys name offers (1-3) and 0 skips, as in v5.4.0; ENTER takes the card under
+        // the cursor, which may be the Skip card.
+        int n = option_count(g, choice), offers = choice == PICK_REST ? n : n - 1;
+        if (key != 'q' && key != 'e')
+            g->cursor = navigate(g->cursor, key, n);
+        if (key != KEY_ENTER && pick >= offers)
+            pick = -1;
+        if (key == '0' && choice != PICK_REST)
+            pick = n - 1;
+        if (pick >= 0 && pick < n)
+            take_offer(g, choice, pick);
     }
 }
 void game_tick(Game *g) { g->tick++; }
+
+// Left half of the bottom panel: what the highlighted card does.
+static void details(Framebuffer *fb, const char *title, const char *line1, const char *line2,
+                    const char *footer)
+{
+    ui_window(fb, 6, CARD_Y, 248, 88, NORMAL);
+    ui_text(fb, TITLE, 16, 276, title, NAVY, 0);
+    ui_text(fb, BODY, 16, 295, line1, INK, 0);
+    ui_text(fb, BODY, 16, 310, line2, SLATE, 0);
+    ui_text(fb, BODY, 16, 333, footer, DARK_GOLD, 0);
+}
+// One card in the 2x2 grid: slot 0-3, label "1 Fireball", a small sub line,
+// an icon on the right and up to 10 power pips.
+static void card(Framebuffer *fb, int slot, const char *label, const char *sub, int rarity,
+                 IconId icon, int pips, Style style, int tick)
+{
+    int x = CARD_X + (slot % 2) * (CARD_W + 6), y = CARD_Y + (slot / 2) * (CARD_H + 5);
+    int locked = style == DISABLED;
+    ui_card(fb, x, y, CARD_W, CARD_H, rarity, style);
+    if (style == HIGHLIGHT)
+        ui_cursor(fb, x + 12, y + 20, tick);
+    ui_text(fb, BODY, x + 22, y + 9, label, locked ? SLATE : INK, 0);
+    ui_icon(fb, locked ? LOCK : icon, x + 154, y + 11);
+    ui_text(fb, SMALL, x + 22, y + 23, sub, SLATE, 0);
+    for (int p = 0; p < pips && p < 10; p++)
+        gfx_fill_rect(fb, x + 68 + p * 7, y + 25, 5, 4, palette[locked ? STEEL : DARK_GOLD]);
+}
+static const char *const effect_lines[] = {"Direct damage.", "Burns for 3 rounds.",
+                                           "Stuns for one turn.", "Heals 50% of damage dealt."};
+static const IconId effect_icons[] = {NONE, BURN, STUN, DRAIN};
+static int power_pips(const Move *mv) { return (mv->powerPct + 39) / 40; }
+static void move_summary(const Game *g, const Move *mv, char *buf, size_t size)
+{
+    snprintf(buf, size, "%s   %d %s   PWR %d%%", rarityName(mv->rarity), mv->cost,
+             g->side == 'M' ? "MP" : "ST", mv->powerPct);
+}
 static void move_cards(Game *g, Framebuffer *fb)
 {
     int ids[MAX_KNOWN_MOVES], n = move_list(g, ids), page = g->cursor / 4;
-    char buf[128];
+    char buf[128], label[64], sub[32];
     const Move *mv = getMove(ids[g->cursor]);
-    const char *effects[] = {"Direct damage.", "Burns for 3 rounds.", "Stuns for one turn.",
-                             "Heals 50% of damage dealt."};
-    const IconId icons[] = {NONE, BURN, STUN, DRAIN};
-    ui_window(fb, 6, CARD_Y, 248, 88, NORMAL);
-    ui_text(fb, TITLE, 16, 276, mv->name, NAVY, 0);
-    snprintf(buf, sizeof buf, "%s   %d %s   PWR %d%%", rarityName(mv->rarity), mv->cost,
-             g->side == 'M' ? "MP" : "ST", mv->powerPct);
-    ui_text(fb, BODY, 16, 295, buf, INK, 0);
-    ui_text(fb, BODY, 16, 310, effects[mv->effect], SLATE, 0);
-    snprintf(buf, sizeof buf, "Q/E page %d/%d   Enter to play", page + 1, (n + 3) / 4);
-    ui_text(fb, BODY, 16, 333, buf, DARK_GOLD, 0);
+    move_summary(g, mv, buf, sizeof buf);
+    snprintf(label, sizeof label, "Q/E page %d/%d   Enter to play", page + 1, (n + 3) / 4);
+    details(fb, mv->name, buf, effect_lines[mv->effect], label);
     for (int j = 0; j < 4 && 4 * page + j < n; j++)
     {
-        int i = 4 * page + j, x = CARD_X + (j % 2) * (CARD_W + 6),
-            y = CARD_Y + (j / 2) * (CARD_H + 5);
+        int i = 4 * page + j;
         mv = getMove(ids[i]);
         int locked = mv->cost > resourceOf(g->side, g->m, g->w);
-        ui_card(fb, x, y, CARD_W, CARD_H, mv->rarity,
-                locked           ? DISABLED
-                : i == g->cursor ? HIGHLIGHT
-                                 : NORMAL);
+        snprintf(label, sizeof label, "%d %s", i + 1, mv->name);
+        snprintf(sub, sizeof sub, "%d %s", mv->cost, g->side == 'M' ? "MP" : "ST");
+        card(fb, j, label, sub, mv->rarity, effect_icons[mv->effect], power_pips(mv),
+             locked ? DISABLED : i == g->cursor ? HIGHLIGHT : NORMAL, g->tick);
+    }
+}
+static Style offer_style(const Game *g, int i) { return i == g->cursor ? HIGHLIGHT : NORMAL; }
+static void skip_card(Game *g, Framebuffer *fb, int slot, const char *footer)
+{
+    card(fb, slot, "0 Skip", "Keep what you have", RARITY_COMMON, NONE, 0, offer_style(g, slot),
+         g->tick);
+    if (g->cursor == slot)
+        details(fb, "Skip", "Take nothing this time.", "You can choose again later.", footer);
+}
+static void skill_cards(Game *g, Framebuffer *fb)
+{
+    char buf[128], label[64], sub[32], footer[48];
+    snprintf(footer, sizeof footer, "New skill: 1-%d or 0 to skip", g->skills);
+    for (int i = 0; i < g->skills; i++)
+    {
+        const Move *mv = getMove(g->offers[i]);
+        snprintf(label, sizeof label, "%d %s", i + 1, mv->name);
+        snprintf(sub, sizeof sub, "%d %s", mv->cost, g->side == 'M' ? "MP" : "ST");
+        card(fb, i, label, sub, mv->rarity, effect_icons[mv->effect], power_pips(mv),
+             offer_style(g, i), g->tick);
         if (i == g->cursor)
-            ui_cursor(fb, x + 12, y + 20, g->tick);
-        snprintf(buf, sizeof buf, "%d %s", i + 1, mv->name);
-        ui_text(fb, BODY, x + 22, y + 9, buf, locked ? SLATE : INK, 0);
-        ui_icon(fb, locked ? LOCK : icons[mv->effect], x + 154, y + 11);
-        snprintf(buf, sizeof buf, "%d %s", mv->cost, g->side == 'M' ? "MP" : "ST");
-        ui_text(fb, SMALL, x + 22, y + 23, buf, SLATE, 0);
-        for (int p = 0; p < 10 && p * 40 < mv->powerPct; p++)
-            gfx_fill_rect(fb, x + 68 + p * 7, y + 25, 5, 4, palette[locked ? STEEL : DARK_GOLD]);
+        {
+            move_summary(g, mv, buf, sizeof buf);
+            details(fb, mv->name, buf, effect_lines[mv->effect], footer);
+        }
+    }
+    skip_card(g, fb, g->skills, footer);
+}
+static IconId slot_icon(GearSlot slot)
+{
+    return slot == SLOT_WEAPON ? WEAPON : slot == SLOT_ARMOR ? ARMOR : TRINKET;
+}
+static void gear_cards(Game *g, Framebuffer *fb)
+{
+    char bonus[48], line[96], now[96], label[64], footer[48];
+    const int *equipped = g->side == 'M' ? g->m->gear : g->w->gear;
+    snprintf(footer, sizeof footer, "New gear: 1-%d or 0 to skip", g->items);
+    for (int i = 0; i < g->items; i++)
+    {
+        const Gear *it = getGear(g->gear[i]);
+        describeGear(it, bonus, sizeof bonus);
+        snprintf(label, sizeof label, "%d %s", i + 1, it->name);
+        card(fb, i, label, bonus, it->rarity, slot_icon(it->slot), 0, offer_style(g, i), g->tick);
+        if (i == g->cursor)
+        {
+            snprintf(line, sizeof line, "%s %s   %s", rarityName(it->rarity), slotName(it->slot),
+                     bonus);
+            snprintf(now, sizeof now, "Now wearing: %s", gearNameOrDash(equipped[it->slot]));
+            details(fb, it->name, line, now, footer);
+        }
+    }
+    skip_card(g, fb, g->items, footer);
+}
+static void rest_cards(Game *g, Framebuffer *fb)
+{
+    int mage = g->side == 'M';
+    int hp = mage ? g->m->mHealth : g->w->wHealth, max = mage ? g->m->maxHealth : g->w->maxHealth;
+    int level = mage ? g->m->level : g->w->level;
+    Monster mon = monsterForLevel(level);
+    char heal[48], foe[48], line[96], footer[] = "Rest stop: 1 rest  2 fight";
+    snprintf(heal, sizeof heal, "+%d HP", restHeal(hp, max) - hp);
+    snprintf(foe, sizeof foe, "Lv %d %s", mon.level, mon.name);
+    card(fb, 0, "1 Rest", heal, RARITY_UNCOMMON, HP, 0, offer_style(g, 0), g->tick);
+    card(fb, 1, "2 Side battle", foe, RARITY_RARE, STAR, 0, offer_style(g, 1), g->tick);
+    if (g->cursor == 0)
+    {
+        snprintf(line, sizeof line, "%s and refill %s.", heal, mage ? "mana" : "stamina");
+        details(fb, "Rest", line, "A quiet round by the fire.", footer);
+    }
+    else
+    {
+        snprintf(line, sizeof line, "%s  %d HP", foe, mon.health);
+        snprintf(heal, sizeof heal, "Win %d XP. Retreat below %d%%.", sideBattleXp(level),
+                 RETREAT_PCT);
+        details(fb, "Side battle", line, heal, footer);
     }
 }
 void game_draw(Game *g, Framebuffer *fb)
@@ -252,13 +373,17 @@ void game_draw(Game *g, Framebuffer *fb)
     Choice choice = game_choice(g);
     if (choice == PICK_MOVE)
         move_cards(g, fb);
+    else if (choice == PICK_SKILL)
+        skill_cards(g, fb);
+    else if (choice == PICK_GEAR)
+        gear_cards(g, fb);
+    else if (choice == PICK_REST)
+        rest_cards(g, fb);
     else
     {
         ui_window(fb, 6, CARD_Y, 628, 88, NORMAL);
         ui_text(fb, BODY, 24, 298,
-                choice == FINISHED  ? "Battle over. ESC for report."
-                : choice == ADVANCE ? "SPACE  Next round"
-                                    : "Choose 1-3 or skip with 0",
-                INK, 0);
+                choice == FINISHED ? "Battle over. ESC for report." : "SPACE  Next round", INK,
+                0);
     }
 }

@@ -15,3 +15,8 @@ mage 40ab6345
 warrior cce589bd
 auto 40ab6345
 moves 4b52f36a
+offer_skill 576ed998
+offer_skip c61aa6eb
+offer_gear f960f8f1
+offer_rest f55453ba
+offer_side 264e6bf7
