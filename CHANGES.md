@@ -79,3 +79,49 @@ Open issues, oldest first. Planned versions are not final.
 | [#55](https://github.com/stanuke/CS36-Class/issues/55) | [v6.0.0 · 0.2] Scale the SDL window and separate ticks from frames | — | — |
 | [#57](https://github.com/stanuke/CS36-Class/issues/57) | [v6.0.0 · 0.9] Fit the noVNC desktop to the browser | — | — |
 | [#58](https://github.com/stanuke/CS36-Class/issues/58) | [v6.0.0 · 0.3] Load indexed sprites and animation manifests | — | — |
+| [#60](https://github.com/stanuke/CS36-Class/issues/60) | [v6.0.0 · 0.4] Preview assets with pixview | — | — |
+| [#61](https://github.com/stanuke/CS36-Class/issues/61) | [v6.0.0 · 0.5] Detect rendering regressions with snapshots | — | — |
+| [#63](https://github.com/stanuke/CS36-Class/issues/63) | [v6.0.0 · 0.6] Validate art during builds | — | — |
+| [#64](https://github.com/stanuke/CS36-Class/issues/64) | [v6.0.0 · 0.7] Emit battle events | — | — |
+| [#65](https://github.com/stanuke/CS36-Class/issues/65) | [v6.0.0 · 0.8] Separate SDL input from battle logic | — | — |
+| [#66](https://github.com/stanuke/CS36-Class/issues/66) | [v6.0.0 · 0.A] Define the master palette and art bible | — | — |
+| [#67](https://github.com/stanuke/CS36-Class/issues/67) | [v6.0.0 · 0.B] Provide full-size temporary assets | — | — |
+| [#68](https://github.com/stanuke/CS36-Class/issues/68) | [v6.0.0 · 1.1] Load and draw three bitmap fonts | — | — |
+| [#69](https://github.com/stanuke/CS36-Class/issues/69) | [v6.0.0 · 1.2] Build reusable pixel UI widgets | — | — |
+| [#70](https://github.com/stanuke/CS36-Class/issues/70) | [v6.0.0 · 1.3] Keep both fighter panels readable | — | — |
+| [#71](https://github.com/stanuke/CS36-Class/issues/71) | [v6.0.0 · 1.4] Navigate paged move cards | — | — |
+| [#72](https://github.com/stanuke/CS36-Class/issues/72) | [v6.0.0 · 1.5] Offer skills, gear and rest with cards | — | — |
+| [#73](https://github.com/stanuke/CS36-Class/issues/73) | [v6.0.0 · 1.6] Render both fighters from the chosen perspective | — | — |
+| [#74](https://github.com/stanuke/CS36-Class/issues/74) | [v6.0.0 · 1.A] Draw small, body and title glyphs | — | — |
+| [#75](https://github.com/stanuke/CS36-Class/issues/75) | [v6.0.0 · 1.B] Draw UI frames, cursors and icons | — | — |
+| [#76](https://github.com/stanuke/CS36-Class/issues/76) | [v6.0.0 · 1.C] Draw four idle fighter views | — | — |
+| [#77](https://github.com/stanuke/CS36-Class/issues/77) | [v6.0.0 · 1.D] Build the static Colosseum | — | — |
+| [#78](https://github.com/stanuke/CS36-Class/issues/78) | [v6.0.0 · 1.7] Pause safely and confirm quitting | — | — |
+| [#79](https://github.com/stanuke/CS36-Class/issues/79) | [v6.0.0 · 1.8] Show an outcome banner and scrollable event log | — | — |
+| [#80](https://github.com/stanuke/CS36-Class/issues/80) | [v6.0.0 · 1.E] Draw banner trim and pause controls | — | — |
+| [#81](https://github.com/stanuke/CS36-Class/issues/81) | [v6.1.0 · 2.1] Play fighter animations by tick | — | — |
+| [#82](https://github.com/stanuke/CS36-Class/issues/82) | [v6.1.0 · 2.2] Sequence combat feedback without rerolling | — | — |
+| [#83](https://github.com/stanuke/CS36-Class/issues/83) | [v6.1.0 · 2.3] Float and fade combat numbers | — | — |
+| [#84](https://github.com/stanuke/CS36-Class/issues/84) | [v6.1.0 · 2.4] Animate resource and health bars | — | — |
+| [#85](https://github.com/stanuke/CS36-Class/issues/85) | [v6.1.0 · 2.5] Add hit flash, impact and reduced motion | — | — |
+| [#86](https://github.com/stanuke/CS36-Class/issues/86) | [v6.1.0 · 2.6] Animate projectiles and particles | — | — |
+| [#87](https://github.com/stanuke/CS36-Class/issues/87) | [v6.1.0 · 2.7] Keep status effects visible | — | — |
+| [#88](https://github.com/stanuke/CS36-Class/issues/88) | [v6.1.0 · 2.A] Complete fighter animation sets | — | — |
+| [#89](https://github.com/stanuke/CS36-Class/issues/89) | [v6.1.0 · 2.B] Map all move effects and draw VFX | — | — |
+| [#90](https://github.com/stanuke/CS36-Class/issues/90) | [v6.2.0 · 3.1] Render layered arena tilemaps | — | — |
+| [#91](https://github.com/stanuke/CS36-Class/issues/91) | [v6.2.0 · 3.2] Animate scenery within the frame budget | — | — |
+| [#92](https://github.com/stanuke/CS36-Class/issues/92) | [v6.2.0 · 3.3] Choose an arena by level or seed | — | — |
+| [#93](https://github.com/stanuke/CS36-Class/issues/93) | [v6.2.0 · 3.A] Complete Sunlit Colosseum | — | — |
+| [#94](https://github.com/stanuke/CS36-Class/issues/94) | [v6.2.0 · 3.B] Build Forest Ruins | — | — |
+| [#95](https://github.com/stanuke/CS36-Class/issues/95) | [v6.2.0 · 3.C] Build Volcanic Forge | — | — |
+| [#96](https://github.com/stanuke/CS36-Class/issues/96) | [v6.2.0 · 3.D] Build Moonlit Castle | — | — |
+| [#97](https://github.com/stanuke/CS36-Class/issues/97) | [v6.3.0 · 4.1] Route input between game screens | — | — |
+| [#98](https://github.com/stanuke/CS36-Class/issues/98) | [v6.3.0 · 4.2] Set up fighters inside SDL | — | — |
+| [#99](https://github.com/stanuke/CS36-Class/issues/99) | [v6.3.0 · 4.3] Explain level, skill and gear rewards | — | — |
+| [#100](https://github.com/stanuke/CS36-Class/issues/100) | [v6.3.0 · 4.4] Play rest stops and monster exchanges in-window | — | — |
+| [#101](https://github.com/stanuke/CS36-Class/issues/101) | [v6.3.0 · 4.5] Show tea choices, XP and bonus totals | — | — |
+| [#102](https://github.com/stanuke/CS36-Class/issues/102) | [v6.3.0 · 4.A] Draw the title scene | — | — |
+| [#103](https://github.com/stanuke/CS36-Class/issues/103) | [v6.3.0 · 4.B] Draw setup portraits and steppers | — | — |
+| [#104](https://github.com/stanuke/CS36-Class/issues/104) | [v6.3.0 · 4.C] Draw gear and reward panels | — | — |
+| [#105](https://github.com/stanuke/CS36-Class/issues/105) | [v6.3.0 · 4.D] Draw camp and monster animations | — | — |
+| [#106](https://github.com/stanuke/CS36-Class/issues/106) | [v6.3.0 · 4.E] Draw outcome scenes and the tea table | — | — |
