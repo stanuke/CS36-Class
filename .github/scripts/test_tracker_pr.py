@@ -35,10 +35,19 @@ class PlanStackTests(unittest.TestCase):
         self.assertEqual((plan.action, plan.branch, plan.start, plan.pr_base, plan.stacked_on),
                          ("new", B1, "main", "main", None))
 
-    def test_reuses_merged_branch_and_skips_unmerged(self) -> None:
-        plan = tp.plan_stack([], {B1, B2}, lambda name, start: name == B2)
-        self.assertEqual(plan.branch, B2)  # B1 has unmerged commits and no PR
+    def test_reuses_merged_branch_and_skips_closed_unmerged(self) -> None:
+        closed = tp.latest_by_head([tp.BotPR(60, B1, "main", False), tp.BotPR(61, B2, "main", True)])
+        plan = tp.plan_stack([], {B1, B2}, lambda n: tp.reusable(n, closed, lambda b: b == B2))
+        self.assertEqual(plan.branch, B2)  # B1's PR was closed unmerged
         plan = tp.plan_stack([], {B1}, always)
+        self.assertEqual(plan.branch, B1)
+
+    def test_failed_pr_creation_reuses_the_same_branch(self) -> None:
+        # Run 1 pushed B1 but could not open a PR: no PR ever, not merged.
+        plan = tp.plan_stack([], {B1}, lambda n: tp.reusable(n, {}, never))
+        self.assertEqual(plan.branch, B1)
+        # Still B1 on later runs, never -2, -3, ...
+        plan = tp.plan_stack([], {B1, B2}, lambda n: tp.reusable(n, {}, never))
         self.assertEqual(plan.branch, B1)
 
     def test_stacks_on_top_open_pr(self) -> None:
@@ -52,17 +61,56 @@ class PlanStackTests(unittest.TestCase):
         plan = tp.plan_stack(open_prs, {B1, B2, B3}, never)
         self.assertEqual((plan.action, plan.branch, plan.start, plan.append_to), ("append", B3, B3, 62))
 
-    def test_retarget_after_base_pr_merged(self) -> None:
-        # #60 (B1) merged; #61 still points at B1; #62 sits on open #61.
+    def test_depth_cap_counts_every_open_bot_pr(self) -> None:
+        open_prs = [tp.BotPR(60, B1, "main"), tp.BotPR(61, B2, B1), tp.BotPR(65, B4, "main")]
+        self.assertEqual(tp.plan_stack(open_prs, {B1, B2, B4}, never).action, "append")
+
+    def test_retarget_after_base_pr_merged_into_main(self) -> None:
+        # #60 (B1) merged into main; #61 still points at B1; #62 sits on open #61.
         open_prs = [tp.BotPR(61, B2, B1), tp.BotPR(62, B3, B2)]
-        moved = tp.plan_retargets(open_prs, {B1}, never)
-        self.assertEqual([p.number for p in moved], [61])
+        closed = tp.latest_by_head([tp.BotPR(60, B1, "main", True)])
+        moves, orphans = tp.plan_retargets(open_prs, closed, never)
+        self.assertEqual([(p.number, b) for p, b in moves], [(61, "main")])
+        self.assertEqual(orphans, [])
         # Branch fully merged into main also counts, even without a merged PR record.
-        self.assertEqual([p.number for p in tp.plan_retargets(open_prs, set(), lambda b: b == B1)], [61])
+        moves, _ = tp.plan_retargets(open_prs, {}, lambda b: b == B1)
+        self.assertEqual([(p.number, b) for p, b in moves], [(61, "main")])
         # A reused branch with an open PR is not "merged".
         open_prs.append(tp.BotPR(70, B1, "main"))
-        self.assertEqual(tp.plan_retargets(open_prs, {B1}, always), [])
+        self.assertEqual(tp.plan_retargets(open_prs, closed, always), ([], []))
 
+    def test_middle_pr_merged_retargets_to_its_base_not_main(self) -> None:
+        # #2 (B2 -> B1) merged into B1 while #1 is open: #3 must move to B1, not main.
+        open_prs = [tp.BotPR(1, B1, "main"), tp.BotPR(3, B3, B2)]
+        closed = tp.latest_by_head([tp.BotPR(2, B2, B1, True)])
+        moves, orphans = tp.plan_retargets(open_prs, closed, never)
+        self.assertEqual([(p.number, b) for p, b in moves], [(3, B1)])
+        self.assertEqual(orphans, [])
+        open_prs[1].base = B1
+        plan = tp.plan_stack(open_prs, {B1, B2, B3}, never, max_depth=3)
+        self.assertEqual((plan.action, plan.start, plan.stacked_on, plan.depth), ("new", B3, 3, 3))
+        # Chain of merges: B2 into B1, B1 into main -> main.
+        closed = tp.latest_by_head([tp.BotPR(1, B1, "main", True), tp.BotPR(2, B2, B1, True)])
+        moves, _ = tp.plan_retargets([tp.BotPR(3, B3, B2)], closed, never)
+        self.assertEqual([(p.number, b) for p, b in moves], [(3, "main")])
+
+    def test_base_closed_unmerged_makes_an_orphan(self) -> None:
+        open_prs = [tp.BotPR(61, B2, B1)]
+        closed = tp.latest_by_head([tp.BotPR(60, B1, "main", False)])
+        moves, orphans = tp.plan_retargets(open_prs, closed, never)
+        self.assertEqual((moves, [(p.number, d) for p, d in orphans]), ([], [(61, 60)]))
+        # Newest record wins: B1 reused later and merged.
+        closed = tp.latest_by_head([tp.BotPR(60, B1, "main", False), tp.BotPR(64, B1, "main", True)])
+        moves, orphans = tp.plan_retargets(open_prs, closed, never)
+        self.assertEqual(([(p.number, b) for p, b in moves], orphans), ([(61, "main")], []))
+
+    def test_event_runs_defer_to_a_running_release(self) -> None:
+        self.assertTrue(tp.should_defer("issues", True))
+        self.assertTrue(tp.should_defer("pull_request_target", True))
+        self.assertFalse(tp.should_defer("issues", False))
+        self.assertFalse(tp.should_defer("workflow_run", True))
+        self.assertFalse(tp.should_defer("workflow_dispatch", True))
+        self.assertFalse(tp.should_defer("", True))  # local run
 
 OLD = """\
 # T
@@ -129,6 +177,11 @@ class SummaryTests(unittest.TestCase):
             "active v5.3.0 → v5.4.0", "+ release v5.4.0", "#46 in v5.3.0",
             "#48 open → merged", "+ #50 open", "#35 closed",
         ])
+
+    def test_prose_rewrites_get_bullets(self) -> None:
+        old = OLD.replace("## Changes (newest first)\n", "## Changes (newest first)\n\n2026-12-14 · [#48](u) · note\n")
+        old = old.replace("# T\n", "# T\n\n**How to update:** by hand.\n")
+        self.assertEqual(tp.summarize_changes(old, OLD), ["#48 note → row", "preamble updated"])
 
     def test_no_semantic_change_still_has_a_bullet(self) -> None:
         self.assertEqual(tp.summarize_changes(OLD, OLD + "\n"), ["CHANGES.md refreshed"])

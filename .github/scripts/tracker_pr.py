@@ -3,6 +3,7 @@
 
 Never pushes to main and never force-pushes. Bot PRs already open are left
 alone: a new PR stacks on the top one so each diff shows only the new delta.
+A branch left without a PR (PR creation failed) is reused on the next run.
 --dry-run prints the plan and changes nothing on GitHub.
 """
 
@@ -11,6 +12,7 @@ from __future__ import annotations
 import argparse
 import difflib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -38,6 +40,7 @@ class BotPR:
     number: int
     head: str
     base: str
+    merged: bool = False      # only meaningful for closed PRs
 
 
 @dataclass
@@ -59,6 +62,14 @@ def branch_name(i: int) -> str:
     return BASE_BRANCH if i == 1 else f"{BASE_BRANCH}-{i}"
 
 
+def latest_by_head(closed: list[BotPR]) -> dict[str, BotPR]:
+    """Newest closed PR per branch (branch names get reused)."""
+    out: dict[str, BotPR] = {}
+    for pr in sorted(closed, key=lambda p: p.number):
+        out[pr.head] = pr
+    return out
+
+
 def stack_chain(open_prs: list[BotPR]) -> list[BotPR]:
     """Open bot PRs from main upward (bottom first)."""
     by_base: dict[str, BotPR] = {}
@@ -73,40 +84,72 @@ def stack_chain(open_prs: list[BotPR]) -> list[BotPR]:
     return chain
 
 
-def pick_branch(remote: set[str], taken: set[str], start: str,
-                can_reuse: Callable[[str, str], bool]) -> str:
-    """First free name: missing remotely, or present with nothing unmerged."""
+def pick_branch(remote: set[str], taken: set[str], reusable: Callable[[str], bool]) -> str:
+    """First name not on an open PR: missing remotely, merged into main, or never PR'd (failed run)."""
     for i in range(1, 100):
         name = branch_name(i)
         if name in taken:
             continue
-        if name not in remote or can_reuse(name, start):
+        if name not in remote or reusable(name):
             return name
     raise RuntimeError("no free maintain/changes-tracker-N branch name")
 
 
-def plan_retargets(open_prs: list[BotPR], merged_heads: set[str],
-                   is_merged: Callable[[str], bool]) -> list[BotPR]:
-    """Open bot PRs whose base PR merged: they must point at main now."""
+def reusable(name: str, closed_by_head: dict[str, BotPR], is_merged: Callable[[str], bool]) -> bool:
+    """Merged into main, or never PR'd (a run whose PR creation failed): build on it again."""
+    return is_merged(name) or name not in closed_by_head
+
+
+def plan_retargets(open_prs: list[BotPR], closed_by_head: dict[str, BotPR],
+                   is_merged: Callable[[str], bool]) -> tuple[list[tuple[BotPR, str]], list[tuple[BotPR, int | None]]]:
+    """(PRs to retarget, new base) and (orphans to close, their closed base PR).
+
+    A merged base is followed to where it merged (another bot branch or main);
+    a base closed unmerged leaves an orphan whose diff is wrong: close it.
+    """
     open_heads = {p.head for p in open_prs}
-    return [
-        p for p in open_prs
-        if p.base != "main" and p.base not in open_heads
-        and (p.base in merged_heads or is_merged(p.base))
-    ]
+    moves: list[tuple[BotPR, str]] = []
+    orphans: list[tuple[BotPR, int | None]] = []
+    for pr in open_prs:
+        base: str | None = pr.base
+        seen: set[str] = set()
+        dead: int | None = None
+        while base is not None and base != "main" and base not in open_heads:
+            if base in seen:
+                base = None
+                break
+            seen.add(base)
+            last = closed_by_head.get(base)
+            if last and last.merged:
+                base = last.base                 # follow where it merged
+            elif is_merged(base):
+                base = "main"                    # already in main
+            else:
+                dead = last.number if last else None
+                base = None
+        if base is None:
+            orphans.append((pr, dead))
+        elif base != pr.base:
+            moves.append((pr, base))
+    return moves, orphans
 
 
 def plan_stack(open_prs: list[BotPR], remote: set[str],
-               can_reuse: Callable[[str, str], bool], max_depth: int = MAX_DEPTH) -> Plan:
+               reusable: Callable[[str], bool], max_depth: int = MAX_DEPTH) -> Plan:
     """New PR on top of the stack, or append to the top PR when the stack is full."""
     chain = stack_chain(open_prs)
-    if chain and len(chain) >= max_depth:
+    if chain and len(open_prs) >= max_depth:   # cap counts every open bot PR
         top = chain[-1]
-        return Plan("append", top.head, top.head, top.base, None, top.number, len(chain))
+        return Plan("append", top.head, top.head, top.base, None, top.number, len(open_prs))
     start = chain[-1].head if chain else "main"
-    branch = pick_branch(remote, {p.head for p in open_prs}, start, can_reuse)
+    branch = pick_branch(remote, {p.head for p in open_prs}, reusable)
     stacked_on = chain[-1].number if chain else None
-    return Plan("new", branch, start, start, stacked_on, None, len(chain) + 1)
+    return Plan("new", branch, start, start, stacked_on, None, len(open_prs) + 1)
+
+
+def should_defer(event: str, release_running: bool) -> bool:
+    """Event runs wait for the post-release run while a release is building."""
+    return event not in ("workflow_run", "workflow_dispatch", "") and release_running
 
 
 # --- Semantic summary of a CHANGES.md diff (unit-tested) ---------------------
@@ -162,6 +205,13 @@ def summarize_changes(old: str, new: str) -> list[str]:
     old_iss, new_iss = issues(old), issues(new)
     bullets += [f"#{n} closed" for n in sorted(old_iss - new_iss)]
     bullets += [f"#{n} opened" for n in sorted(new_iss - old_iss)]
+
+    # Prose the generator rewrote: hand notes folded into rows, the how-to note.
+    def notes(text: str) -> set[int]:
+        return set(uc.parse_changes_text(text).pr_notes)
+    bullets += [f"#{n} note → row" for n in sorted(notes(old) - notes(new))]
+    if uc.split_sections(old)[0] != uc.split_sections(new)[0]:
+        bullets.append("preamble updated")
     return bullets or ["CHANGES.md refreshed"]
 
 
@@ -211,15 +261,29 @@ def gh_lines(path: str) -> list[dict]:
     return [json.loads(line) for line in out.splitlines() if line.strip()]
 
 
+def bot_prs(repo: str, state: str) -> list[BotPR]:
+    """Bot PRs (same repo, allowed branch names) in one state."""
+    return [BotPR(d["number"], d["head"], d["base"], d["merged"])
+            for d in gh_lines(f"repos/{repo}/pulls?state={state}&per_page=100")
+            if d["repo"] == repo and BRANCH_RE.match(d["head"])]
+
+
+def release_running(repo: str) -> bool:
+    """A release.yml run on main is queued or in progress."""
+    out = sh(["gh", "api", f"repos/{repo}/actions/workflows/release.yml/runs?branch=main&per_page=10",
+              "--jq", '[.workflow_runs[] | select(.status != "completed")] | length']).stdout
+    return out.strip() not in ("", "0")
+
+
 def is_ancestor(a: str, b: str) -> bool:
     return sh(["git", "merge-base", "--is-ancestor", a, b], check=False).returncode == 0
 
 
-def safe_push(branch: str, cwd: Path) -> None:
+def safe_push(commit: str, branch: str) -> None:
     """Plain push (never --force) to an allowed maintain/ branch only."""
     if not BRANCH_RE.match(branch):
         raise RuntimeError(f"refusing to push to {branch!r}")
-    sh(["git", "push", "origin", f"HEAD:refs/heads/{branch}"], cwd=cwd)
+    sh(["git", "push", "origin", f"{commit}:refs/heads/{branch}"])
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -227,6 +291,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--repo", default="", help="owner/repo (default: GITHUB_REPOSITORY or origin)")
     p.add_argument("--dry-run", action="store_true", help="print the plan; change nothing remote")
     p.add_argument("--no-fetch", action="store_true", help="skip git fetch")
+    p.add_argument("--retarget-only", action="store_true", help="fix stacked PR bases, then stop")
+    p.add_argument("--event", default=os.environ.get("GITHUB_EVENT_NAME", ""), help="triggering event")
     p.add_argument("--max-depth", type=int, default=MAX_DEPTH)
     args = p.parse_args(argv)
     root = Path.cwd()
@@ -236,31 +302,45 @@ def main(argv: list[str] | None = None) -> int:
     # 1. Fresh refs and the bot PRs that exist.
     if not args.no_fetch:
         sh(["git", "fetch", "origin", "--prune", "--tags", "+refs/heads/*:refs/remotes/origin/*"])
-    open_prs = [BotPR(d["number"], d["head"], d["base"])
-                for d in gh_lines(f"repos/{repo}/pulls?state=open&per_page=100")
-                if d["repo"] == repo and BRANCH_RE.match(d["head"])]
-    merged_heads = {d["head"] for d in gh_lines(f"repos/{repo}/pulls?state=closed&per_page=100")
-                    if d["merged"] and BRANCH_RE.match(d["head"])}
+    open_prs = bot_prs(repo, "open")
+    closed_by_head = latest_by_head(bot_prs(repo, "closed"))
     remote = {line.split("refs/heads/", 1)[1] for line in
               sh(["git", "ls-remote", "--heads", "origin", "refs/heads/maintain/*"]).stdout.splitlines()}
     print(f"open bot PRs: {[(x.number, x.head, x.base) for x in open_prs] or 'none'}")
 
-    # 2. Retarget PRs whose base PR merged (GitHub won't: branches are kept on merge).
+    # 2. Fix stacked bases (GitHub won't: branches are kept on merge).
     def merged(branch: str) -> bool:
         return branch in remote and is_ancestor(f"origin/{branch}", "origin/main")
-    for pr in plan_retargets(open_prs, merged_heads, merged):
-        print(f"{tag}retarget #{pr.number}: {pr.base} → main")
+    moves, orphans = plan_retargets(open_prs, closed_by_head, merged)
+    for pr, base in moves:
+        print(f"{tag}retarget #{pr.number}: {pr.base} → {base}")
         if not args.dry_run:  # gh pr edit fails here (Projects classic), so use REST
-            sh(["gh", "api", "-X", "PATCH", f"repos/{repo}/pulls/{pr.number}", "-f", "base=main"])
-        pr.base = "main"
+            sh(["gh", "api", "-X", "PATCH", f"repos/{repo}/pulls/{pr.number}", "-f", f"base={base}"])
+        pr.base = base
+    for pr, dead in orphans:
+        print(f"{tag}close orphan #{pr.number} (base {pr.base} closed unmerged)")
+        if not args.dry_run:
+            gone = f"#{dead}" if dead else f"`{pr.base}`"
+            sh(["gh", "api", "-X", "POST", f"repos/{repo}/issues/{pr.number}/comments", "-f",
+                f"body={PREFIX} closed: its base {gone} was closed unmerged; a fresh PR replaces it."])
+            sh(["gh", "api", "-X", "PATCH", f"repos/{repo}/pulls/{pr.number}", "-f", "state=closed"])
+        closed_by_head[pr.head] = BotPR(pr.number, pr.head, pr.base, False)
+    gone_nums = {o.number for o, _ in orphans}
+    open_prs = [pr for pr in open_prs if pr.number not in gone_nums]
+    if args.retarget_only:
+        return 0
 
-    # 3. Plan: new stacked PR or append to the top one.
-    def can_reuse(name: str, start: str) -> bool:
-        return merged(name) and is_ancestor(f"origin/{name}", f"origin/{start}")
-    plan = plan_stack(open_prs, remote, can_reuse, args.max_depth)
-    print(f"plan: {plan}")
+    # 3. A release is building: the workflow_run after it covers this event too.
+    if should_defer(args.event, release_running(repo)):
+        print(f"release run in progress; skipping this {args.event} run.")
+        return 0
 
-    # 4. Regenerate CHANGES.md on the start branch in a throwaway worktree.
+    # 4. Plan: new stacked PR or append to the top one.
+    plan = plan_stack(open_prs, remote, lambda n: reusable(n, closed_by_head, merged), args.max_depth)
+    tip = f"origin/{plan.branch}" if plan.action == "new" and plan.branch in remote else None
+    print(f"plan: {plan}" + (f" (reusing existing {plan.branch})" if tip else ""))
+
+    # 5. Regenerate CHANGES.md on the start branch in a throwaway worktree.
     work = Path(tempfile.mkdtemp(prefix="changes-tracker-"))
     sh(["git", "worktree", "add", "--detach", str(work), f"origin/{plan.start}"])
     try:
@@ -282,12 +362,20 @@ def main(argv: list[str] | None = None) -> int:
                 old.splitlines(True), new.splitlines(True), "a/CHANGES.md", "b/CHANGES.md", n=0))
             return 0
 
-        # 5. Commit and push (fast-forward only).
-        sh(["git", "-c", f"user.name={BOT_NAME}", "-c", f"user.email={BOT_EMAIL}",
-            "commit", "-q", "-m", commit_message(bullets), "--", "CHANGES.md"], cwd=work)
-        safe_push(plan.branch, work)
+        # 6. Commit on start; an existing branch tip becomes a parent so the push stays fast-forward.
+        sh(["git", "add", "CHANGES.md"], cwd=work)
+        tree = sh(["git", "write-tree"], cwd=work).stdout.strip()
+        start = f"origin/{plan.start}"
+        if tip and is_ancestor(start, tip) and sh(["git", "rev-parse", f"{tip}^{{tree}}"]).stdout.strip() == tree:
+            print(f"{plan.branch} already has this update; retrying the PR.")
+        else:
+            parents = ([tip] if tip and not is_ancestor(tip, start) else []) + [start]
+            commit = sh(["git", "-c", f"user.name={BOT_NAME}", "-c", f"user.email={BOT_EMAIL}", "commit-tree",
+                         tree, *[a for x in parents for a in ("-p", x)], "-m", commit_message(bullets)],
+                        cwd=work).stdout.strip()
+            safe_push(commit, plan.branch)
 
-        # 6. Open the PR, or note the extra commit on the full stack's top PR.
+        # 7. Open the PR, or note the extra commit on the full stack's top PR.
         # PRs made with GITHUB_TOKEN don't trigger test.yml; fine, only CHANGES.md changes.
         if plan.action == "append":
             sh(["gh", "api", "-X", "POST", f"repos/{repo}/issues/{plan.append_to}/comments",
@@ -297,7 +385,7 @@ def main(argv: list[str] | None = None) -> int:
         res = sh(["gh", "api", "-X", "POST", f"repos/{repo}/pulls", "-f", f"title={pr_title(bullets)}",
                   "-f", f"head={plan.branch}", "-f", f"base={plan.pr_base}",
                   "-f", f"body={pr_body(bullets, plan.stacked_on)}", "--jq", ".html_url"], check=False)
-        if res.returncode != 0:
+        if res.returncode != 0:  # branch stays; the next run reuses it and retries
             if "not permitted to create" in (res.stdout + res.stderr):
                 print(f"::error::Pushed {plan.branch} but Actions may not open PRs. Enable {ACTIONS_PR_SETTING}.")
             else:
