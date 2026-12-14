@@ -86,3 +86,4 @@ Open issues, oldest first. Planned versions are not final.
 | [#65](https://github.com/stanuke/CS36-Class/issues/65) | [v6.0.0 · 0.8] Separate SDL input from battle logic | — | — |
 | [#66](https://github.com/stanuke/CS36-Class/issues/66) | [v6.0.0 · 0.A] Define the master palette and art bible | — | — |
 | [#67](https://github.com/stanuke/CS36-Class/issues/67) | [v6.0.0 · 0.B] Provide full-size temporary assets | — | — |
+| [#68](https://github.com/stanuke/CS36-Class/issues/68) | [v6.0.0 · 1.1] Load and draw three bitmap fonts | — | — |
