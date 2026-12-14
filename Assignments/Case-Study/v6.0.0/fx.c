@@ -213,3 +213,81 @@ void fx_projectile(Framebuffer *fb, VfxStyle style, int x, int y, int tick)
     gfx_fill_ellipse(fb, x, y, 3 + pulse, 3 + pulse, palette[c[1]]);
     gfx_fill_rect(fb, x - 1, y - 2, 2, 2, palette[c[2]]);
 }
+
+// The overlay's VFX sprite frame if the art exists, else NULL.
+static Sprite4 *overlay_art(const char *name, int frame)
+{
+    char path[96];
+    snprintf(path, sizeof path, "sprites/vfx/%s_%d.txt", name, frame);
+    return art(path);
+}
+
+void fx_burning(Framebuffer *fb, int x, int feet, int size, int tick)
+{
+    Sprite4 *s = overlay_art("burn_flames", tick / 6 % 4);
+    if (s)
+    {
+        sprite4_draw(fb, s, x, feet, 0, -1, NULL);
+        return;
+    }
+    // Five tongues across the body, each flickering on its own beat.
+    static const uint8_t ramp[3] = {RED, ORANGE, BUTTER};
+    for (int k = 0; k < 5; k++)
+    {
+        int cx = x + (k - 2) * size / 7, base = feet - size / 6 - (k % 2) * size / 8;
+        int h = size / 6 + (tick / 4 + k * 2) % 3 * size / 24;
+        for (int layer = 0; layer < 3; layer++)
+        {
+            int w = 6 - layer * 2, top = base - h + layer * h / 3;
+            gfx_fill_triangle(fb, cx - w, base, cx + w, base, cx + (tick / 5 + k) % 3 - 1, top,
+                              palette[ramp[layer]]);
+        }
+    }
+}
+
+void fx_stunned(Framebuffer *fb, int x, int feet, int size, int tick)
+{
+    int cy = feet - size - 6;
+    Sprite4 *s = overlay_art("stun_stars", tick / 6 % 4);
+    if (s)
+    {
+        sprite4_draw(fb, s, x, cy, 0, -1, NULL);
+        return;
+    }
+    for (int k = 0; k < 3; k++)
+    {
+        int d = (tick / 3 + k * 16 / 3) % 16; // a third of a turn apart
+        int sx = x + dir[d][0] * size / 64, sy = cy + dir[d][1] * 6 / 16;
+        int color = d < 8 ? BUTTER : GOLD; // dimmer behind the head
+        gfx_fill_rect(fb, sx - 4, sy - 1, 9, 3, palette[INK]);
+        gfx_fill_rect(fb, sx - 1, sy - 4, 3, 9, palette[INK]);
+        gfx_fill_rect(fb, sx - 3, sy, 7, 1, palette[color]);
+        gfx_fill_rect(fb, sx, sy - 3, 1, 7, palette[color]);
+        gfx_put_pixel(fb, sx, sy, palette[WHITE]);
+    }
+}
+
+void fx_motes(Framebuffer *fb, int x0, int y0, int x1, int y1, int elapsed)
+{
+    enum
+    {
+        TRIP = 24,
+        MOTES = 6
+    };
+    for (int k = 0; k < MOTES; k++)
+    {
+        int e = elapsed - k * TRIP / MOTES;
+        if (e < 0)
+            continue; // not set off yet
+        int x, y;
+        fx_path(x0, y0, x1, y1, e % TRIP, TRIP, &x, &y);
+        Sprite4 *s = overlay_art("drain_motes", k % 4);
+        if (s)
+            sprite4_draw(fb, s, x, y, 0, -1, NULL);
+        else
+        {
+            gfx_fill_rect(fb, x - 3, y - 3, 6, 6, palette[GREEN]);
+            gfx_fill_rect(fb, x - 2, y - 2, 4, 4, palette[k % 2 ? LIME : LEAF]);
+        }
+    }
+}

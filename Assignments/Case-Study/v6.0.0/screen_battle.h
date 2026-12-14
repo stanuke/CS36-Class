@@ -56,6 +56,9 @@ typedef struct
     // Particles (plan 2.6): fixed pool, reseeded each round from the round
     // number so playback looks the same every time and rand() is untouched.
     Particles fx;
+    // Status overlays (plan 2.7): burn and stun as the playback has shown
+    // them so far, per fighter (0 mage, 1 warrior).
+    int burning[2], stunned[2];
 } Game;
 void game_init(Game *g, Mage *m, Warrior *w, int *count, BattleRound **logs, int *capacity,
                char side, const char *root);
@@ -94,5 +97,7 @@ Choice game_choice(Game *g);
 int game_busy(const Game *g);
 // This tick's screen shake offset; 0, 0 with --reduce-motion or no shake.
 void game_shake(const Game *g, int *dx, int *dy);
+// Whether fighter (0 mage, 1 warrior) shows flames / stars this tick.
+void game_status(const Game *g, int fighter, int *burning, int *stunned);
 void app_poll(Game *g, void *window);
 #endif
