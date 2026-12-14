@@ -87,3 +87,5 @@ Open issues, oldest first. Planned versions are not final.
 | [#66](https://github.com/stanuke/CS36-Class/issues/66) | [v6.0.0 · 0.A] Define the master palette and art bible | — | — |
 | [#67](https://github.com/stanuke/CS36-Class/issues/67) | [v6.0.0 · 0.B] Provide full-size temporary assets | — | — |
 | [#68](https://github.com/stanuke/CS36-Class/issues/68) | [v6.0.0 · 1.1] Load and draw three bitmap fonts | — | — |
+| [#69](https://github.com/stanuke/CS36-Class/issues/69) | [v6.0.0 · 1.2] Build reusable pixel UI widgets | — | — |
+| [#70](https://github.com/stanuke/CS36-Class/issues/70) | [v6.0.0 · 1.3] Keep both fighter panels readable | — | — |
