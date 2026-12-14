@@ -406,7 +406,7 @@ void arena_fallback(Arena *a)
     a->prop_count = sizeof props / sizeof *props;
     memcpy(a->props, props, sizeof props);
     a->cycle_count = 1;
-    a->cycles[0] = (Cycle){.count = 3, .speed = 8, .index = {RED, ORANGE, BUTTER}};
+    a->cycles[0] = (Cycle){.count = 2, .speed = 8, .index = {RED, ORANGE}};
 }
 
 // ---------------------------------------------------------------- drawing
@@ -415,7 +415,7 @@ int arena_offset(int factor, int motion) { return motion * (factor - 100) / 100;
 
 int arena_sway(int tick)
 {
-    if (options.reduce_motion)
+    if (options.reduce_motion || options.lite)
         return 0;
     // Four pixels each way over 12 seconds: the offset changes about once a
     // second, so a VNC stream only resends the moving layers that often.
@@ -516,18 +516,91 @@ static void draw_layer(Framebuffer *fb, const Arena *a, const Layer *l, int ox, 
         }
 }
 
+// ---------------------------------------------------------------- ambient (plan 3.2)
+// Everything here is worked out from the tick alone, so the same tick always
+// draws the same scene, and only small patches change from frame to frame
+// (VNC sends just the changed regions).
+
+static unsigned mix(unsigned v)
+{
+    v ^= v >> 16;
+    v *= 0x7feb352du;
+    v ^= v >> 15;
+    v *= 0x846ca68bu;
+    return v ^ (v >> 16);
+}
+
+void arena_colors(const Arena *a, int tick, uint32_t colors[COLOR_COUNT])
+{
+    memcpy(colors, palette, sizeof palette);
+    for (int i = 0; i < a->cycle_count; i++)
+    {
+        const Cycle *c = &a->cycles[i];
+        int step = (tick < 0 ? 0 : tick) / c->speed;
+        for (int k = 0; k < c->count; k++)
+            colors[c->index[k]] = palette[c->index[(k + step) % c->count]];
+    }
+}
+
+int flame_height(int x, int tick)
+{
+    return mix((unsigned)(tick / 6) * 31u + (unsigned)x) % 3; // a new flame every 6 ticks
+}
+
+int crowd_lift(int group, int tick)
+{
+    if (options.lite)
+        return 0;
+    // A wave runs along the stands: three groups up at a time, one group
+    // further every 8 ticks; it crosses in about 2 s and comes round every 6.4 s.
+    int at = (tick / 8) % (CROWD_GROUPS * 3), g = group % CROWD_GROUPS;
+    return g >= at - 2 && g <= at;
+}
+
+int prop_motion(const Prop *p, int tick, int *dx, int *dy)
+{
+    *dx = *dy = 0;
+    int phase = p->x / 8 + p->y; // props of one kind move out of step
+    switch (p->anim)
+    {
+    case PROP_BOB:
+        *dy = -((tick / 30 + phase) % 2);
+        break;
+    case PROP_SWAY:
+        if (!options.lite)
+            *dx = (int[]){0, 1, 0, -1}[(tick / 40 + phase) % 4];
+        break;
+    case PROP_DRIFT:
+    {
+        // 1 px every 8 ticks, wrapping past the right edge back to the left.
+        int span = CANVAS_W + 2 * DRIFT_MARGIN, at = (p->x + DRIFT_MARGIN + tick / 8) % span;
+        *dx = at - DRIFT_MARGIN - p->x;
+        break;
+    }
+    case PROP_CROWD:
+        if (p->sprite)
+            *dy = -crowd_lift(p->x / 32, tick);
+        break;
+    case PROP_TWINKLE:
+        return mix((unsigned)(tick / 20) * 131u + (unsigned)(p->x * 7 + p->y)) % 4 != 0;
+    default:
+        break;
+    }
+    return 1;
+}
+
 // Built-in props, drawn from palette colours so cycles recolour them too.
 static void draw_builtin(Framebuffer *fb, const Prop *p, int x, int y, int bottom, int tick,
                          const uint32_t *colors)
 {
-    (void)tick;
     if (!strcmp(p->name, "torch"))
     {
+        int lift = p->anim == PROP_FLICKER ? flame_height(p->x, tick) : 1;
         rect(fb, x - 1, y - 14, 3, 14, bottom, colors[DARK_LEATHER]);
         rect(fb, x - 3, y - 16, 7, 2, bottom, colors[DARK_GOLD]);
-        rect(fb, x - 2, y - 22, 5, 6, bottom, colors[RED]);
-        rect(fb, x - 1, y - 25, 3, 8, bottom, colors[ORANGE]);
-        rect(fb, x, y - 21, 1, 4, bottom, colors[BUTTER]);
+        rect(fb, x - 2, y - 21 - lift, 5, 5 + lift, bottom, colors[RED]);
+        rect(fb, x - 1, y - 23 - lift, 3, 6 + lift, bottom, colors[ORANGE]);
+        rect(fb, x, y - 20, 1, 3, bottom, colors[BUTTER]);
     }
     else if (!strcmp(p->name, "banner"))
     {
@@ -551,12 +624,14 @@ static void draw_builtin(Framebuffer *fb, const Prop *p, int x, int y, int botto
     else if (!strcmp(p->name, "crowd"))
     {
         static const uint8_t skin[] = {SKIN, DARK_SKIN, LIGHT_SKIN},
-                             cloth[] = {CRIMSON, ROYAL, LEAF, GOLD, VIOLET, ORANGE, CREAM};
+                             cloth[] = {CRIMSON, ROYAL, LEAF, GOLD, VIOLET, SKY, CREAM};
         for (int row = 0; row < 2; row++)
             for (int i = 0; i < CANVAS_W / 8 + 2; i++)
             {
                 unsigned h = (unsigned)(i * 2654435761u + row * 40503u) >> 7;
                 int hx = x + i * 8 + row * 4 - 8, hy = y + row * 12;
+                if (p->anim == PROP_CROWD)
+                    hy -= crowd_lift(i * CROWD_GROUPS / (CANVAS_W / 8 + 2), tick);
                 hx = ((hx % CANVAS_W) + CANVAS_W) % CANVAS_W - 4;
                 rect(fb, hx, hy + 4, 6, 5, bottom, colors[cloth[h % 7]]);
                 rect(fb, hx + 1, hy, 4, 4, bottom, colors[skin[h / 7 % 3]]);
@@ -567,17 +642,20 @@ static void draw_builtin(Framebuffer *fb, const Prop *p, int x, int y, int botto
 static void draw_prop(Framebuffer *fb, const Prop *p, int ox, int oy, int bottom, int tick,
                       const uint32_t *colors)
 {
+    int mx, my;
+    if (!prop_motion(p, tick, &mx, &my))
+        return;
     if (p->sprite)
-        draw_sprite(fb, p->sprite, p->x + ox, p->y + oy, bottom, colors);
+        draw_sprite(fb, p->sprite, p->x + ox + mx, p->y + oy + my, bottom, colors);
     else
-        draw_builtin(fb, p, p->x + ox, p->y + oy, bottom, tick, colors);
+        draw_builtin(fb, p, p->x + ox + mx, p->y + oy + my, bottom, tick, colors);
 }
 
 void arena_draw(Framebuffer *fb, const Arena *a, int tick, int cam, int dx, int dy)
 {
     int bottom = fb->height < MESSAGE_Y ? fb->height : MESSAGE_Y;
     uint32_t colors[COLOR_COUNT];
-    memcpy(colors, palette, sizeof colors);
+    arena_colors(a, tick, colors);
     for (int i = 0; i < a->layer_count; i++)
     {
         const Layer *l = &a->layers[i];

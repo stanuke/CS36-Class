@@ -19,7 +19,9 @@ enum
     ARENA_PROPS = 24,
     ARENA_CYCLES = 4,
     CYCLE_COLORS = 8,
-    TILE_EMPTY = -1    // ".." in a map
+    TILE_EMPTY = -1,   // ".." in a map
+    CROWD_GROUPS = 16, // the built-in crowd bobs in this many groups
+    DRIFT_MARGIN = 64  // drifting props leave this far past the edge before wrapping
 };
 
 // layer_<n>.map: a grid of tile ids, or (sky layers) a two-colour gradient.
@@ -117,8 +119,28 @@ int prop_builtin(const char *name);
  */
 int arena_offset(int factor, int motion);
 
-/** @brief Camera sway in pixels at tick: slow and small (VNC streaming). */
+/** @brief Camera sway in pixels at tick: slow and small (VNC streaming);
+ *         0 with --lite or --reduce-motion. */
 int arena_sway(int tick);
+
+// Ambient animation (plan 3.2): all from the tick, nothing stored.
+
+/** @brief The palette with the arena's colour cycles turned `tick` ticks on. */
+void arena_colors(const Arena *a, int tick, uint32_t colors[COLOR_COUNT]);
+
+/**
+ * @brief Where a prop's animation puts it at tick, as (*dx, *dy) from its
+ *        place. Drift slides 1 px per 8 ticks and wraps; bob and sway move a
+ *        pixel; sway and the crowd stay still with --lite.
+ * @return 0 if the prop is hidden this tick (a twinkle's off beat), else 1.
+ */
+int prop_motion(const Prop *p, int tick, int *dx, int *dy);
+
+/** @brief How far (0 or 1 px) crowd group 0..CROWD_GROUPS-1 is up at tick. */
+int crowd_lift(int group, int tick);
+
+/** @brief Extra height (0-2 px) of the built-in torch flame at x. */
+int flame_height(int x, int tick);
 
 /**
  * @brief Draws every layer back to front, each prop right after its layer.
