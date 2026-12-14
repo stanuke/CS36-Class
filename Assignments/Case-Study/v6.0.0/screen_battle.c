@@ -120,7 +120,13 @@ int player_can_pick(const Mage *m, const Warrior *w, char playerSide)
 void game_init(Game *g, Mage *m, Warrior *w, int *count, BattleRound **logs, int *capacity,
                char side, const char *root)
 {
-    *g = (Game){.m = m, .w = w, .count = count, .rounds = logs, .capacity = capacity, .side = side};
+    *g = (Game){.m = m,
+                .w = w,
+                .count = count,
+                .rounds = logs,
+                .capacity = capacity,
+                .side = side,
+                .speed = 1};
     stage_init(&g->stage, root, m, w);
     events_set_sink(&g->events);
 }
@@ -129,6 +135,21 @@ void game_close(Game *g)
     stage_close(&g->stage);
     log_free(&g->log);
     events_free(&g->events);
+}
+int game_busy(const Game *g) { return timeline_busy(&g->seq); }
+// Starts the animation of every cue the clock has reached. After a skip only
+// the faints still play, so the loser ends up down.
+static void fire_cues(Game *g, int skipped)
+{
+    const Cue *c;
+    while ((c = timeline_next(&g->seq)))
+        if (c->kind == CUE_FAINT || (!skipped && (c->kind == CUE_ATTACK || c->kind == CUE_IMPACT)))
+            stage_react(&g->stage, &c->ev, g->tick);
+}
+static void skip_cues(Game *g)
+{
+    timeline_skip(&g->seq);
+    fire_cues(g, 1);
 }
 Choice game_choice(Game *g)
 {
@@ -171,10 +192,11 @@ static int navigate(int cursor, int key, int count)
 static void round_step(Game *g, int move)
 {
     size_t first = g->events.count;
+    Meters before[2] = {meters('M', g->m, g->w), meters('W', g->m, g->w)};
     step_one_round(g->m, g->w, g->count, g->rounds, g->capacity, g->side, move, g->offers,
                    &g->skills, g->gear, &g->items, &g->rest);
-    for (size_t i = first; i < g->events.count; i++)
-        stage_react(&g->stage, &g->events.items[i], g->tick);
+    // The round is already decided; the timeline only shows it.
+    timeline_build(&g->seq, g->events.items + first, g->events.count - first, before);
     g->cursor = 0;
 }
 // Skill and gear offers end with a Skip card; the rest stop has two cards.
@@ -327,6 +349,12 @@ static void pause_key(Game *g, int key)
         g->yes = 0;
     }
 }
+static void open_pause(Game *g)
+{
+    g->paused = 1;
+    g->menu = MENU_RESUME;
+    g->confirm = 0;
+}
 void game_key(Game *g, int key)
 {
     Choice choice = game_choice(g);
@@ -346,16 +374,31 @@ void game_key(Game *g, int key)
         pause_key(g, key);
         return;
     }
+    if (game_busy(g))
+    {
+        // Input waits for the round to play out: SPACE/ENTER skip it, F
+        // switches 1x/2x, and the pause menu still opens.
+        if (key == ' ' || key == KEY_ENTER)
+            skip_cues(g);
+        else if (key == 'f')
+            g->speed = g->speed == 1 ? 2 : 1;
+        else if ((key == KEY_ESC || key == 'p') && choice != FINISHED)
+            open_pause(g);
+        return;
+    }
     if (choice == FINISHED)
     {
         start_end(g);
         return;
     }
+    if (key == 'f')
+    {
+        g->speed = g->speed == 1 ? 2 : 1;
+        return;
+    }
     if (key == KEY_ESC || key == 'p')
     {
-        g->paused = 1;
-        g->menu = MENU_RESUME;
-        g->confirm = 0;
+        open_pause(g);
         return;
     }
     int pick = key == KEY_ENTER ? g->cursor : key >= '1' && key <= '9' ? key - '1' : -1;
@@ -389,7 +432,12 @@ void game_tick(Game *g)
     if (g->paused || g->log_open)
         return;
     g->tick++;
-    if (!g->ending && game_choice(g) == FINISHED)
+    if (game_busy(g))
+    {
+        timeline_advance(&g->seq, g->speed);
+        fire_cues(g, 0);
+    }
+    else if (!g->ending && game_choice(g) == FINISHED)
         start_end(g);
     else if (g->ending == END_BANNER && ++g->end_tick >= BANNER_TICKS)
         open_log(g);
@@ -613,6 +661,20 @@ static void log_page(Game *g, Framebuffer *fb)
                       : "Up/Down scroll   PgUp/PgDn page   ENTER or ESC: back to the menu",
             SLATE, 0);
 }
+// While a round plays out: its newest three lines, newest at the bottom.
+static void messages(Game *g, Framebuffer *fb)
+{
+    ui_window(fb, 6, CARD_Y, 628, 88, NORMAL);
+    for (int back = 0; back < 3; back++)
+    {
+        const BattleEvent *e = timeline_message(&g->seq, back);
+        LogLine line;
+        if (e && log_line_for_event(e, g->m, g->w, &line))
+            ui_text(fb, line.font, 20, 318 - back * 20, line.text, line.color, 0);
+    }
+    const char *hint = g->speed == 2 ? "SPACE skip   F speed 2x" : "SPACE skip   F speed 1x";
+    ui_text(fb, SMALL, 618 - ui_width(SMALL, hint), 338, hint, SLATE, 0);
+}
 void game_draw(Game *g, Framebuffer *fb)
 {
     if (g->log_open)
@@ -621,11 +683,14 @@ void game_draw(Game *g, Framebuffer *fb)
         return;
     }
     for (int i = 0; i < 2; i++)
-        g->stage.shown[i] = meters(i ? 'W' : 'M', g->m, g->w);
+        g->stage.shown[i] =
+            game_busy(g) ? timeline_meters(&g->seq, i) : meters(i ? 'W' : 'M', g->m, g->w);
     stage_draw(fb, &g->stage, g->m, g->w, g->side, g->tick);
     gfx_fill_rect(fb, 0, MESSAGE_Y, CANVAS_W, CANVAS_H - MESSAGE_Y, palette[NAVY]);
     Choice choice = game_choice(g);
-    if (choice == PICK_MOVE)
+    if (game_busy(g))
+        messages(g, fb);
+    else if (choice == PICK_MOVE)
         move_cards(g, fb);
     else if (choice == PICK_SKILL)
         skill_cards(g, fb);
