@@ -13,7 +13,7 @@ this file does not repeat it.
 
 | Version | Issue | Branch | PR |
 |---|---|---|---|
-| **v6.0.0** (in progress; newest folder on `main` is `v5.4.0`) | [#60](https://github.com/stanuke/CS36-Class/issues/60) | `feat/60-pixview` | [#111](https://github.com/stanuke/CS36-Class/pull/111) (open) |
+| **v6.0.0** (in progress; newest folder on `main` is `v5.4.0`) | [#68](https://github.com/stanuke/CS36-Class/issues/68) | `feat/68-bitmap-text` | [#116](https://github.com/stanuke/CS36-Class/pull/116) (open) |
 
 ## Releases
 
@@ -36,6 +36,10 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 
 | Date | Release | Branch | Issue | PR | Status | Summary |
 |---|---|---|---|---|---|---|
+| 2026-12-14 | v6.0.0 (on merge) | `feat/68-bitmap-text` | [#68](https://github.com/stanuke/CS36-Class/issues/68) | [#116](https://github.com/stanuke/CS36-Class/pull/116) | open | [v6.0.0 · 1.1] Load and draw three bitmap fonts |
+| 2026-12-14 | v6.0.0 (on merge) | `feat/61-snapshots` | [#61](https://github.com/stanuke/CS36-Class/issues/61) | [#115](https://github.com/stanuke/CS36-Class/pull/115) | open | [v6.0.0 · 0.5] Detect rendering regressions with snapshots |
+| 2026-12-14 | v6.0.0 (on merge) | `feat/64-events` | [#64](https://github.com/stanuke/CS36-Class/issues/64) | [#114](https://github.com/stanuke/CS36-Class/pull/114) | open | [v6.0.0 · 0.7] Emit battle events |
+| 2026-12-14 | v6.0.0 (on merge) | `feat/65-screen-split` | [#65](https://github.com/stanuke/CS36-Class/issues/65) | [#112](https://github.com/stanuke/CS36-Class/pull/112) | open | [v6.0.0 · 0.8] Separate SDL input from battle logic |
 | 2026-12-14 | v6.0.0 (on merge) | `feat/60-pixview` | [#60](https://github.com/stanuke/CS36-Class/issues/60) | [#111](https://github.com/stanuke/CS36-Class/pull/111) | open | [v6.0.0 · 0.4] Preview assets with pixview |
 | 2026-12-14 | v6.0.0 (on merge) | `feat/57-novnc` | [#57](https://github.com/stanuke/CS36-Class/issues/57) | [#110](https://github.com/stanuke/CS36-Class/pull/110) | open | [v6.0.0 · 0.9] Fit the noVNC desktop to the browser |
 | 2026-12-14 | v6.0.0 (on merge) | `feat/58-sprite-loader` | [#58](https://github.com/stanuke/CS36-Class/issues/58) | [#109](https://github.com/stanuke/CS36-Class/pull/109) | open | [v6.0.0 · 0.3] Load indexed sprites and animation manifests |
