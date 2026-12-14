@@ -1,6 +1,7 @@
 #ifndef STAGE_H
 #define STAGE_H
 #include "anim.h"
+#include "arena.h"
 #include "events.h"
 #include "hud.h"
 #include "sprite2b.h"
@@ -14,10 +15,14 @@ typedef struct
     Animator anim[2];
     int flash[2]; // tick the white hit flash ends (plan 2.5)
     Manifest clips[2][2];
+    Arena arena; // the background (plan 3.1)
 } Stage;
 void stage_init(Stage *s, const char *root, const Mage *m, const Warrior *w);
 void stage_close(Stage *s);
-void stage_draw(Framebuffer *fb, Stage *s, const Mage *m, const Warrior *w, char side, int tick);
+// (dx, dy) is this frame's screen shake: the arena's far layers shake less
+// (parallax); stage_shake then moves the whole arena by it.
+void stage_draw(Framebuffer *fb, Stage *s, const Mage *m, const Warrior *w, char side, int tick,
+                int dx, int dy);
 // 0 for the mage, 1 for the warrior (events name sides 'M' / 'W').
 static inline int stage_slot(char side) { return side == 'W'; }
 // Where fighter (0 mage, 1 warrior) stands: feet at (*x, *y), sprite *size

@@ -1,5 +1,6 @@
 #include "ui.h"
 #include "sprite2b.h"
+#include "arena.h"
 #include <assert.h>
 #include <string.h>
 #include <stdio.h>
@@ -8,8 +9,31 @@
 #include <sys/stat.h>
 #include <errno.h>
 
+static int validated;
+static int ends_with(const char *s, const char *tail)
+{
+    size_t n = strlen(s), k = strlen(tail);
+    return n >= k && !strcmp(s + n - k, tail);
+}
 static void validate(const char *dir, const char *file, const char *path)
 {
+    // Only .txt and .map files are assets; previews (.png) and notes are not.
+    if (!ends_with(file, ".txt") && !ends_with(file, ".map"))
+        return;
+    validated++;
+    if (ends_with(file, ".map"))
+    {
+        Tilemap t;
+        assert(tilemap_load(&t, path));
+        return;
+    }
+    if (!strcmp(file, "arena.txt"))
+    {
+        Arena a;
+        assert(arena_load(&a, dir)); // also checks its maps, tiles and props fit together
+        arena_free(&a);
+        return;
+    }
     if (!strcmp(file, "palette.txt"))
     {
         assert(palette_load(path));
@@ -111,8 +135,39 @@ static void walk(const char *dir)
     }
     closedir(d);
 }
+// A tiny arena with every kind of file an arena folder holds, so the walk
+// is shown to route .map and arena.txt to their own parsers and skip .png.
+static void write(const char *path, const char *text)
+{
+    FILE *f = fopen(path, "w");
+    assert(f && fputs(text, f) >= 0 && !fclose(f));
+}
+static void arena_fixture(void)
+{
+    mkdir("build", 0755);
+    mkdir("build/assets_fixture", 0755);
+    mkdir("build/assets_fixture/arena", 0755);
+    write("build/assets_fixture/arena/arena.txt", "name Test Yard\nlayer 0 0\nlayer 1 100\n"
+                                                "prop torch 40 60 anim=flicker\n"
+                                                "cycle 14 15 18 speed=8\n");
+    write("build/assets_fixture/arena/layer_0.map", "gradient 10 11 dither\n");
+    char map[600] = "size 20 12\n";
+    for (int y = 0; y < 12; y++)
+        strcat(map, y < 8 ? "........................................\n"
+                          : "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n");
+    write("build/assets_fixture/arena/layer_1.map", map);
+    char tiles[2000] = "size 32 32\npal 0 18 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n";
+    for (int y = 0; y < 32; y++)
+        strcat(tiles, "11111111111111111111111111111111\n");
+    write("build/assets_fixture/arena/tiles.txt", tiles);
+    write("build/assets_fixture/arena/preview.png", "\x89PNG not an asset\n");
+    validated = 0;
+    walk("build/assets_fixture");
+    assert(validated == 4);
+}
 int main(void)
 {
+    arena_fixture();
     walk("sprites");
     walk("arenas");
     walk("fonts");

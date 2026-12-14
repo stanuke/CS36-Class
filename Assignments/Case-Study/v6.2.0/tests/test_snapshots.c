@@ -111,7 +111,7 @@ int main(int argc, char **argv)
     stage_init(&stage, "sprites", &m, &w);
     for (int i = 0; i < 3; i++)
     {
-        stage_draw(fb, &stage, &m, &w, "MW"[i], 0);
+        stage_draw(fb, &stage, &m, &w, "MW"[i], 0, 0, 0);
         snapshot((const char *[]){"mage", "warrior", "auto"}[i], fb);
     }
     stage_close(&stage);

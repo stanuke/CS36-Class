@@ -23,6 +23,9 @@ void stage_init(Stage *s, const char *root, const Mage *m, const Warrior *w)
                 anim_default(&s->clips[i][back]);
         }
     }
+    // By the highest fighter level, or seeded with --random-arena (plan 3.3).
+    int level = m->level > w->level ? m->level : w->level;
+    arena_open(&s->arena, "arenas", arena_choose(options.random_arena, options.seed, level));
 }
 void stage_react(Stage *s, const BattleEvent *e, int tick)
 {
@@ -77,21 +80,7 @@ void stage_close(Stage *s)
 {
     for (int i = 0; i < 2; i++)
         sprite2b_destroy(s->legacy[i]);
-}
-static void backdrop(Framebuffer *fb)
-{
-    gfx_fill_gradient_v(fb, 0, 0, CANVAS_W, 144, palette[SKY], palette[ICE]);
-    gfx_fill_rect(fb, 0, 144, CANVAS_W, 120, palette[BUTTER]);
-    for (int i = 0; i < 21; i++)
-    {
-        int x = i * 32;
-        gfx_fill_rect(fb, x, 86, 31, 58, palette[WOOD]);
-        gfx_fill_rect(fb, x, 88, 30, 54, palette[PARCHMENT]);
-        gfx_fill_ellipse(fb, x + 15, 110, 10, 11, palette[LEATHER]);
-        gfx_fill_rect(fb, x + 5, 110, 21, 26, palette[LEATHER]);
-        if (i % 4 == 0)
-            gfx_fill_rect(fb, x + 4, 81, 22, 34, palette[CRIMSON]);
-    }
+    arena_free(&s->arena);
 }
 void stage_spot(char side, int fighter, int *x, int *y, int *size)
 {
@@ -100,16 +89,22 @@ void stage_spot(char side, int fighter, int *x, int *y, int *size)
     *y = back ? PLAYER_Y : FOE_Y;
     *size = back ? 128 : 96;
 }
-void stage_draw(Framebuffer *fb, Stage *s, const Mage *m, const Warrior *w, char side, int tick)
+void stage_draw(Framebuffer *fb, Stage *s, const Mage *m, const Warrior *w, char side, int tick,
+                int dx, int dy)
 {
-    backdrop(fb);
+    arena_draw(fb, &s->arena, tick, arena_sway(tick), dx, dy);
     for (int back = 0; back <= 1; back++)
     {
         int i = back ? (side == 'W') : (side != 'W');
         int x, y, size, r = back ? 112 : 88;
         stage_spot(side, i, &x, &y, &size);
-        gfx_fill_ellipse(fb, x, y, r, 17, palette[WOOD]);
-        gfx_fill_ellipse(fb, x, y - 4, r, 15, palette[PARCHMENT]);
+        if (s->arena.platform[back])
+            sprite4_draw(fb, s->arena.platform[back], x, y, 0, -1, NULL);
+        else
+        {
+            gfx_fill_ellipse(fb, x, y, r, 17, palette[WOOD]);
+            gfx_fill_ellipse(fb, x, y - 4, r, 15, palette[PARCHMENT]);
+        }
         Manifest *clips = &s->clips[i][back];
         int frame = anim_update(&s->anim[i], clips, tick);
         // Fighters bob out of step; the player (left) faces right, the foe left.

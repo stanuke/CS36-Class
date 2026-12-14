@@ -543,7 +543,7 @@ def _collect_sprites_from_path(target: Path) -> list[Path]:
     if target.is_dir():
         return sorted(
             p for p in target.rglob("*.txt")
-            if p.name not in {"palette.txt", "anim.txt"}
+            if p.name not in {"palette.txt", "anim.txt", "arena.txt"}
         )
     raise FormatError(f"{target}: path does not exist")
 
@@ -640,10 +640,24 @@ def validate_paths(paths: Iterable[Path], palette_path: Path | None = None) -> t
     return ok_count, errors
 
 
+def default_output(target: Path) -> Path:
+    """build/pixview/<path>.png in the version folder, never next to the art:
+    tests/test_assets.c rejects any file under sprites/ or arenas/ that is
+    not an asset, so a preview left there would fail the build."""
+    root = Path(__file__).resolve().parent.parent
+    resolved = target.resolve()
+    try:
+        parts = resolved.relative_to(root).parts
+    except ValueError:
+        parts = (resolved.name,)
+    name = "_".join(parts) or "preview"
+    return root / "build" / "pixview" / Path(name).with_suffix(".png").name
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Render and validate hex-grid pixel art sprites.")
     parser.add_argument("inputs", nargs="+", type=Path, help="Sprite .txt files, anim.txt, or directories")
-    parser.add_argument("-o", "--output", type=Path, help="Output PNG path")
+    parser.add_argument("-o", "--output", type=Path, help="Output PNG path (default: build/pixview/<input>.png)")
     parser.add_argument("-p", "--palette", type=Path, default=None, help="Path to sprites/palette.txt")
     parser.add_argument("-s", "--scale", type=int, default=4, help="Integer PNG scale factor (default: 4)")
     parser.add_argument("--cols", type=int, default=4, help="Contact sheet columns (default: 4)")
@@ -660,7 +674,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             sprite_files.extend(_collect_sprites_from_path(inp))
 
     if not args.validate and args.output is None:
-        args.output = args.inputs[0].with_suffix(".png")
+        args.output = default_output(args.inputs[0])
     if args.validate:
         ok_count, errors = validate_paths(sprite_files, pal_path)
         for err in errors:

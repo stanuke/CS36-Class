@@ -860,7 +860,9 @@ void game_draw(Game *g, Framebuffer *fb)
         log_page(g, fb);
         return;
     }
-    stage_draw(fb, &g->stage, g->m, g->w, g->side, g->tick);
+    int dx, dy;
+    game_shake(g, &dx, &dy);
+    stage_draw(fb, &g->stage, g->m, g->w, g->side, g->tick, dx, dy);
     overlays(g, fb);
     fx_draw(fb, &g->fx);
     for (int i = 0; i < g->seq.fired && game_busy(g); i++)
@@ -871,8 +873,6 @@ void game_draw(Game *g, Framebuffer *fb)
     }
     if (game_busy(g))
         popups_draw(fb, &g->seq, g->side);
-    int dx, dy;
-    game_shake(g, &dx, &dy);
     stage_shake(fb, dx, dy);
     gfx_fill_rect(fb, 0, MESSAGE_Y, CANVAS_W, CANVAS_H - MESSAGE_Y, palette[NAVY]);
     Choice choice = game_choice(g);
