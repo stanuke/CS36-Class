@@ -12,6 +12,7 @@ typedef struct
     // Per fighter (0 mage, 1 warrior): its state machine and the clips of
     // each view (0 front, 1 back) from <class>/<view>/anim.txt.
     Animator anim[2];
+    int flash[2]; // tick the white hit flash ends (plan 2.5)
     Manifest clips[2][2];
 } Stage;
 void stage_init(Stage *s, const char *root, const Mage *m, const Warrior *w);
@@ -24,4 +25,9 @@ static inline int stage_slot(char side) { return side == 'W'; }
 void stage_spot(char side, int fighter, int *x, int *y, int *size);
 // Starts the animation an event calls for: attack, hit or faint.
 void stage_react(Stage *s, const BattleEvent *e, int tick);
+// Ticks the white hit flash lasts: two presented frames at ARENA_FPS.
+int flash_ticks(void);
+// Shifts the arena (everything above the message panel) by dx, dy for a
+// screen shake; the edge it uncovers is filled with ink.
+void stage_shake(Framebuffer *fb, int dx, int dy);
 #endif

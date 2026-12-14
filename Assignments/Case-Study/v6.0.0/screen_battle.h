@@ -50,6 +50,8 @@ typedef struct
     // while it runs. speed is 1 or 2 (F toggles).
     Timeline seq;
     int speed;
+    // Screen shake (plan 2.5): tick it started, how long, how hard.
+    int shake_start, shake_len, shake_power;
 } Game;
 void game_init(Game *g, Mage *m, Warrior *w, int *count, BattleRound **logs, int *capacity,
                char side, const char *root);
@@ -86,5 +88,7 @@ enum
 Choice game_choice(Game *g);
 // 1 while the last round is still playing out on screen.
 int game_busy(const Game *g);
+// This tick's screen shake offset; 0, 0 with --reduce-motion or no shake.
+void game_shake(const Game *g, int *dx, int *dy);
 void app_poll(Game *g, void *window);
 #endif
