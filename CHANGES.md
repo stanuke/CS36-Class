@@ -36,7 +36,7 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 
 | Date | Release | Branch | Issue | PR | Status | Summary |
 |---|---|---|---|---|---|---|
-| 2026-12-14 | — | `feat/55-display` | [#55](https://github.com/stanuke/CS36-Class/issues/55) | [#108](https://github.com/stanuke/CS36-Class/pull/108) | closed unmerged | [v6.0.0 · 0.2] Scale the SDL window and separate ticks from frames |
+| 2026-12-14 | v6.0.0 (on merge) | `feat/55-display` | [#55](https://github.com/stanuke/CS36-Class/issues/55) | [#108](https://github.com/stanuke/CS36-Class/pull/108) | open | [v6.0.0 · 0.2] Scale the SDL window and separate ticks from frames |
 | 2026-12-14 | — | `feat/54-pixel-foundations` | [#54](https://github.com/stanuke/CS36-Class/issues/54) | [#107](https://github.com/stanuke/CS36-Class/pull/107) | merged | [v6.0.0 · 0.1] Start the v6.0.0 worktree |
 | 2026-12-14 | v6.0.0 (on merge) | `feat/79-end-log` | [#79](https://github.com/stanuke/CS36-Class/issues/79) | [#124](https://github.com/stanuke/CS36-Class/pull/124) | open | [v6.0.0 · 1.8] Show an outcome banner and scrollable event log |
 | 2026-12-14 | v6.0.0 (on merge) | `feat/78-pause-menu` | [#78](https://github.com/stanuke/CS36-Class/issues/78) | [#123](https://github.com/stanuke/CS36-Class/pull/123) | open | [v6.0.0 · 1.7] Pause safely and confirm quitting |
