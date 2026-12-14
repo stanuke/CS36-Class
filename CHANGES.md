@@ -116,4 +116,8 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 
 ## Open issues
 
-None open.
+Open issues, oldest first. Planned versions are not final.
+
+| Issue | Title | Depends on | Planned version |
+|---|---|---|---|
+| [#160](https://github.com/stanuke/CS36-Class/issues/160) | Stop with a clear message when there is no display | — | — |
