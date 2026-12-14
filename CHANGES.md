@@ -13,7 +13,7 @@ this file does not repeat it.
 
 | Version | Issue | Branch | PR |
 |---|---|---|---|
-| **v6.0.0** (in progress; newest folder on `main` is `v5.4.0`) | [#68](https://github.com/stanuke/CS36-Class/issues/68) | `feat/68-bitmap-text` | [#116](https://github.com/stanuke/CS36-Class/pull/116) (open) |
+| **v6.0.0** (in progress; newest folder on `main` is `v5.4.0`) | [#71](https://github.com/stanuke/CS36-Class/issues/71) | `feat/71-move-cards` | [#121](https://github.com/stanuke/CS36-Class/pull/121) (open) |
 
 ## Releases
 
@@ -36,6 +36,11 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 
 | Date | Release | Branch | Issue | PR | Status | Summary |
 |---|---|---|---|---|---|---|
+| 2026-12-14 | v6.0.0 (on merge) | `feat/71-move-cards` | [#71](https://github.com/stanuke/CS36-Class/issues/71) | [#121](https://github.com/stanuke/CS36-Class/pull/121) | open | [v6.0.0 · 1.4] Navigate paged move cards |
+| 2026-12-14 | v6.0.0 (on merge) | `feat/73-views` | [#73](https://github.com/stanuke/CS36-Class/issues/73) | [#120](https://github.com/stanuke/CS36-Class/pull/120) | open | [v6.0.0 · 1.6] Render both fighters from the chosen perspective |
+| 2026-12-14 | v6.0.0 (on merge) | `feat/70-hud` | [#70](https://github.com/stanuke/CS36-Class/issues/70) | [#119](https://github.com/stanuke/CS36-Class/pull/119) | open | [v6.0.0 · 1.3] Keep both fighter panels readable |
+| 2026-12-14 | v6.0.0 (on merge) | `feat/69-widgets` | [#69](https://github.com/stanuke/CS36-Class/issues/69) | [#118](https://github.com/stanuke/CS36-Class/pull/118) | open | [v6.0.0 · 1.2] Build reusable pixel UI widgets |
+| 2026-12-14 | v6.0.0 (on merge) | `feat/63-asset-checks` | [#63](https://github.com/stanuke/CS36-Class/issues/63) | [#117](https://github.com/stanuke/CS36-Class/pull/117) | open | [v6.0.0 · 0.6] Validate art during builds |
 | 2026-12-14 | v6.0.0 (on merge) | `feat/68-bitmap-text` | [#68](https://github.com/stanuke/CS36-Class/issues/68) | [#116](https://github.com/stanuke/CS36-Class/pull/116) | open | [v6.0.0 · 1.1] Load and draw three bitmap fonts |
 | 2026-12-14 | v6.0.0 (on merge) | `feat/61-snapshots` | [#61](https://github.com/stanuke/CS36-Class/issues/61) | [#115](https://github.com/stanuke/CS36-Class/pull/115) | open | [v6.0.0 · 0.5] Detect rendering regressions with snapshots |
 | 2026-12-14 | v6.0.0 (on merge) | `feat/64-events` | [#64](https://github.com/stanuke/CS36-Class/issues/64) | [#114](https://github.com/stanuke/CS36-Class/pull/114) | open | [v6.0.0 · 0.7] Emit battle events |
