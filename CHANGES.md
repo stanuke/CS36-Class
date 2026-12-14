@@ -97,3 +97,5 @@ Open issues, oldest first. Planned versions are not final.
 | [#76](https://github.com/stanuke/CS36-Class/issues/76) | [v6.0.0 · 1.C] Draw four idle fighter views | — | — |
 | [#77](https://github.com/stanuke/CS36-Class/issues/77) | [v6.0.0 · 1.D] Build the static Colosseum | — | — |
 | [#78](https://github.com/stanuke/CS36-Class/issues/78) | [v6.0.0 · 1.7] Pause safely and confirm quitting | — | — |
+| [#79](https://github.com/stanuke/CS36-Class/issues/79) | [v6.0.0 · 1.8] Show an outcome banner and scrollable event log | — | — |
+| [#80](https://github.com/stanuke/CS36-Class/issues/80) | [v6.0.0 · 1.E] Draw banner trim and pause controls | — | — |
