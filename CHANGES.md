@@ -99,3 +99,4 @@ Open issues, oldest first. Planned versions are not final.
 | [#78](https://github.com/stanuke/CS36-Class/issues/78) | [v6.0.0 · 1.7] Pause safely and confirm quitting | — | — |
 | [#79](https://github.com/stanuke/CS36-Class/issues/79) | [v6.0.0 · 1.8] Show an outcome banner and scrollable event log | — | — |
 | [#80](https://github.com/stanuke/CS36-Class/issues/80) | [v6.0.0 · 1.E] Draw banner trim and pause controls | — | — |
+| [#81](https://github.com/stanuke/CS36-Class/issues/81) | [v6.1.0 · 2.1] Play fighter animations by tick | — | — |
