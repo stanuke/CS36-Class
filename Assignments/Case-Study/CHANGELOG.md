@@ -5,7 +5,22 @@ All notable changes to Arena Battle. Format follows
 `vX.Y.Z` (see "Versioning" in [`AGENTS.md`](../../AGENTS.md)). Each version
 is a GitHub release tagged with its folder name.
 
-## [v6.2.0] - Unreleased
+## [v6.3.0] - Unreleased
+
+MINOR: the whole game in the window, and the pixel art pack.
+
+### Added
+- Gemini's art pack: 32-colour palette, three bitmap fonts, 128/96px idle fighters, UI kit and icons, Colosseum tiles and platforms (from #146).
+- Screen flow title -> setup -> battle -> rewards -> rest -> end (#97).
+- In-window setup: names, stat steppers, side picker; `ARENA_AUTOSETUP=1` plays headless for CI (#98).
+- Level-up banner, large skill cards and gear compare (#99).
+- Campfire rest scene and side battles on the battle sequencer, same dice order as the terminal (#100).
+- In-window tea party, XP bars filling and the bonus tally after the battle log (#101).
+
+### Fixed
+- A player mage's rest stop no longer rolls the AI warrior's side battle first, so the window matches the terminal's dice order (#100).
+
+## [v6.2.0] - 2026-12-14
 
 MINOR: arenas (#90-#92).
 
