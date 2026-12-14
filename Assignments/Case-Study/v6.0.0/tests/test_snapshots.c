@@ -195,7 +195,11 @@ int main(int argc, char **argv)
     game_init(&g, &m2, &w2, &count, &logs, &cap, 'M', "sprites");
     game_key(&g, '1');
     assert(game_busy(&g));
-    for (int i = 0; i < 34; i++)
+    for (int i = 0; i < 18; i++) // the Arcane Bolt in flight, with its trail (plan 2.6)
+        game_tick(&g);
+    game_draw(&g, fb);
+    snapshot("projectile", fb);
+    for (int i = 18; i < 34; i++)
         game_tick(&g);
     game_draw(&g, fb);
     snapshot("playback", fb);

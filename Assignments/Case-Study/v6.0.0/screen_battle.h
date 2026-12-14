@@ -7,6 +7,7 @@
 #include "stage.h"
 #include "layout.h"
 #include "sequencer.h"
+#include "fx.h"
 enum
 {
     KEY_UP = 256,
@@ -52,6 +53,9 @@ typedef struct
     int speed;
     // Screen shake (plan 2.5): tick it started, how long, how hard.
     int shake_start, shake_len, shake_power;
+    // Particles (plan 2.6): fixed pool, reseeded each round from the round
+    // number so playback looks the same every time and rand() is untouched.
+    Particles fx;
 } Game;
 void game_init(Game *g, Mage *m, Warrior *w, int *count, BattleRound **logs, int *capacity,
                char side, const char *root);
