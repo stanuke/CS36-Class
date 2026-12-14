@@ -5,7 +5,19 @@ All notable changes to Arena Battle. Format follows
 `vX.Y.Z` (see "Versioning" in [`AGENTS.md`](../../AGENTS.md)). Each version
 is a GitHub release tagged with its folder name.
 
-## [v6.0.0] - Unreleased
+## [v6.1.0] - Unreleased
+
+MINOR: animation and combat feedback (#81-#87).
+
+### Added
+- Fighter animation player by tick: idle, attack, hit, faint, victory, with the idle bob (#81).
+- Round playback: attacker, projectile, impact, number, HP drain and message in order, without rerolling; SPACE/ENTER skips, F toggles 1x/2x (#82).
+- Floating damage, crit, miss, dodge and heal numbers (#83); sliding HP and resource bars with a lag segment (#84).
+- Hit flash, knockback and screen shake, `--reduce-motion` to turn the shake off (#85).
+- Projectiles and a fixed-pool particle system per move, `--lite` halves it (#86).
+- Burn, stun and lifesteal overlays for the whole effect (#87).
+
+## [v6.0.0] - 2026-12-14
 
 Major rework of the SDL2 battle screen. See the [pixel UI plan](../../Agents/pixel-ui-plan.md).
 

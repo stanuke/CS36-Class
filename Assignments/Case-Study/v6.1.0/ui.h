@@ -21,6 +21,9 @@ void fonts_init(void);
 int ui_width(Font font, const char *text);
 int ui_wrap(Font font, const char *text, int width);
 void ui_text(Framebuffer *fb, Font font, int x, int y, const char *str, int color, int flags);
+// ui_text faded in with the Bayer dither: level 8 is solid, 0 draws nothing.
+void ui_text_fade(Framebuffer *fb, Font font, int x, int y, const char *str, int color, int flags,
+                  int level);
 void ui_paragraph(Framebuffer *fb, Font font, int x, int y, const char *str, int color, int flags,
                   int width);
 typedef enum

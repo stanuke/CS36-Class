@@ -165,9 +165,12 @@ int main(int argc, char **argv)
     for (int i = 0; i < 100 && game_choice(&g) != FINISHED; i++)
     {
         Choice c = game_choice(&g);
-        game_key(&g, c == PICK_MOVE || c == PICK_REST ? '1' : c == ADVANCE ? ' ' : '0');
+        game_key(&g, game_busy(&g) || c == ADVANCE         ? ' '
+                     : c == PICK_MOVE || c == PICK_REST ? '1'
+                                                        : '0');
     }
     assert(game_choice(&g) == FINISHED);
+    game_key(&g, ' '); // skip the last round's playback
     game_tick(&g);
     const int steps[] = {BANNER_TICKS - 1, 14, BANNER_FADE};
     for (int i = 0; i < 3; i++)
@@ -179,6 +182,60 @@ int main(int argc, char **argv)
     game_key(&g, KEY_ENTER);
     game_draw(&g, fb);
     snapshot("log", fb);
+    game_close(&g);
+
+    // Mid-round playback (plan 2.2): a seeded round, 34 ticks in.
+    Mage m2 = {.mName = "Merlin", .mHealth = 120, .maxHealth = 120, .mMana = 60, .maxMana = 60,
+               .spellPower = 30, .level = 3, .accuracy = 1};
+    Warrior w2 = {.wName = "Conan", .wHealth = 150, .maxHealth = 150, .stamina = 50,
+                  .maxStamina = 50, .attack = 25, .level = 4, .accuracy = 1};
+    giveStarterMoves(&m2, &w2);
+    count = 0;
+    srand(5);
+    game_init(&g, &m2, &w2, &count, &logs, &cap, 'M', "sprites");
+    game_key(&g, '1');
+    assert(game_busy(&g));
+    for (int i = 0; i < 18; i++) // the Arcane Bolt in flight, with its trail (plan 2.6)
+        game_tick(&g);
+    game_draw(&g, fb);
+    snapshot("projectile", fb);
+    for (int i = 18; i < 34; i++)
+        game_tick(&g);
+    game_draw(&g, fb);
+    snapshot("playback", fb);
+    for (int i = 0; i < 36; i++) // the first number is fading out (plan 2.3)
+        game_tick(&g);
+    game_draw(&g, fb);
+    snapshot("popup_fade", fb);
+    game_close(&g);
+
+    // Impact (plan 2.5): a Titan Fall crit, two ticks after it lands: the
+    // mage flashes white, leans back, and the arena shakes.
+    game_init(&g, &m2, &w2, &count, &logs, &cap, 'M', "sprites");
+    BattleEvent quake[] = {{EV_MOVE_USED, 'W', 'M', 40, MOVE_TITAN_FALL},
+                           {EV_CRIT, 'W', 'M', 60, MOVE_TITAN_FALL}};
+    Meters from[2] = {meters('M', &m2, &w2), meters('W', &m2, &w2)};
+    timeline_build(&g.seq, quake, 2, from);
+    while (g.seq.clock < g.seq.cues[4].start + 2)
+        game_tick(&g);
+    game_draw(&g, fb);
+    snapshot("impact", fb);
+    game_close(&g);
+
+    // Status overlays (plan 2.7): the warrior burns, the mage is stunned,
+    // and a Leech Ray's motes stream back to the mage.
+    game_init(&g, &m2, &w2, &count, &logs, &cap, 'M', "sprites");
+    BattleEvent leech[] = {{EV_MOVE_USED, 'M', 'W', 16, MOVE_LEECH_RAY},
+                           {EV_HIT, 'M', 'W', 20, MOVE_LEECH_RAY},
+                           {EV_LIFESTEAL, 'M', 'M', 6, MOVE_LEECH_RAY}};
+    from[0] = meters('M', &m2, &w2);
+    from[1] = meters('W', &m2, &w2);
+    timeline_build(&g.seq, leech, 3, from);
+    g.burning[1] = g.stunned[0] = 1;
+    for (int i = 0; i < 64; i++)
+        game_tick(&g);
+    game_draw(&g, fb);
+    snapshot("status", fb);
     game_close(&g);
     free(logs);
 

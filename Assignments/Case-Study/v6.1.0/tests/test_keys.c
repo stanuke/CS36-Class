@@ -244,9 +244,18 @@ static void end_sequence(void)
     for (int i = 0; i < 100 && game_choice(&g) != FINISHED; i++)
     {
         Choice c = game_choice(&g);
-        key(&g, c == PICK_MOVE ? '1' : c == ADVANCE ? ' ' : c == PICK_REST ? '1' : '0');
+        // SPACE skips the round still playing out (plan 2.2)
+        key(&g, game_busy(&g)     ? ' '
+                : c == PICK_MOVE  ? '1'
+                : c == ADVANCE    ? ' '
+                : c == PICK_REST  ? '1'
+                                  : '0');
     }
-    assert(game_choice(&g) == FINISHED && !g.ending);
+    assert(game_choice(&g) == FINISHED && !g.ending && game_busy(&g));
+    game_tick(&g);
+    assert(!g.ending); // the last hit and the faint play out first
+    key(&g, SDLK_RETURN);
+    assert(!game_busy(&g) && !g.ending);
     game_tick(&g);
     assert(g.ending == END_BANNER && !g.end_tick);
     for (int i = 1; i < BANNER_TICKS; i++)

@@ -183,6 +183,32 @@ void ui_banner(Framebuffer *fb, int y, int h, int color, const char *text, int l
             if (ui_visible(i, j, level))
                 gfx_put_pixel(fb, i, y + j, pixels[j * CANVAS_W + i]);
 }
+void ui_text_fade(Framebuffer *fb, Font font, int x, int y, const char *str, int color, int flags,
+                  int level)
+{
+    enum
+    {
+        PAD = 4,
+        ROWS = 12 * 3 + 2 * PAD
+    };
+    if (level >= 8)
+    {
+        ui_text(fb, font, x, y, str, color, flags);
+        return;
+    }
+    if (level <= 0)
+        return;
+    // Draw into a clear strip, then copy the lit pixels the dither keeps.
+    // Palette colours are opaque, so 0 marks an empty pixel.
+    static uint32_t pixels[CANVAS_W * ROWS];
+    Framebuffer strip = {CANVAS_W, ROWS, pixels};
+    fb_clear(&strip, 0);
+    ui_text(&strip, font, x, PAD, str, color, flags);
+    for (int j = 0; j < ROWS; j++)
+        for (int i = 0; i < CANVAS_W; i++)
+            if (pixels[j * CANVAS_W + i] && ui_visible(i, y - PAD + j, level))
+                gfx_put_pixel(fb, i, y - PAD + j, pixels[j * CANVAS_W + i]);
+}
 void ui_scroll_text(Framebuffer *fb, const LogLine *lines, int count, int offset)
 {
     int last = count > LOG_ROWS ? count - LOG_ROWS : 0;

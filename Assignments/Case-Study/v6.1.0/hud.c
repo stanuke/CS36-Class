@@ -7,6 +7,25 @@ Meters meters(char side, const Mage *m, const Warrior *w)
     int hp = side == 'M' ? m->mHealth : w->wHealth;
     return (Meters){hp, resourceOf(side, m, w), hp};
 }
+// One step of value toward target: a quarter of the gap (at least 1).
+static int approach(int value, int target, int divisor)
+{
+    int gap = target - value, step = gap / divisor;
+    return value + (step ? step : gap > 0 ? 1 : gap < 0 ? -1 : 0);
+}
+void meters_step(Meters *shown, Meters target, int *hold)
+{
+    if (target.hp < shown->hp)
+        *hold = LAG_HOLD; // the wait starts once HP stops falling
+    shown->hp = approach(shown->hp, target.hp, 4);
+    shown->resource = approach(shown->resource, target.resource, 4);
+    if (shown->lag < shown->hp)
+        shown->lag = shown->hp; // a heal fills the bar at once
+    else if (*hold > 0)
+        (*hold)--;
+    else
+        shown->lag = approach(shown->lag, shown->hp, 6);
+}
 void hud(Framebuffer *fb, const Mage *m, const Warrior *w, char side, int player, Meters shown)
 {
     int x = player ? PLAYER_PANEL_X : FOE_PANEL_X, y = player ? PLAYER_PANEL_Y : FOE_PANEL_Y;
