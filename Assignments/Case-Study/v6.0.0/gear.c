@@ -235,7 +235,7 @@ void wearGear(char cls, Mage *m, Warrior *w, int id)
 }
 
 // "+5 power +2% crit" for a menu line
-static void describeGear(const Gear *g, char *out, size_t size)
+void describeGear(const Gear *g, char *out, size_t size)
 {
     int len = 0;
     out[0] = '\0';

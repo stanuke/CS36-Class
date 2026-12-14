@@ -100,6 +100,8 @@ int offerGear(char cls, char playerSide, Mage *m, Warrior *w);
 int rollGearFor(char cls, const Mage *m, const Warrior *w, int offers[MAX_GEAR_OFFERS]);
 // Equips the piece and says so.
 void wearGear(char cls, Mage *m, Warrior *w, int id);
+// "+5 power +2% crit": the piece's bonuses for a menu line or card
+void describeGear(const Gear *g, char *out, size_t size);
 // "Oak Staff" or "-" for an empty slot
 const char *gearNameOrDash(int id);
 
