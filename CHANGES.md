@@ -36,6 +36,7 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 
 | Date | Release | Branch | Issue | PR | Status | Summary |
 |---|---|---|---|---|---|---|
+| 2026-12-14 | — | `feat/58-sprite-loader` | [#58](https://github.com/stanuke/CS36-Class/issues/58) | [#109](https://github.com/stanuke/CS36-Class/pull/109) | merged | [v6.0.0 · 0.3] Load indexed sprites and animation manifests |
 | 2026-12-14 | — | `feat/55-display` | [#55](https://github.com/stanuke/CS36-Class/issues/55) | [#108](https://github.com/stanuke/CS36-Class/pull/108) | merged | [v6.0.0 · 0.2] Scale the SDL window and separate ticks from frames |
 | 2026-12-14 | — | `feat/54-pixel-foundations` | [#54](https://github.com/stanuke/CS36-Class/issues/54) | [#107](https://github.com/stanuke/CS36-Class/pull/107) | merged | [v6.0.0 · 0.1] Start the v6.0.0 worktree |
 | 2026-12-14 | v6.0.0 (on merge) | `feat/79-end-log` | [#79](https://github.com/stanuke/CS36-Class/issues/79) | [#124](https://github.com/stanuke/CS36-Class/pull/124) | open | [v6.0.0 · 1.8] Show an outcome banner and scrollable event log |
@@ -52,7 +53,6 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 | 2026-12-14 | v6.0.0 (on merge) | `feat/65-screen-split` | [#65](https://github.com/stanuke/CS36-Class/issues/65) | [#112](https://github.com/stanuke/CS36-Class/pull/112) | open | [v6.0.0 · 0.8] Separate SDL input from battle logic |
 | 2026-12-14 | v6.0.0 (on merge) | `feat/60-pixview` | [#60](https://github.com/stanuke/CS36-Class/issues/60) | [#111](https://github.com/stanuke/CS36-Class/pull/111) | open | [v6.0.0 · 0.4] Preview assets with pixview |
 | 2026-12-14 | v6.0.0 (on merge) | `feat/57-novnc` | [#57](https://github.com/stanuke/CS36-Class/issues/57) | [#110](https://github.com/stanuke/CS36-Class/pull/110) | open | [v6.0.0 · 0.9] Fit the noVNC desktop to the browser |
-| 2026-12-14 | v6.0.0 (on merge) | `feat/58-sprite-loader` | [#58](https://github.com/stanuke/CS36-Class/issues/58) | [#109](https://github.com/stanuke/CS36-Class/pull/109) | open | [v6.0.0 · 0.3] Load indexed sprites and animation manifests |
 | 2026-12-14 | — | `ci/auto-changes-tracker` | none | [#44](https://github.com/stanuke/CS36-Class/pull/44) | merged | CI workflow + script to update CHANGES.md automatically |
 | 2026-12-14 | — | `docs/agent-workflow` | none | [#51](https://github.com/stanuke/CS36-Class/pull/51) | merged | Agent workflow rules, `research`/`flex` agent definitions, v5.4.0 comment fixes |
 | 2026-12-14 | — | `docs/changes-update-3` | none | [#49](https://github.com/stanuke/CS36-Class/pull/49) | merged | Tracker update: #45–#48 merged, releases v5.2.0–v5.4.0, epic #36 closed |
