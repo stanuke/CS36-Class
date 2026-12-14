@@ -200,9 +200,9 @@ More than one agent may work on this repo at once. To avoid collisions:
 ### PR & Stacked-PR Precedence and Wait-Time Reduction
 
 - **Precedence order**:
-  1. Non-conflicting CI/infra/docs PRs first (e.g., `#49` syncing `CHANGES.md` for `v5.2.0`–`v5.4.0` before or alongside `#44`).
+  1. Non-conflicting CI/infra/docs PRs first.
   2. Base PRs before any stacked dependent PRs.
-  3. Shared-file and `CHANGES.md` tracker updates consolidated rather than duplicated across feature PRs (`#44` previously conflicted on `CHANGES.md` after `#43` before merging `main`; `#45`–`#48` avoided `CHANGES.md` collisions and `#49` synced them together).
+  3. Bot `maintain/changes-tracker(-N)` PRs last, bottom first; feature PRs leave `CHANGES.md` alone.
 - **Wait-time reduction**:
   - Inspect live state upfront (`git worktree list`, `gh pr list`, `gh issue list`).
   - Consolidate related deliverables into one clean `/tmp/cs36-<branch>` worktree off `origin/main` rather than spawning extra branches.

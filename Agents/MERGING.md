@@ -12,10 +12,10 @@ first. Merge only when the user asks you to; otherwise the user merges.
    Read each PR's description and comments, and its linked issue. They tell
    you what the code is *for*, which you need to resolve conflicts.
 2. **Pick an order.** One PR at a time. Follow this precedence:
-   1. Independent CI/infra/docs PRs that touch no shared code files (e.g., `#49` syncing `CHANGES.md` before or alongside `#44`).
+   1. Independent CI/infra/docs PRs that touch no shared code files.
    2. Base feature PRs before any stacked dependent PRs.
    3. Stacked dependent PRs (once their base lands and they are retargeted to `main`).
-   4. Consolidated tracker/`CHANGES.md` updates (prefer consolidating rather than duplicating across feature PRs).
+   4. Bot `maintain/changes-tracker(-N)` PRs, bottom of the stack first.
 3. **For each PR, in its own worktree** (never switch branches in the shared
    folder `/workspaces/ai-sandbox/CS36-Class`):
    ```bash
@@ -44,7 +44,7 @@ first. Merge only when the user asks you to; otherwise the user merges.
 - Avoid stacking unrelated work. Stack (base one PR on another's branch) only when both are part of the same feature and one can't work without the other; otherwise, branch directly from `origin/main`.
 - Before merging the lower PR, retarget the upper one to `main` (see troubleshooting). Delete the lower branch only after that.
 - After retargeting, merge `main` into the upper branch and test again.
-- Never resolve `CHANGES.md` conflicts blindly with `git checkout --ours/--theirs`; reconcile against live `gh pr list` / `gh release list` (or re-run `.github/scripts/update_changes.py` once `#44` lands).
+- Never resolve `CHANGES.md` conflicts blindly with `git checkout --ours/--theirs`; reconcile against live `gh pr list` / `gh release list` (or re-run `.github/scripts/update_changes.py`).
 
 ## Resolving conflicts
 
