@@ -14,7 +14,6 @@ this file does not repeat it.
 | Version | Issue | Branch | PR |
 |---|---|---|---|
 | **v5.4.0** (newest folder on `main`; released, Latest) | [#35](https://github.com/stanuke/CS36-Class/issues/35) | `feat/35-gear-slots` | [#48](https://github.com/stanuke/CS36-Class/pull/48) (merged) |
-| next version | none planned: no open issues; epic [#36](https://github.com/stanuke/CS36-Class/issues/36) closed | — | — |
 
 ## Releases
 
@@ -72,4 +71,9 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 
 ## Open issues
 
-None. Epic [#36](https://github.com/stanuke/CS36-Class/issues/36) and all its sub-issues ([#31](https://github.com/stanuke/CS36-Class/issues/31)–[#35](https://github.com/stanuke/CS36-Class/issues/35)) are closed; they shipped as v5.0.0–v5.4.0.
+Open issues, oldest first. Planned versions are not final.
+
+| Issue | Title | Depends on | Planned version |
+|---|---|---|---|
+| [#54](https://github.com/stanuke/CS36-Class/issues/54) | [v6.0.0 · 0.1] Start the v6.0.0 worktree | — | — |
+| [#55](https://github.com/stanuke/CS36-Class/issues/55) | [v6.0.0 · 0.2] Scale the SDL window and separate ticks from frames | — | — |
