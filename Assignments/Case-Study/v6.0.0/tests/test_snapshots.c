@@ -1,3 +1,4 @@
+#include "stage.h"
 #include "hud.h"
 #include "ui.h"
 #include <assert.h>
@@ -103,6 +104,15 @@ int main(int argc, char **argv)
     hud(fb, &m, &w, 'M', 1, (Meters){12, 0, 12});
     snapshot("low", fb);
     m.status = (Status){0};
+
+    Stage stage;
+    stage_init(&stage, "sprites", &m, &w);
+    for (int i = 0; i < 3; i++)
+    {
+        stage_draw(fb, &stage, &m, &w, "MW"[i], 0);
+        snapshot((const char *[]){"mage", "warrior", "auto"}[i], fb);
+    }
+    stage_close(&stage);
 
     ui_close();
     fb_destroy(fb);
