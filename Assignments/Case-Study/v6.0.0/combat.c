@@ -1,3 +1,4 @@
+#include "events.h"
 // Arena Battle: combat mechanics (issue #2)
 //
 // Accuracy, dodge, crits, death, stalemates (the tea party), nuke() and the
@@ -148,9 +149,12 @@ char teaPartyWinner(char playerSide, int chosenCup, int poisonedCup)
 void nuke(Mage *m, Warrior *w)
 {
     // Defence is subtracted first, but 9999999 is far beyond any defence,
+    events_emit((BattleEvent){EV_NUKE,0,0,0,NO_MOVE});
     // and TakeDamage caps the damage at current health, so both end at 0.
     mageTakeDamage(&m->mHealth, m->defence, NUKE_DAMAGE);
     warriorTakeDamage(&w->wHealth, w->defence, NUKE_DAMAGE);
+    if(dead(m->mHealth))events_emit((BattleEvent){EV_FAINT,0,'M',0,NO_MOVE});
+    if(dead(w->wHealth))events_emit((BattleEvent){EV_FAINT,0,'W',0,NO_MOVE});
 }
 
 /**

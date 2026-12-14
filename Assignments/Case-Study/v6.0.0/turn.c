@@ -1,3 +1,4 @@
+#include "events.h"
 // Arena Battle: turn-based rounds (issue #31)
 //
 // The player picks one side; each round that side's moves come from a
@@ -191,10 +192,21 @@ static int loseTurnToStun(const char *name, Status *status)
     return 1;
 }
 
+static void report_effect(char actor,char target,int move,int hit,int healed,const Status *status,int hp)
+{
+ if(hit==MISSED)return;
+ Effect effect=getMove(move)->effect;
+ if(effect==EFFECT_BURN)events_emit((BattleEvent){EV_BURN_APPLIED,actor,target,BURN_TURNS,move});
+ if(effect==EFFECT_STUN && !status->stunCooldown)events_emit((BattleEvent){EV_STUNNED,actor,target,1,move});
+ if(healed>0)events_emit((BattleEvent){EV_LIFESTEAL,actor,actor,healed,move});
+ if(dead(hp))events_emit((BattleEvent){EV_FAINT,actor,target,0,move});
+}
+
 int mageTurn(Mage *m, Warrior *w, int move)
 {
     if (loseTurnToStun(m->mName, &m->status))
     {
+        events_emit((BattleEvent){EV_STUN_SKIP,'M','M',0,NO_MOVE});
         return 0;
     }
     const Move *mv = getMove(move);
@@ -215,8 +227,15 @@ int mageTurn(Mage *m, Warrior *w, int move)
                          m->critDamage, hitRoll, critRoll);
     int taken = resolveAttack(m->mName, "casts", mv->name, w->wName, hit, damage,
                               &w->wHealth, w->defence);
+    int before = m->mHealth;
+    events_emit((BattleEvent){EV_MOVE_USED,'M','W',mv->cost,move});
+    if(hit==MISSED)
+        events_emit((BattleEvent){hitRoll >= m->accuracy ? EV_MISS : EV_DODGE,'M','W',0,move});
+    else
+        events_emit((BattleEvent){hit>damage ? EV_CRIT : EV_HIT,'M','W',taken,move});
     applyEffect(mv->effect, hit, taken, m->mName, &m->mHealth, m->maxHealth, w->wName,
                 &w->status);
+    report_effect('M','W',move,hit,m->mHealth-before,&w->status,w->wHealth);
     return taken;
 }
 
@@ -224,6 +243,7 @@ int warriorTurn(Mage *m, Warrior *w, int move)
 {
     if (loseTurnToStun(w->wName, &w->status))
     {
+        events_emit((BattleEvent){EV_STUN_SKIP,'W','W',0,NO_MOVE});
         return 0;
     }
     const Move *mv = getMove(move);
@@ -241,8 +261,15 @@ int warriorTurn(Mage *m, Warrior *w, int move)
                          w->critDamage, hitRoll, critRoll);
     int taken = resolveAttack(w->wName, "uses", mv->name, m->mName, hit, damage,
                               &m->mHealth, m->defence);
+    int before = w->wHealth;
+    events_emit((BattleEvent){EV_MOVE_USED,'W','M',mv->cost,move});
+    if(hit==MISSED)
+        events_emit((BattleEvent){hitRoll >= w->accuracy ? EV_MISS : EV_DODGE,'W','M',0,move});
+    else
+        events_emit((BattleEvent){hit>damage ? EV_CRIT : EV_HIT,'W','M',taken,move});
     applyEffect(mv->effect, hit, taken, w->wName, &w->wHealth, w->maxHealth, m->mName,
                 &m->status);
+    report_effect('W','M',move,hit,w->wHealth-before,&m->status,m->mHealth);
     return taken;
 }
 
@@ -262,8 +289,14 @@ int burnTick(const char *name, int *health, Status *status)
 void endRound(Mage *m, Warrior *w, BattleRound *round)
 {
     // Burn damage counts for the side that set the fire
-    round->mageDamage += burnTick(w->wName, &w->wHealth, &w->status);
-    round->warriorDamage += burnTick(m->mName, &m->mHealth, &m->status);
+    int wBurn = burnTick(w->wName, &w->wHealth, &w->status);
+    round->mageDamage += wBurn;
+    if(wBurn)events_emit((BattleEvent){EV_BURN_TICK,'M','W',wBurn,NO_MOVE});
+    if(dead(w->wHealth)&&!dead(w->wHealth+wBurn))events_emit((BattleEvent){EV_FAINT,'M','W',0,NO_MOVE});
+    int mBurn = burnTick(m->mName, &m->mHealth, &m->status);
+    round->warriorDamage += mBurn;
+    if(mBurn)events_emit((BattleEvent){EV_BURN_TICK,'W','M',mBurn,NO_MOVE});
+    if(dead(m->mHealth)&&!dead(m->mHealth+mBurn))events_emit((BattleEvent){EV_FAINT,'W','M',0,NO_MOVE});
     regenStamina(w);
     if (m->status.stunCooldown > 0)
     {
@@ -294,6 +327,7 @@ void learnSkill(char cls, Mage *m, Warrior *w, int id)
                                   : learnMove(w->moves, &w->moveCount, id);
     if (mv != NULL && added)
     {
+        events_emit((BattleEvent){EV_SKILL_LEARNED,cls,cls,0,id});
         printf("%s learns %s %s!\n", cls == CLASS_MAGE ? m->mName : w->wName,
                rarityTag(mv->rarity), mv->name);
     }
