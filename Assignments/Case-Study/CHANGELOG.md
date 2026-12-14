@@ -5,7 +5,11 @@ All notable changes to Arena Battle. Format follows
 `vX.Y.Z` (see "Versioning" in [`AGENTS.md`](../../AGENTS.md)). Each version
 is a GitHub release tagged with its folder name.
 
-## [v5.4.0] - Unreleased
+## [v6.0.0] - Unreleased
+
+Major rework of the SDL2 battle screen. See the [pixel UI plan](../../Agents/pixel-ui-plan.md).
+
+## [v5.4.0] - 2026-12-13
 
 MINOR: gear slots unlocked by level (#35, last part of epic #36).
 

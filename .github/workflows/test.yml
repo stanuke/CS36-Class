@@ -58,7 +58,9 @@ jobs:
           game=$PWD
           tmp=$(mktemp -d)
           trap 'rm -rf "$tmp"' EXIT
-          cp -r sprites "$tmp/"
+          for dir in sprites arenas fonts; do
+            if [ -d "$dir" ]; then cp -r "$dir" "$tmp/"; fi
+          done
           cd "$tmp"
-          SDL_VIDEODRIVER=dummy ARENA_GFX_FRAMES=5 ARENA_SEED=7 \
+          SDL_VIDEODRIVER=dummy ARENA_AUTOSETUP=1 ARENA_GFX_FRAMES=5 ARENA_SEED=7 \
             timeout 20s "$game/arena" < "$game/tests/ui/input1.txt" >/dev/null

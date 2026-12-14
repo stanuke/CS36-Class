@@ -35,13 +35,13 @@ GitHub: `stanuke/CS36-Class`, default branch `main`.
 |---|---|
 | `Assignments/WeekN/`, `Wk14-bst/`, `Wk16/`, `Wk17-cpp/` | Weekly labs. Finished work; don't change it unless asked. |
 | `Assignments/Case-Study/` | The main project, **Arena Battle** (a text battle game in C). |
-| `Assignments/Case-Study/v5.4.0/` | **All Arena Battle code lives here**: source, headers, `sprites/`, `Makefile`, `build.sh`, `tests/`. |
+| `Assignments/Case-Study/v6.0.0/` | **All Arena Battle code lives here**: source, headers, `sprites/`, `Makefile`, `build.sh`, `tests/`. |
 | `Assignments/Case-Study/older-versions/` | Old versions. Gitignored, local only. Ignore unless asked. |
 | `Agents/` | Agent guidance: `Agents.md` (weekly-lab tutoring), `Testing/concept-check.md`, `MERGING.md` (PR merge & conflict guide), `research.md` (read-only research subagent), `flex.md` (multi-file support agent). |
 | `research.md` | Empirical repo/workflow research report (live state, tooling/library checks, improvements). |
 | `tmp/` | Scratch files. |
 
-If a newer `Case-Study/vX.Y.Z/` folder exists, it replaces `v5.4.0/` as
+If a newer `Case-Study/vX.Y.Z/` folder exists, it replaces `v6.0.0/` as
 the one to work in: always use the highest version.
 
 ## What you may do
