@@ -299,7 +299,12 @@ int main(void)
     assert(g.cursor == 2);
     key(&g, SDLK_UP);
     assert(!g.cursor);
-    key(&g, '1');
+    key(&g, SDLK_PAGEDOWN); // PgUp/PgDn page the cards like Q/E
+    assert(g.cursor == 4);
+    key(&g, SDLK_PAGEUP);
+    assert(g.cursor == 0);
+    m.mMana = 500; // a number key picks a move that sits on page 2
+    key(&g, '5');
     assert(count == 1);
     game_close(&g);
     free(logs);

@@ -153,8 +153,11 @@ static int navigate(int cursor, int key, int count)
 {
     int pages = (count + 3) / 4;
     int next = cursor;
-    if (key == 'e' || key == 'q')
-        return ((cursor / 4 + (key == 'e' ? 1 : pages - 1)) % pages) * 4;
+    if (key == 'e' || key == 'q' || key == KEY_PGDN || key == KEY_PGUP)
+    {
+        int forward = key == 'e' || key == KEY_PGDN;
+        return ((cursor / 4 + (forward ? 1 : pages - 1)) % pages) * 4;
+    }
     if (key == KEY_LEFT || key == 'a')
         next--;
     if (key == KEY_RIGHT || key == 'd')
@@ -364,7 +367,7 @@ void game_key(Game *g, int key)
         // Number keys name offers (1-3) and 0 skips, as in v5.4.0; ENTER takes the card under
         // the cursor, which may be the Skip card.
         int n = option_count(g, choice), offers = choice == PICK_REST ? n : n - 1;
-        if (key != 'q' && key != 'e')
+        if (key != 'q' && key != 'e' && key != KEY_PGUP && key != KEY_PGDN)
             g->cursor = navigate(g->cursor, key, n);
         if (key != KEY_ENTER && pick >= offers)
             pick = -1;
@@ -412,8 +415,12 @@ static void card(Framebuffer *fb, int slot, const char *label, const char *sub, 
     for (int p = 0; p < pips && p < 10; p++)
         gfx_fill_rect(fb, x + 68 + p * 7, y + 25, 5, 4, palette[locked ? STEEL : DARK_GOLD]);
 }
-static const char *const effect_lines[] = {"Direct damage.", "Burns for 3 rounds.",
-                                           "Stuns for one turn.", "Heals 50% of damage dealt."};
+#define STR_(x) #x
+#define STR(x) STR_(x)
+// Built from the moves.h constants so the text follows any balance change
+static const char *const effect_lines[] = {
+    "Direct damage.", "Burns for " STR(BURN_TURNS) " rounds.", "Stuns for one turn.",
+    "Heals " STR(LIFESTEAL_PCT) "% of damage dealt."};
 static const IconId effect_icons[] = {NONE, BURN, STUN, DRAIN};
 static int power_pips(const Move *mv) { return (mv->powerPct + 39) / 40; }
 static void move_summary(const Game *g, const Move *mv, char *buf, size_t size)
