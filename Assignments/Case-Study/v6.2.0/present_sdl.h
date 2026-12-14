@@ -29,15 +29,19 @@ int present_sdl_available(void);
  *        A finished fight shows the outcome banner, then the battle log page
  *        (ENTER/SPACE skips the banner; ENTER on the log goes to the end screen,
  *        whose ENTER closes the window; ESC on the log closes it at once).
- *        A stalemate goes to teaParty() in the terminal after the window closes.
+ *        After the log come the end screens: the tea party on a stalemate
+ *        (same rules and roll as teaParty()), then the XP bars and bonus
+ *        tally, saved through finishBattle(); nothing asks in the terminal.
  * @param roundNum    In/out pointer to number of rounds played so far.
  * @param logs        Address of BattleRound log array (may grow via growLogs).
  * @param capacity    Address of log capacity.
  * @param sprite_dir  Directory containing <class>/idle.txt 2-bit sprites.
  * @param max_frames  If > 0, stops automatically after this many frames (for CI).
- * @return 0 on clean exit, 1 if the window closed on the title or setup screen
- *         (no fight: nothing to report or save), -1 if SDL2 could not
- *         initialize or is unavailable.
+ * @return 0 if the caller still has to report and save the fight (ESC on
+ *         the log, Quit game, frame limit), 2 if the end screens did it,
+ *         1 if the window closed on the title or setup screen (no fight:
+ *         nothing to report or save), -1 if SDL2 could not initialize or
+ *         is unavailable.
  */
 int present_run_battle_window(Mage *m, Warrior *w, int *roundNum, BattleRound **logs, int *capacity,
                               const char *sprite_dir, int max_frames);

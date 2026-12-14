@@ -36,6 +36,11 @@ status 569acb9f
 rest_heal f64e38eb
 rest_fight 4b18d060
 rest_done 46a6288f
+tea_ask 949d2e17
+tea_cup 1ce5b84e
+tea_reveal 5afe2bc4
+results_fill 6d45210b
+results c8ab00db
 title b0b386b5
 setup 327aaf4a
 setup_stats 6ca773f1

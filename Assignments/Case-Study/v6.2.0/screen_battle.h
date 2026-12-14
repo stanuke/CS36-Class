@@ -8,6 +8,7 @@
 #include "layout.h"
 #include "sequencer.h"
 #include "fx.h"
+#include "finish.h"
 #include "rest.h"
 #include "setup.h"
 #include "sprite2b.h"
@@ -95,6 +96,15 @@ typedef struct
     RestTrace rest_trace;
     Timeline rest_seq;
     int rest_scene;
+    // End screens (plan 4.5): the tea party on a stalemate, then XP and the
+    // bonus tally. end_phase is an EndPhase; tea_* hold the cup game;
+    // start_level/xp are both fighters' when the battle began (0 mage,
+    // 1 warrior); finished = the results are saved (main must not again).
+    int end_phase, end_start, end_cursor;
+    int tea_side, tea_cup, tea_poison;
+    int start_level[2], start_xp[2];
+    BattleResult result;
+    int finished;
 } Game;
 void game_init(Game *g, Mage *m, Warrior *w, int *count, BattleRound **logs, int *capacity,
                char side, const char *root);
@@ -148,6 +158,24 @@ void app_poll(Game *g, void *window);
 void battle_key(Game *g, int key);
 void battle_tick(Game *g);
 void battle_draw(Game *g, Framebuffer *fb);
+// End screen phases (plan 4.5), in order; the tea party only on a stalemate.
+typedef enum
+{
+    END_TEA_ASK,    // poison the tea? y/n
+    END_TEA_SIDE,   // auto-battle: who are you? m/w
+    END_TEA_CUP,    // pick a cup 1-3
+    END_TEA_REVEAL, // the poisoned cup, who drank it
+    END_RESULTS     // XP bars filling, level-ups, bonus tally
+} EndPhase;
+// Ticks the XP bars take to fill on the results page.
+enum
+{
+    XP_FILL_TICKS = 90
+};
+// The end screen's first phase: the tea party on a stalemate, else the results.
+void end_begin(Game *g);
+// The XP bar fighter (0 mage, 1 warrior) shows now on the results page.
+void end_xp_shown(const Game *g, int fighter, int *level, int *xp);
 // Shared with the other screens: the pause menu and log page overlays, and
 // the move and gear details the cards show.
 void battle_pause_draw(Game *g, Framebuffer *fb);

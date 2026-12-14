@@ -183,7 +183,6 @@ int present_run_battle_window(Mage *m, Warrior *w, int *roundNum, BattleRound **
     }
     else
         game_open(&game, m, w, roundNum, logs, capacity, 0, sprite_dir, SCREEN_TITLE);
-    char playerSide = game.side;
     SDL_StartTextInput();
     int rendered = 0, last_w = 0, last_h = 0;
     while (!game.done)
@@ -216,9 +215,9 @@ int present_run_battle_window(Mage *m, Warrior *w, int *roundNum, BattleRound **
         if (max_frames > 0 && ++rendered >= max_frames)
             break;
     }
-    playerSide = game.side; // picked on the setup screen
     SDL_StopTextInput();
     int aborted = game.aborted || !game.staged; // closed before the fight began
+    int finished = game.finished;
     game_close(&game);
     ui_close();
     SDL_DestroyTexture(tex);
@@ -229,12 +228,9 @@ int present_run_battle_window(Mage *m, Warrior *w, int *roundNum, BattleRound **
 
     if (aborted)
         return 1;
-    // A stalemate ends at the tea party, which asks its questions in the terminal.
-    if (!dead(m->mHealth) && !dead(w->wHealth) && isStalemate(m, w))
-    {
-        teaParty(m, w, playerSide);
-    }
-    return 0;
+    // The end screens held the tea party and saved everything; otherwise
+    // (ESC on the log, Quit game, a frame limit) main() saves the fight as it is.
+    return finished ? 2 : 0;
 }
 
 #else

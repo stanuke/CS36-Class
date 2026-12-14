@@ -8,6 +8,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
 
 static void fighters(Mage *m, Warrior *w)
 {
@@ -54,7 +56,7 @@ static int play(unsigned seed, Screen order[SCREEN_COUNT])
     Game g;
     srand(seed);
     game_open(&g, &m, &w, &count, &logs, &cap, 0, "sprites", SCREEN_TITLE);
-    snprintf(g.profiles, sizeof g.profiles, "build/no-such-profiles.csv");
+    snprintf(g.profiles, sizeof g.profiles, "no-such-profiles.csv");
     for (int i = 0; i < 20000 && !g.done; i++)
     {
         if (!visited[g.screen])
@@ -82,11 +84,11 @@ static int play(unsigned seed, Screen order[SCREEN_COUNT])
 // Feeds the terminal prompts from a file, as tests/ui does.
 static void stdin_from(const char *text)
 {
-    FILE *f = fopen("build/screens_stdin.txt", "w");
+    FILE *f = fopen("screens_stdin.txt", "w");
     assert(f);
     fputs(text, f);
     fclose(f);
-    assert(freopen("build/screens_stdin.txt", "r", stdin));
+    assert(freopen("screens_stdin.txt", "r", stdin));
 }
 // Setup (plan 4.2): typing names, steppers, limits, ESC back, and the result
 // matches the terminal prompts answered the same way, profiles included.
@@ -99,7 +101,7 @@ static void setup_screen(void)
     assert(strlen(name) == MAX_LENGTH - 1);
     assert(setup_clamp(-5) == STAT_MIN && setup_clamp(123456) == STAT_STEP_MAX);
 
-    FILE *f = fopen("build/screens_profiles.csv", "w");
+    FILE *f = fopen("screens_profiles.csv", "w");
     assert(f);
     fputs("name,class,level,xp,skills,gear\n"
           "Gandalf,M,3,180,Frost Lance|Soul Drain,Oak Staff\n"
@@ -114,7 +116,7 @@ static void setup_screen(void)
     mageInit(&tm);
     warriorInit(&tw);
     giveStarterMoves(&tm, &tw);
-    loadFighters("build/screens_profiles.csv", &tm, &tw);
+    loadFighters("screens_profiles.csv", &tm, &tw);
 
     // The same answers on the setup screen.
     Mage m = {0};
@@ -123,7 +125,7 @@ static void setup_screen(void)
     BattleRound *logs = calloc(cap, sizeof *logs);
     Game g;
     game_open(&g, &m, &w, &count, &logs, &cap, 0, "sprites", SCREEN_TITLE);
-    snprintf(g.profiles, sizeof g.profiles, "build/screens_profiles.csv");
+    snprintf(g.profiles, sizeof g.profiles, "screens_profiles.csv");
     game_key(&g, KEY_ENTER);
     assert(g.screen == SCREEN_SETUP && g.setup.step == SETUP_MAGE_NAME);
     for (int i = 0; i < 6; i++)
@@ -180,7 +182,7 @@ static void setup_screen(void)
 
     // 'a' picks auto-battle like the terminal prompt.
     game_open(&g, &m, &w, &count, &logs, &cap, 'M', "sprites", SCREEN_SETUP);
-    snprintf(g.profiles, sizeof g.profiles, "build/no-such-profiles.csv");
+    snprintf(g.profiles, sizeof g.profiles, "no-such-profiles.csv");
     keys(&g, "\n\n\n\na");
     assert(g.screen == SCREEN_BATTLE && g.side == 0 && m.mHealth == 100 && w.wHealth == 120);
     game_close(&g);
@@ -188,6 +190,10 @@ static void setup_screen(void)
 }
 int main(void)
 {
+    // The end screens save the CSVs in the current folder: use a scratch one.
+    mkdir("build", 0755);
+    mkdir("build/screens_tmp", 0755);
+    assert(!chdir("build/screens_tmp"));
     Screen order[SCREEN_COUNT];
     int found = 0;
     for (unsigned seed = 1; seed < 40 && !found; seed++)
