@@ -30,6 +30,8 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 
 ## Changes (newest first)
 
+2026-12-14 · [#52](https://github.com/stanuke/CS36-Class/pull/52) (`docs/commit-attribution`) · Record how to credit participating agents on future commits.
+
 2026-12-13 · [#50](https://github.com/stanuke/CS36-Class/pull/50) (`docs/ai-collaboration`) · Credit Claude, ChatGPT, and Gemini as collaborators on Arena Battle.
 
 "Release" is the release that contains the change; "—" means none.
