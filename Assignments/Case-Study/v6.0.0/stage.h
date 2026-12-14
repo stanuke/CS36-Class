@@ -7,7 +7,8 @@
 typedef struct
 {
     Sprite2B *legacy[2];
-    Meters shown[2];
+    Meters shown[2]; // what the bars show now; game_tick slides them (plan 2.4)
+    int hold[2];      // ticks the HP lag segment still waits
     // Per fighter (0 mage, 1 warrior): its state machine and the clips of
     // each view (0 front, 1 back) from <class>/<view>/anim.txt.
     Animator anim[2];
