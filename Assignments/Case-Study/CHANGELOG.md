@@ -5,7 +5,17 @@ All notable changes to Arena Battle. Format follows
 `vX.Y.Z` (see "Versioning" in [`AGENTS.md`](../../AGENTS.md)). Each version
 is a GitHub release tagged with its folder name.
 
-## [v6.1.0] - Unreleased
+## [v6.2.0] - Unreleased
+
+MINOR: arenas (#90-#92).
+
+### Added
+- Layered arena tilemaps (`arena.c`): 32x32 tiles, `.map` layers, dithered gradient skies, parallax, and a built-in Sunlit Colosseum until arena art lands (#90).
+- `test_assets` reads `.map` and `arena.txt` with their own parsers; `pixview` writes into `build/pixview/` by default (#90).
+- Ambient scenery from the tick: palette cycles, torches, banners, clouds, crowd wave; `--lite` turns the motion off (#91).
+- Arena by highest fighter level (1-2 Colosseum, 3-4 Forest, 5-7 Forge, 8+ Castle) or `--random-arena`, seeded apart from the game's rolls (#92).
+
+## [v6.1.0] - 2026-12-14
 
 MINOR: animation and combat feedback (#81-#87).
 
