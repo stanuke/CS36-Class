@@ -147,10 +147,17 @@ static void fire_cues(Game *g, int skipped)
         if (c->kind == CUE_FAINT || (!skipped && (c->kind == CUE_ATTACK || c->kind == CUE_IMPACT)))
             stage_react(&g->stage, &c->ev, g->tick);
 }
+// What the bars head for: the round's cues while it plays, then the real values.
+static Meters bar_target(const Game *g, int fighter)
+{
+    return game_busy(g) ? timeline_meters(&g->seq, fighter) : meters(fighter ? 'W' : 'M', g->m, g->w);
+}
 static void skip_cues(Game *g)
 {
     timeline_skip(&g->seq);
     fire_cues(g, 1);
+    for (int i = 0; i < 2; i++)
+        g->stage.shown[i] = bar_target(g, i); // skipping lands the bars at once
 }
 Choice game_choice(Game *g)
 {
@@ -433,6 +440,9 @@ void game_tick(Game *g)
     if (g->paused || g->log_open)
         return;
     g->tick++;
+    for (int step = 0; step < (game_busy(g) ? g->speed : 1); step++)
+        for (int i = 0; i < 2; i++)
+            meters_step(&g->stage.shown[i], bar_target(g, i), &g->stage.hold[i]);
     if (game_busy(g))
     {
         timeline_advance(&g->seq, g->speed);
@@ -683,9 +693,6 @@ void game_draw(Game *g, Framebuffer *fb)
         log_page(g, fb);
         return;
     }
-    for (int i = 0; i < 2; i++)
-        g->stage.shown[i] =
-            game_busy(g) ? timeline_meters(&g->seq, i) : meters(i ? 'W' : 'M', g->m, g->w);
     stage_draw(fb, &g->stage, g->m, g->w, g->side, g->tick);
     if (game_busy(g))
         popups_draw(fb, &g->seq, g->side);
