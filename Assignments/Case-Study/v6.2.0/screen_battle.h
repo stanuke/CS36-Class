@@ -8,6 +8,7 @@
 #include "layout.h"
 #include "sequencer.h"
 #include "fx.h"
+#include "rest.h"
 #include "setup.h"
 #include "sprite2b.h"
 enum
@@ -89,6 +90,11 @@ typedef struct
     // Rewards (plan 4.3): levels the player gained in the last round and the
     // level reached; the reward screen shows them before any offer.
     int levelup, level_to;
+    // Rest stop scene (plan 4.4): what the player's stop did and its playback
+    // (heal or side battle) on its own timeline; rest_scene is 1 while shown.
+    RestTrace rest_trace;
+    Timeline rest_seq;
+    int rest_scene;
 } Game;
 void game_init(Game *g, Mage *m, Warrior *w, int *count, BattleRound **logs, int *capacity,
                char side, const char *root);
@@ -150,6 +156,10 @@ const char *move_effect_line(int effect);
 IconId move_effect_icon(int effect);
 int move_power_pips(const Move *mv);
 IconId slot_icon(GearSlot slot);
+void battle_rest_cards(Game *g, Framebuffer *fb);
+// The player's rest stop choice (REST_CHOICE_REST/SIDE): runs doRestStop,
+// then any AI stop that waited for it, and starts the scene.
+void rest_pick(Game *g, int choice);
 // Each screen's handlers (screen_*.c).
 void title_key(Game *g, int key);
 void title_draw(Game *g, Framebuffer *fb);

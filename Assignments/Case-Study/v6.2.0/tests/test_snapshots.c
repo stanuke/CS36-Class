@@ -250,6 +250,36 @@ int main(int argc, char **argv)
     snapshot("status", fb);
     game_close(&g);
 
+    // Rest stop (plan 4.4): the heal by the fire, a side battle mid-fight and
+    // its result once played out.
+    const char *rest_names[3] = {"rest_heal", "rest_fight", "rest_done"};
+    for (int i = 0; i < 2; i++)
+    {
+        Mage m3 = m2;
+        Warrior w3 = w2;
+        m3.mHealth = 60;
+        m3.defence = 2;
+        count = 0;
+        srand(11);
+        game_init(&g, &m3, &w3, &count, &logs, &cap, 'M', "sprites");
+        g.rest = 1;
+        game_tick(&g);
+        rest_pick(&g, i ? REST_CHOICE_SIDE : REST_CHOICE_REST);
+        for (int t = 0; t < (i ? 100 : 20); t++)
+            game_tick(&g);
+        assert(g.screen == SCREEN_REST && game_busy(&g) == 0);
+        game_draw(&g, fb);
+        snapshot(rest_names[i], fb);
+        if (i)
+        {
+            game_key(&g, ' ');
+            game_tick(&g);
+            game_draw(&g, fb);
+            snapshot(rest_names[2], fb);
+        }
+        game_close(&g);
+    }
+
     // Screens (plan 4.1): the title and the setup screen's name entry.
     count = 0;
     game_open(&g, &m2, &w2, &count, &logs, &cap, 'M', "sprites", SCREEN_TITLE);

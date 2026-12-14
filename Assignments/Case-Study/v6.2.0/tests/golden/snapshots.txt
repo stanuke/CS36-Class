@@ -20,10 +20,10 @@ offer_skip b78ea91f
 offer_gear 7171a937
 offer_compare 3ed0a2d9
 levelup 3c50985e
-offer_rest 571c1b5d
-offer_side 346d0042
-pause 39fd6dc8
-pause_quit 55396305
+offer_rest 09a8c47b
+offer_side 6ad9df64
+pause c37928c4
+pause_quit afbd2609
 banner_0 4c4d30b3
 banner_4 5c2789cb
 banner_8 66618db4
@@ -33,6 +33,9 @@ playback db3b162c
 popup_fade f3baf044
 impact 7a31e37f
 status 569acb9f
+rest_heal f64e38eb
+rest_fight 4b18d060
+rest_done 46a6288f
 title b0b386b5
 setup 327aaf4a
 setup_stats 6ca773f1

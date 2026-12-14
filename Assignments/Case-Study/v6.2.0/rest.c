@@ -61,6 +61,17 @@ Monster monsterForLevel(int level)
     return mon;
 }
 
+static RestTrace *trace;
+void rest_set_trace(RestTrace *t) { trace = t; }
+
+// One swing into the trace, if there is one.
+static void traceHit(int byMonster, int hit, int base, int amount)
+{
+    if (trace && trace->hitCount < REST_TRACE_HITS)
+        trace->hits[trace->hitCount++] = (SideHit){byMonster, hit == MISSED,
+                                                   hit != MISSED && hit != base, amount};
+}
+
 int sideBattle(int *health, int retreatAt, int power, int defence, double accuracy,
                double dodge, const Monster *mon, int *monsterHealth, const double rolls[],
                int rollCount, int *exchanges)
@@ -74,10 +85,12 @@ int sideBattle(int *health, int retreatAt, int power, int defence, double accura
         int hit = attackCrit(power, accuracy - MONSTER_DODGE, BASE_CRIT_CHANCE,
                              BASE_CRIT_DAMAGE, rolls[used], rolls[used + 1]);
         used += 2;
+        int taken = 0;
         if (hit != MISSED)
         {
-            mageTakeDamage(monsterHealth, mon->defence, hit);
+            taken = mageTakeDamage(monsterHealth, mon->defence, hit);
         }
+        traceHit(0, hit, power, taken);
         if (*monsterHealth <= 0)
         {
             return 1;
@@ -92,14 +105,17 @@ int sideBattle(int *health, int retreatAt, int power, int defence, double accura
             int dmg = hit - defence;
             if (dmg > 0 && *health - dmg < retreatAt)
             {
+                int before = *health;
                 if (*health > retreatAt)
                 {
                     *health = retreatAt; // takes what it can, then runs
                 }
+                traceHit(1, hit, mon->attack, before - *health);
                 return 0;
             }
-            mageTakeDamage(health, defence, hit);
+            taken = mageTakeDamage(health, defence, hit);
         }
+        traceHit(1, hit, mon->attack, hit == MISSED ? 0 : taken);
     }
     return 0; // out of time (or rolls): a draw counts as a loss
 }
@@ -147,6 +163,11 @@ void doRestStop(char cls, int choice, Mage *m, Warrior *w)
             w->stamina = w->maxStamina;
         }
         events_emit((BattleEvent){EV_REST,cls,cls,*health-before,choice});
+        if (trace)
+        {
+            *trace = (RestTrace){.cls = cls, .choice = choice, .healthBefore = before,
+                                 .healthAfter = *health, .maxHealth = maxHealth};
+        }
         printf("%s rests: +%d HP, %s refilled.\n", name, *health - before,
                isMage ? "mana" : "stamina");
         return;
@@ -167,6 +188,11 @@ void doRestStop(char cls, int choice, Mage *m, Warrior *w)
     }
     int before = *health;
     int exchanges = 0;
+    if (trace)
+    {
+        *trace = (RestTrace){.cls = cls, .choice = choice, .healthBefore = before,
+                             .maxHealth = maxHealth, .mon = mon};
+    }
     // never retreat at or below RESIGN_HEALTH: a side battle can't knock you out
     int retreatAt = maxHealth * RETREAT_PCT / 100;
     if (retreatAt <= RESIGN_HEALTH)
@@ -178,6 +204,12 @@ void doRestStop(char cls, int choice, Mage *m, Warrior *w)
                          isMage ? m->accuracy : w->accuracy,
                          isMage ? m->dodgeChance : w->dodgeChance, &mon, &monsterHealth, rolls,
                          MAX_SIDE_EXCHANGES * 4, &exchanges);
+    if (trace)
+    {
+        trace->healthAfter = *health;
+        trace->won = won;
+        trace->xp = won ? sideBattleXp(level) : 0;
+    }
     if (won)
     {
         int xp = sideBattleXp(level);

@@ -28,6 +28,32 @@ typedef struct
     int defence;
 } Monster;
 
+// What one rest stop did, for the window to play back (plan 4.4). Text mode
+// never sets a trace, so nothing changes there.
+enum
+{
+    REST_TRACE_HITS = MAX_SIDE_EXCHANGES * 2
+};
+typedef struct
+{
+    int byMonster; // 0: the fighter swung, 1: the monster did
+    int missed;    // 1: no damage
+    int crit;      // 1: a critical hit
+    int amount;    // health it took off (after defence)
+} SideHit;
+typedef struct
+{
+    char cls;   // who stopped: CLASS_MAGE or CLASS_WARRIOR
+    int choice; // REST_CHOICE_REST or REST_CHOICE_SIDE
+    int healthBefore, healthAfter, maxHealth;
+    Monster mon;   // the side battle's monster (choice SIDE)
+    int won, xp;   // side battle result and the XP it gave
+    int hitCount;  // swings in order
+    SideHit hits[REST_TRACE_HITS];
+} RestTrace;
+// Records the next doRestStop() calls into t (NULL: stop recording).
+void rest_set_trace(RestTrace *t);
+
 //---------- Rules (no printing) ----------
 // 1 if a rest stop comes after this round number (1-based).
 int isRestStop(int roundsPlayed);

@@ -91,7 +91,10 @@ int step_one_round(Mage *m, Warrior *w, int *roundNum, BattleRound **logs, int *
         }
     }
 
-    // Rest stop (issue #34): the AI chooses now, the player with keys 1/2
+    // Rest stop (issue #34): mage first, then warrior, like restStop(). The
+    // AI stops now until the player's turn; that waits for keys 1/2, and an
+    // AI warrior after a player mage waits with it (*restPending 2), so the
+    // side battles roll in the terminal's order (plan 4.4).
     if (isRestStop(*roundNum) && !dead(m->mHealth) && !dead(w->wHealth))
     {
         printf("\n~~~ Round %d: rest stop ~~~\n", *roundNum);
@@ -100,12 +103,10 @@ int step_one_round(Mage *m, Warrior *w, int *roundNum, BattleRound **logs, int *
         {
             if (sides[i] == playerSide)
             {
-                *restPending = 1;
+                *restPending = i == 0 ? 2 : 1;
+                break;
             }
-            else
-            {
-                doRestStop(sides[i], chooseRest(sides[i], playerSide, m, w), m, w);
-            }
+            doRestStop(sides[i], chooseRest(sides[i], playerSide, m, w), m, w);
         }
     }
     return 0;
@@ -385,10 +386,7 @@ static void take_offer(Game *g, Choice choice, int pick)
         g->items = 0;
     }
     else
-    {
-        doRestStop(g->side, pick + 1, g->m, g->w);
-        g->rest = 0;
-    }
+        rest_pick(g, pick + 1); // plays the scene; clears g->rest
     g->cursor = 0;
 }
 static int is_up(int key) { return key == KEY_UP || key == 'w' || key == KEY_LEFT || key == 'a'; }
@@ -404,6 +402,7 @@ static void start_end(Game *g)
     g->paused = 0;
     g->confirm = 0;
     g->screen = SCREEN_BATTLE; // End battle from the menu over an offer or the rest stop
+    g->levelup = 0;            // the end screens show the levels instead
     g->ending = END_BANNER;
     g->end_tick = 0;
     char winner = battleWinner(g->m, g->w);
@@ -748,7 +747,7 @@ static void gear_cards(Game *g, Framebuffer *fb)
     }
     skip_card(g, fb, g->items, footer);
 }
-static void rest_cards(Game *g, Framebuffer *fb)
+void battle_rest_cards(Game *g, Framebuffer *fb)
 {
     int mage = g->side == 'M';
     int hp = mage ? g->m->mHealth : g->w->wHealth, max = mage ? g->m->maxHealth : g->w->maxHealth;
@@ -930,7 +929,7 @@ void battle_draw(Game *g, Framebuffer *fb)
     else if (choice == PICK_GEAR)
         gear_cards(g, fb);
     else if (choice == PICK_REST)
-        rest_cards(g, fb);
+        battle_rest_cards(g, fb);
     else
     {
         ui_window(fb, 6, CARD_Y, 628, 88, NORMAL);
