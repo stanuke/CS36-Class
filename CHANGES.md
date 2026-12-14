@@ -13,7 +13,7 @@ this file does not repeat it.
 
 | Version | Issue | Branch | PR |
 |---|---|---|---|
-| **v5.4.0** (newest folder on `main`) | [#35](https://github.com/stanuke/CS36-Class/issues/35) | `feat/35-gear-slots` | [#48](https://github.com/stanuke/CS36-Class/pull/48) (merged) |
+| **v6.0.0** (in progress; newest folder on `main` is `v5.4.0`) | [#54](https://github.com/stanuke/CS36-Class/issues/54), [#55](https://github.com/stanuke/CS36-Class/issues/55), [#57](https://github.com/stanuke/CS36-Class/issues/57), [#58](https://github.com/stanuke/CS36-Class/issues/58), [#60](https://github.com/stanuke/CS36-Class/issues/60), [#61](https://github.com/stanuke/CS36-Class/issues/61), [#63](https://github.com/stanuke/CS36-Class/issues/63), [#64](https://github.com/stanuke/CS36-Class/issues/64), [#65](https://github.com/stanuke/CS36-Class/issues/65), [#68](https://github.com/stanuke/CS36-Class/issues/68), [#69](https://github.com/stanuke/CS36-Class/issues/69), [#70](https://github.com/stanuke/CS36-Class/issues/70), [#71](https://github.com/stanuke/CS36-Class/issues/71), [#72](https://github.com/stanuke/CS36-Class/issues/72), [#73](https://github.com/stanuke/CS36-Class/issues/73), [#78](https://github.com/stanuke/CS36-Class/issues/78), [#79](https://github.com/stanuke/CS36-Class/issues/79) | `release/v6.0.0` | [#125](https://github.com/stanuke/CS36-Class/pull/125) (open) |
 
 ## Releases
 
@@ -36,6 +36,7 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 
 | Date | Release | Branch | Issue | PR | Status | Summary |
 |---|---|---|---|---|---|---|
+| 2026-12-14 | v6.0.0 (on merge) | `release/v6.0.0` | [#54](https://github.com/stanuke/CS36-Class/issues/54), [#55](https://github.com/stanuke/CS36-Class/issues/55), [#57](https://github.com/stanuke/CS36-Class/issues/57), [#58](https://github.com/stanuke/CS36-Class/issues/58), [#60](https://github.com/stanuke/CS36-Class/issues/60), [#61](https://github.com/stanuke/CS36-Class/issues/61), [#63](https://github.com/stanuke/CS36-Class/issues/63), [#64](https://github.com/stanuke/CS36-Class/issues/64), [#65](https://github.com/stanuke/CS36-Class/issues/65), [#68](https://github.com/stanuke/CS36-Class/issues/68), [#69](https://github.com/stanuke/CS36-Class/issues/69), [#70](https://github.com/stanuke/CS36-Class/issues/70), [#71](https://github.com/stanuke/CS36-Class/issues/71), [#72](https://github.com/stanuke/CS36-Class/issues/72), [#73](https://github.com/stanuke/CS36-Class/issues/73), [#78](https://github.com/stanuke/CS36-Class/issues/78), [#79](https://github.com/stanuke/CS36-Class/issues/79) | [#125](https://github.com/stanuke/CS36-Class/pull/125) | open | Release v6.0.0: pixel UI |
 | 2026-12-14 | — | `feat/79-end-log` | [#79](https://github.com/stanuke/CS36-Class/issues/79) | [#124](https://github.com/stanuke/CS36-Class/pull/124) | merged | [v6.0.0 · 1.8] Show an outcome banner and scrollable event log |
 | 2026-12-14 | — | `feat/78-pause-menu` | [#78](https://github.com/stanuke/CS36-Class/issues/78) | [#123](https://github.com/stanuke/CS36-Class/pull/123) | merged | [v6.0.0 · 1.7] Pause safely and confirm quitting |
 | 2026-12-14 | — | `feat/72-offer-cards` | [#72](https://github.com/stanuke/CS36-Class/issues/72) | [#122](https://github.com/stanuke/CS36-Class/pull/122) | merged | [v6.0.0 · 1.5] Offer skills, gear and rest with cards |
