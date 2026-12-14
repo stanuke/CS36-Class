@@ -1,3 +1,4 @@
+#include "events.h"
 #include "screen_battle.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -24,6 +25,7 @@ int step_one_round(Mage *m, Warrior *w, int *roundNum, BattleRound **logs, int *
                           char playerSide, int playerMove, int offers[MAX_OFFERS], int *offerCount,
                           int gearOffers[MAX_GEAR_OFFERS], int *gearOfferCount, int *restPending)
 {
+    events_emit((BattleEvent){EV_ROUND,0,0,*roundNum+1,NO_MOVE});
     if (randomRoll() < NUKE_CHANCE)
     {
         printf("\n*** A nuke drops on the arena. Nobody walks away. ***\n");
