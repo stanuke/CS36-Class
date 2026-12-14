@@ -10,13 +10,14 @@
 // The battle pauses for an offer or the rest stop once its round has played out.
 static void route(Game *g)
 {
-    if (g->screen == SCREEN_REWARDS && !g->skills && !g->items)
+    if (g->screen == SCREEN_REWARDS && !g->skills && !g->items && !g->levelup)
         g->screen = SCREEN_BATTLE;
     if (g->screen == SCREEN_REST && !g->rest)
         g->screen = SCREEN_BATTLE;
     if (g->screen != SCREEN_BATTLE || g->ending || g->paused || g->log_open || game_busy(g))
         return;
-    if (g->skills || g->items)
+    // A level-up on the last round shows on the end screen instead.
+    if (g->skills || g->items || (g->levelup && game_choice(g) != FINISHED))
         g->screen = SCREEN_REWARDS;
     else if (g->rest)
         g->screen = SCREEN_REST;

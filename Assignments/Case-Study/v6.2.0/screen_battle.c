@@ -349,6 +349,13 @@ static void round_step(Game *g, int move)
         game_status(g, i, &g->burning[i], &g->stunned[i]);
     step_one_round(g->m, g->w, g->count, g->rounds, g->capacity, g->side, move, g->offers,
                    &g->skills, g->gear, &g->items, &g->rest);
+    // The player's level-ups this round wait for the reward screen (plan 4.3).
+    for (size_t i = first; i < g->events.count && g->side; i++)
+        if (g->events.items[i].type == EV_LEVEL_UP && g->events.items[i].actor == g->side)
+        {
+            g->levelup += g->events.items[i].amount;
+            g->level_to = g->events.items[i].moveId;
+        }
     // The round is already decided; the timeline only shows it.
     timeline_build(&g->seq, g->events.items + first, g->events.count - first, before);
     fx_seed(&g->fx, 0x5EED0000u + (unsigned)*g->count);
@@ -662,6 +669,9 @@ static const char *const effect_lines[] = {
     "Heals " STR(LIFESTEAL_PCT) "% of damage dealt."};
 static const IconId effect_icons[] = {NONE, BURN, STUN, DRAIN};
 static int power_pips(const Move *mv) { return (mv->powerPct + 39) / 40; }
+const char *move_effect_line(int effect) { return effect_lines[effect]; }
+IconId move_effect_icon(int effect) { return effect_icons[effect]; }
+int move_power_pips(const Move *mv) { return power_pips(mv); }
 static void move_summary(const Game *g, const Move *mv, char *buf, size_t size)
 {
     snprintf(buf, size, "%s   %d %s   PWR %d%%", rarityName(mv->rarity), mv->cost,
@@ -713,7 +723,7 @@ static void skill_cards(Game *g, Framebuffer *fb)
     }
     skip_card(g, fb, g->skills, footer);
 }
-static IconId slot_icon(GearSlot slot)
+IconId slot_icon(GearSlot slot)
 {
     return slot == SLOT_WEAPON ? WEAPON : slot == SLOT_ARMOR ? ARMOR : TRINKET;
 }
@@ -763,7 +773,7 @@ static void rest_cards(Game *g, Framebuffer *fb)
     }
 }
 // Centred 240x120 window over the dithered scene (plan 3.1).
-static void pause_menu(Game *g, Framebuffer *fb)
+void battle_pause_draw(Game *g, Framebuffer *fb)
 {
     static const char *const rows[MENU_COUNT] = {"Resume", "Battle log", "End battle",
                                                  "Quit game"};
@@ -822,7 +832,7 @@ static void log_summary(const Game *g, char *buf, size_t size)
                  g->side == 'M' ? warrior : mage, xp);
 }
 // The whole window: header, the scrolling event lines, summary and keys (plan 3.2).
-static void log_page(Game *g, Framebuffer *fb)
+void battle_log_draw(Game *g, Framebuffer *fb)
 {
     char buf[160];
     fb_clear(fb, palette[NAVY]);
@@ -892,7 +902,7 @@ void battle_draw(Game *g, Framebuffer *fb)
 {
     if (g->log_open)
     {
-        log_page(g, fb);
+        battle_log_draw(g, fb);
         return;
     }
     int dx, dy;
@@ -928,7 +938,7 @@ void battle_draw(Game *g, Framebuffer *fb)
                 INK, 0);
     }
     if (g->paused)
-        pause_menu(g, fb);
+        battle_pause_draw(g, fb);
     if (g->ending == END_BANNER)
     {
         char text[64];

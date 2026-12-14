@@ -15,9 +15,11 @@ mage 6614a69c
 warrior 7fdea21d
 auto 6614a69c
 moves 5c97915b
-offer_skill 228bc9ba
-offer_skip a2f7785a
-offer_gear 576b3f0d
+offer_skill fde261ca
+offer_skip b78ea91f
+offer_gear 7171a937
+offer_compare 3ed0a2d9
+levelup 3c50985e
 offer_rest 571c1b5d
 offer_side 346d0042
 pause 39fd6dc8

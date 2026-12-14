@@ -139,7 +139,19 @@ int main(int argc, char **argv)
     g.gear[2] = findGearByName("Owl Amulet");
     game_draw(&g, fb);
     snapshot("offer_gear", fb);
+    // Gear compare (plan 4.3): an Oak Staff in the weapon slot against the wand.
+    Mage plain = m;
+    equipMage(&m, findGearByName("Oak Staff"));
+    game_draw(&g, fb);
+    snapshot("offer_compare", fb);
+    m = plain;
     g.items = 0;
+    // Level-up banner (plan 4.3): two levels at once, before any offer.
+    g.levelup = 2;
+    g.level_to = 5;
+    game_draw(&g, fb);
+    snapshot("levelup", fb);
+    g.levelup = 0;
     g.rest = 1;
     game_draw(&g, fb);
     snapshot("offer_rest", fb);
