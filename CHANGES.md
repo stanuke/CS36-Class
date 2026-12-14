@@ -40,6 +40,7 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 
 | Date | Release | Branch | Issue | PR | Status | Summary |
 |---|---|---|---|---|---|---|
+| 2026-12-14 | — | `art/v6.1.0` | none | [#146](https://github.com/stanuke/CS36-Class/pull/146) | closed unmerged | Add v6.1.0 pixel art pack (palette, fonts, fighters, UI kit, Colosseum) |
 | 2026-12-14 | v6.3.0 | `release/v6.3.0` | [#97](https://github.com/stanuke/CS36-Class/issues/97), [#98](https://github.com/stanuke/CS36-Class/issues/98), [#99](https://github.com/stanuke/CS36-Class/issues/99), [#100](https://github.com/stanuke/CS36-Class/issues/100), [#101](https://github.com/stanuke/CS36-Class/issues/101) | [#157](https://github.com/stanuke/CS36-Class/pull/157) | merged | Release v6.3.0: full in-window game and pixel art pack |
 | 2026-12-14 | v6.3.0 | `chore/v6.3.0-folder` | none | [#154](https://github.com/stanuke/CS36-Class/pull/154) | merged | Move the game into v6.3.0 |
 | 2026-12-14 | v6.3.0 | `feat/101-end-screens` | [#101](https://github.com/stanuke/CS36-Class/issues/101) | [#152](https://github.com/stanuke/CS36-Class/pull/152) | merged | [v6.3.0 · 4.5] Show tea choices, XP and bonus totals |
@@ -49,7 +50,6 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 | 2026-12-14 | v6.3.0 | `feat/97-screen-router` | [#97](https://github.com/stanuke/CS36-Class/issues/97) | [#148](https://github.com/stanuke/CS36-Class/pull/148) | merged | [v6.3.0 · 4.1] Route input between game screens |
 | 2026-12-14 | v6.3.0 | `art/port-v6` | none | [#147](https://github.com/stanuke/CS36-Class/pull/147) | merged | Bring Gemini's pixel art pack into the game folder |
 | 2026-12-14 | v6.2.0 | `release/v6.2.0` | [#90](https://github.com/stanuke/CS36-Class/issues/90), [#91](https://github.com/stanuke/CS36-Class/issues/91), [#92](https://github.com/stanuke/CS36-Class/issues/92) | [#145](https://github.com/stanuke/CS36-Class/pull/145) | merged | Release v6.2.0: arenas |
-| 2026-12-14 | — | `art/v6.1.0` | none | [#146](https://github.com/stanuke/CS36-Class/pull/146) | open | Add v6.1.0 pixel art pack (palette, fonts, fighters, UI kit, Colosseum) |
 | 2026-12-14 | v6.2.0 | `chore/v6.2.0-folder` | none | [#141](https://github.com/stanuke/CS36-Class/pull/141) | merged | Move the game into v6.2.0 |
 | 2026-12-14 | v6.2.0 | `feat/92-arena-choice` | [#92](https://github.com/stanuke/CS36-Class/issues/92) | [#140](https://github.com/stanuke/CS36-Class/pull/140) | merged | [v6.2.0 · 3.3] Choose an arena by level or seed |
 | 2026-12-14 | v6.2.0 | `feat/91-ambient` | [#91](https://github.com/stanuke/CS36-Class/issues/91) | [#139](https://github.com/stanuke/CS36-Class/pull/139) | merged | [v6.2.0 · 3.2] Animate scenery within the frame budget |
