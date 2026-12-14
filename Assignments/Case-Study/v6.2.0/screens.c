@@ -12,14 +12,14 @@ static void route(Game *g)
 {
     if (g->screen == SCREEN_REWARDS && !g->skills && !g->items && !g->levelup)
         g->screen = SCREEN_BATTLE;
-    if (g->screen == SCREEN_REST && !g->rest)
+    if (g->screen == SCREEN_REST && !g->rest && !g->rest_scene)
         g->screen = SCREEN_BATTLE;
     if (g->screen != SCREEN_BATTLE || g->ending || g->paused || g->log_open || game_busy(g))
         return;
     // A level-up on the last round shows on the end screen instead.
     if (g->skills || g->items || (g->levelup && game_choice(g) != FINISHED))
         g->screen = SCREEN_REWARDS;
-    else if (g->rest)
+    else if (g->rest || g->rest_scene)
         g->screen = SCREEN_REST;
 }
 void game_key(Game *g, int key)
@@ -62,7 +62,7 @@ static int autoplay_key(Game *g)
     if (g->screen == SCREEN_REWARDS)
         return '0';
     if (g->screen == SCREEN_REST)
-        return '1';
+        return g->rest_scene ? KEY_ENTER : '1';
     if (g->ending || game_busy(g) || game_choice(g) == ADVANCE)
         return ' ';
     return 0;

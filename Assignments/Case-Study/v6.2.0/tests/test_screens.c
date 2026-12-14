@@ -25,7 +25,7 @@ static int next_key(Game *g)
     if (g->screen == SCREEN_REWARDS)
         return g->levelup ? KEY_ENTER : '1';
     if (g->screen == SCREEN_REST)
-        return '2';
+        return g->rest_scene ? KEY_ENTER : '2';
     if (g->screen != SCREEN_BATTLE || g->ending || game_busy(g))
         return KEY_ENTER;
     Choice c = game_choice(g);

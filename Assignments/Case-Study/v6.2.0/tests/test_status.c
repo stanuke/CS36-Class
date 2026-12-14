@@ -49,8 +49,12 @@ int main(void)
     // Every later tick until the game puts the fire out.
     for (int round = 0; round < 6 && game_choice(&g) != FINISHED; round++)
     {
-        while (game_choice(&g) != PICK_MOVE && game_choice(&g) != ADVANCE)
-            game_key(&g, game_choice(&g) == PICK_REST ? '1' : '0');
+        // Offers, the rest stop and its scene, and level-ups (ENTER) first.
+        while ((game_choice(&g) != PICK_MOVE && game_choice(&g) != ADVANCE) || g.levelup ||
+               g.rest_scene)
+            game_key(&g, g.levelup || g.rest_scene      ? KEY_ENTER
+                         : game_choice(&g) == PICK_REST ? '1'
+                                                        : '0');
         int before = w.status.burnTurns;
         game_key(&g, game_choice(&g) == PICK_MOVE ? '1' : ' ');
         while (game_busy(&g))
