@@ -95,3 +95,5 @@ Open issues, oldest first. Planned versions are not final.
 | [#74](https://github.com/stanuke/CS36-Class/issues/74) | [v6.0.0 · 1.A] Draw small, body and title glyphs | — | — |
 | [#75](https://github.com/stanuke/CS36-Class/issues/75) | [v6.0.0 · 1.B] Draw UI frames, cursors and icons | — | — |
 | [#76](https://github.com/stanuke/CS36-Class/issues/76) | [v6.0.0 · 1.C] Draw four idle fighter views | — | — |
+| [#77](https://github.com/stanuke/CS36-Class/issues/77) | [v6.0.0 · 1.D] Build the static Colosseum | — | — |
+| [#78](https://github.com/stanuke/CS36-Class/issues/78) | [v6.0.0 · 1.7] Pause safely and confirm quitting | — | — |
