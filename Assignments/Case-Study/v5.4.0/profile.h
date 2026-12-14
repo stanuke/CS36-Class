@@ -1,6 +1,6 @@
 // Arena Battle: saved character profiles (issue #33)
-// profile.h: one CSV row per fighter (name + class) with level, XP and the
-//            skills it learned, loaded before a battle and saved after.
+// profile.h: one CSV row per fighter (name + class) with level, XP, learned
+//            skills, and equipped gear, loaded before a battle and saved after.
 
 #ifndef PROFILE_H
 #define PROFILE_H

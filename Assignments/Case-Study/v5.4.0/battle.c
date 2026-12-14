@@ -13,7 +13,9 @@
 #include "turn.h"
 #include "xp.h"
 
-// ---------- Mage creation: full function call ----------
+// ---------- Character creation: class constants + prompted base stats ----------
+// Sets fixed class weight, accuracy, dodge, and base crit, then prompts for
+// starting stats and initializes maxHealth/maxMana/level before profiles load.
 void mageInit(Mage *m)
 {
     printf("\n=== Create your Mage ===\n");
@@ -139,7 +141,10 @@ int warriorTakeDamage(int *health, int defense, int damage)
     return damageTaken;
 }
 
-// Round Simulation
+// ---------- Combat round loop (terminal mode) ----------
+// Prints the pre-battle stat table, then loops until resignation, stalemate,
+// or nuke. Turns go through turn.c (chooseMove/mageTurn/warriorTurn), shared
+// with present_sdl.c so terminal and SDL2 combat rules stay identical.
 int simulateRounds(int roundNum, BattleRound **logs, int *capacity, Mage *m, Warrior *w,
                    char playerSide)
 {
@@ -190,7 +195,7 @@ int simulateRounds(int roundNum, BattleRound **logs, int *capacity, Mage *m, War
         round->round = roundNum + 1;
         printf("\n--- Round %d ---\n", roundNum + 1);
 
-        // Mage first; each side picks its move just before it acts.
+        // Mage acts first; terminal mode dispatches via turn.c (shared with SDL2).
         round->mageDamage = mageTurn(m, w, chooseMove(CLASS_MAGE, playerSide, m, w));
 
         // A warrior who just went down doesn't swing

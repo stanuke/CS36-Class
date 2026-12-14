@@ -37,7 +37,8 @@ GitHub: `stanuke/CS36-Class`, default branch `main`.
 | `Assignments/Case-Study/` | The main project, **Arena Battle** (a text battle game in C). |
 | `Assignments/Case-Study/v5.4.0/` | **All Arena Battle code lives here**: source, headers, `sprites/`, `Makefile`, `build.sh`, `tests/`. |
 | `Assignments/Case-Study/older-versions/` | Old versions. Gitignored, local only. Ignore unless asked. |
-| `Agents/` | Agent guidance: tutoring style, concept-check template, `MERGING.md` (how to merge PRs and fix merge problems). |
+| `Agents/` | Agent guidance: `Agents.md` (weekly-lab tutoring), `Testing/concept-check.md`, `MERGING.md` (PR merge & conflict guide), `research.md` (read-only research subagent), `flex.md` (multi-file support agent). |
+| `research.md` | Empirical repo/workflow research report (live state, tooling/library checks, improvements). |
 | `tmp/` | Scratch files. |
 
 If a newer `Case-Study/vX.Y.Z/` folder exists, it replaces `v5.4.0/` as
@@ -151,7 +152,7 @@ take an unassigned one, ask the user and add yourself here in your PR.
 
 | Issue | Owner | Branch | Notes |
 |---|---|---|---|
-| _none open_ | | | All issues so far (#2–#8, #20, #21) are closed. |
+| _none open_ | | | All issues so far (#2–#8, #20, #21, #25–#27, #31–#36) are closed. |
 
 When an issue closes, remove its row in your next PR.
 
@@ -167,6 +168,32 @@ More than one agent may work on this repo at once. To avoid collisions:
   since other branches will need to merge them.
 - **Hand-off notes** for a specific task may live outside the repo (e.g.
   `/workspaces/ai-sandbox/HANDOFF-*.md`). Read one if the user points you to it.
+- **Reusable agent definitions & research**: see [`Agents/research.md`](Agents/research.md)
+  (read-only investigation subagent), [`Agents/flex.md`](Agents/flex.md)
+  (multi-file/multi-module support agent), and [`research.md`](research.md)
+  (verified live baseline and tooling notes).
+
+### PR & Stacked-PR Precedence and Wait-Time Reduction
+
+- **Precedence order**:
+  1. Non-conflicting CI/infra/docs PRs first (e.g., `#49` syncing `CHANGES.md` for `v5.2.0`–`v5.4.0` before or alongside `#44`).
+  2. Base PRs before any stacked dependent PRs.
+  3. Shared-file and `CHANGES.md` tracker updates consolidated rather than duplicated across feature PRs (`#44` previously conflicted on `CHANGES.md` after `#43` before merging `main`; `#45`–`#48` avoided `CHANGES.md` collisions and `#49` synced them together).
+- **Wait-time reduction**:
+  - Inspect live state upfront (`git worktree list`, `gh pr list`, `gh issue list`).
+  - Consolidate related deliverables into one clean `/tmp/cs36-<branch>` worktree off `origin/main` rather than spawning extra branches.
+  - Use fast single-pass `./build.sh` during local iteration (avoids double-compiling) and `./build.sh && make clean && make test` as the final pre-PR check.
+  - Keep edits to shared files minimal.
+
+### Democratic Consensus & Human Escalation (5–10 min cap)
+
+- Participating agents spend **at most 5–10 minutes** total reading, verifying, and double-checking docs and code changes for flaws.
+- Consensus requires a **majority (`>= 2/3`)** with **zero unresolved correctness or integrity blockers**.
+- If unresolved within 5–10 minutes (or any blocker persists), immediately halt debate, preserve worktrees untouched, and write a human-readable `ESCALATION-<topic>.md` containing full history, participant votes, competing options with trade-offs, affected files, and the decision prompt for the user.
+
+### Coding Principles Note
+
+Agents working in this repo should loosely acknowledge these coding principles (applied proportionally to C coursework, without over-engineering): **DRY** (Don't repeat yourself), **KISS** (Keep it simple sillyhead), **TDD** (Test-driven-development), **DOTW** (Do one thing well), **YAGNI** (You aren't going to need it), **BDUF** (Big design up front), **SOLID** (Single responsibility principle, Open-closed principle, Liskov's Substitution principle, Interface Segregation, Dependency inversion principle), **PPPPP** (Prior preparation prevents poor performance), and **SUMRA** (Straight up making random acronyms).
 
 ## When you finish
 

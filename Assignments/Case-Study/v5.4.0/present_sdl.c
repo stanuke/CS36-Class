@@ -17,6 +17,8 @@
 #include "turn.h"
 #include "xp.h"
 
+// Compile-time SDL2 detection: builds the window loop when <SDL2/SDL.h> is
+// available, or falls back to a stub returning -1 with a --no-gfx hint.
 #if defined(__has_include) && __has_include(<SDL2/SDL.h>)
 #define HAVE_SDL2 1
 #include <SDL2/SDL.h>
@@ -334,6 +336,8 @@ int present_run_battle_window(Mage *m, Warrior *w, int *roundNum,
     int gearOfferCount = 0; // the player's gear offers waiting for a pick
     while (running)
     {
+        // Input/UI state priority per frame (mutually exclusive):
+        // over -> learning skill -> equipping gear -> rest stop -> player move -> auto-step.
         int over = nuked || dead(m->mHealth) || dead(w->wHealth) || isStalemate(m, w);
         // The player picks with a number key only when they have a move to pay for
         int learning = !over && offerCount > 0;
@@ -342,6 +346,8 @@ int present_run_battle_window(Mage *m, Warrior *w, int *roundNum,
         int playerPicks =
             !over && !learning && !equipping && !resting && player_can_pick(m, w, playerSide);
 
+        // Drain queued events; state-changing keys break immediately so flags
+        // recompute on the next frame before consuming further buffered input.
         SDL_Event ev;
         while (SDL_PollEvent(&ev))
         {
@@ -460,6 +466,7 @@ int present_run_battle_window(Mage *m, Warrior *w, int *roundNum,
 }
 
 #else
+// Fallback when SDL2 headers are absent (e.g., headless environments without libsdl2-dev).
 
 int present_run_battle_window(Mage *m, Warrior *w, int *roundNum,
                               BattleRound **logs, int *capacity, char playerSide,
