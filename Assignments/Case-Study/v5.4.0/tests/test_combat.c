@@ -1,6 +1,6 @@
-// Tests for the issue #2 combat mechanics in combat.c.
-// These fail until the TODOs in combat.c are done: that's the point.
-// The first failing assert names the function to work on next.
+// Unit tests for the issue #2 combat mechanics in combat.c:
+// accuracy, dodge, crits, resignation/death, stalemates, tea party, nuke,
+// growable round logs, and randomRoll() bounds.
 
 #include <assert.h>
 #include <math.h>
@@ -223,7 +223,7 @@ static void test_randomRoll_range(void)
 
 int main(void)
 {
-    // in the order of the TODOs in combat.c
+    // Run unit tests by mechanic: setters, crits, death, stalemate, logs, RNG
     test_setAccuracy();
     test_setDodgeChance();
     test_setCrit();
