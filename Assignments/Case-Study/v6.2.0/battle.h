@@ -161,6 +161,14 @@ void setName(char characterName[], char *message);
  * @param playerSide 'M' or 'W' if the player already picked a side, or 0 to ask.
  */
 void teaParty(Mage *m, Warrior *w, char playerSide);
+/**
+ * @brief The poisoned tea after the questions: rolls the poisoned cup
+ *        (rand() % TEA_CUPS + 1), says it, and sets the loser's health to 0.
+ *        teaParty() and the window's tea party (plan 4.5) both end here.
+ * @param side 'M' or 'W': who the player is. cup: the cup they picked, 1-TEA_CUPS.
+ * @return The poisoned cup.
+ */
+int teaPartyPour(Mage *m, Warrior *w, char side, int cup);
 
 /**
  * @brief Plays the fight round by round until someone is dead(): no round

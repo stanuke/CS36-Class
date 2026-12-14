@@ -153,7 +153,14 @@ void game_goto(Game *g, Screen screen)
     {
         stage_init(&g->stage, g->root, g->m, g->w);
         g->staged = 1;
+        // Where the XP bars start on the end screen (plan 4.5).
+        g->start_level[0] = g->m->level;
+        g->start_level[1] = g->w->level;
+        g->start_xp[0] = g->m->exp_point;
+        g->start_xp[1] = g->w->exp_point;
     }
+    if (screen == SCREEN_END)
+        end_begin(g);
 }
 void game_close(Game *g)
 {

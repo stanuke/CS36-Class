@@ -12,6 +12,7 @@
 #include <time.h>
 
 #include "battle.h"
+#include "finish.h"
 #include "logs.h"
 #include "present_sdl.h"
 #include "profile.h"
@@ -106,10 +107,11 @@ int main(int argc, char *argv[])
                                            max_frames);
         if (rc != 0)
         {
+            // 1: closed before the fight; 2: the end screens already saved it all
             free(m);
             free(w);
             free(logs);
-            return rc < 0 ? EXIT_FAILURE : EXIT_SUCCESS; // 1: closed before the fight
+            return rc < 0 ? EXIT_FAILURE : EXIT_SUCCESS;
         }
     }
     else
@@ -122,36 +124,7 @@ int main(int argc, char *argv[])
         roundNum = simulateRounds(0, &logs, &capacity, m, w, playerSide);
     }
 
-    printBattleReport(logs, m, w, roundNum);
-
-    // ---------- Save this battle ----------
-    FILE *results = openLog(RESULTS_FILE, RESULTS_HEADER);
-    FILE *rounds = openLog(ROUNDS_FILE, ROUNDS_HEADER);
-    logResult(results, m, w, roundNum);
-    logBattle(rounds, logs, roundNum);
-    if (results != NULL)
-    {
-        fclose(results);
-    }
-    if (rounds != NULL)
-    {
-        fclose(rounds);
-    }
-
-    // ---------- XP for the win, then save both profiles (issue #33) ----------
-    awardWinXp(m, w);
-    printXpBars(m, w);
-    saveFighters(PROFILES_FILE, m, w);
-
-    // ---------- Running tally across battles ----------
-    char winner = battleWinner(m, w);
-    if (winner != 0)
-    {
-        const char *name = (winner == 'M') ? m->mName : w->wName;
-        printf("%s's bonus point tally: %d\n", name, readTally(RESULTS_FILE, name));
-    }
-
-    printf("\nRun \"./arena history\" to see every saved battle.\n");
+    finishBattle(logs, m, w, roundNum, NULL);
 
     free(m);
     free(w);

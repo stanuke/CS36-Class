@@ -3,6 +3,8 @@
 #include <assert.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
 #if defined(__has_include) && __has_include(<SDL2/SDL.h>)
 #include <SDL2/SDL.h>
 static void key(Game *g, int key)
@@ -181,8 +183,9 @@ static void pause_menu(void)
     assert(!g.paused && g.ending == END_BANNER && !g.log_open && !count && !g.done);
     key(&g, ' ');
     assert(g.log_open && g.ending == END_LOG);
-    key(&g, SDLK_RETURN); // on to the end screen
-    assert(g.screen == SCREEN_END && !g.log_open && !g.done && !count);
+    key(&g, SDLK_RETURN); // on to the end screen: results saved, XP filling
+    assert(g.screen == SCREEN_END && !g.log_open && !g.done && !count && g.finished);
+    key(&g, SDLK_RETURN); // the bars fill at once
     key(&g, SDLK_RETURN);
     assert(g.done && !g.quit && !count);
     game_close(&g);
@@ -277,7 +280,8 @@ static void end_sequence(void)
     key(&g, SDLK_DOWN);
     assert(g.log_offset == (last > 0));
     key(&g, SDLK_RETURN);
-    assert(g.screen == SCREEN_END && !g.done);
+    assert(g.screen == SCREEN_END && g.end_phase == END_RESULTS && !g.done);
+    key(&g, SDLK_RETURN);
     key(&g, SDLK_RETURN);
     assert(g.done && !g.quit);
     game_close(&g);
@@ -285,6 +289,10 @@ static void end_sequence(void)
 }
 int main(void)
 {
+    // The end screens save results.csv and profiles.csv: keep them out of the game folder.
+    mkdir("build", 0755);
+    mkdir("build/keys_tmp", 0755);
+    assert(!chdir("build/keys_tmp"));
     assert(!SDL_Init(SDL_INIT_EVENTS));
     srand(42);
     Mage m = {.mName = "Merlin",

@@ -280,6 +280,47 @@ int main(int argc, char **argv)
         game_close(&g);
     }
 
+    // End screens (plan 4.5): the tea party's question, the cups, the
+    // reveal, then the results page with the XP bars half filled.
+    {
+        Mage m4 = {0};
+        Warrior w4 = {0};
+        mageCreate(&m4, "Merlin", 100, 100, 3, 80);
+        warriorCreate(&w4, "Conan", 120, 3, 80);
+        giveStarterMoves(&m4, &w4);
+        count = 0;
+        srand(8);
+        game_init(&g, &m4, &w4, &count, &logs, &cap, 'M', "sprites");
+        g.finished = 1; // no saving from the snapshot test
+        game_tick(&g);
+        game_key(&g, KEY_ENTER);
+        game_key(&g, KEY_ENTER);
+        assert(g.screen == SCREEN_END && g.end_phase == END_TEA_ASK);
+        game_draw(&g, fb);
+        snapshot("tea_ask", fb);
+        game_key(&g, 'y');
+        game_key(&g, KEY_RIGHT);
+        game_draw(&g, fb);
+        snapshot("tea_cup", fb);
+        game_key(&g, KEY_ENTER);
+        game_draw(&g, fb);
+        snapshot("tea_reveal", fb);
+        g.result = (BattleResult){battleWinner(&m4, &w4), 87, 412};
+        g.start_level[0] = 1;
+        g.start_xp[0] = 40;
+        m4.level = 2;
+        m4.exp_point = 60;
+        game_key(&g, KEY_ENTER);
+        for (int i = 0; i < XP_FILL_TICKS / 2; i++)
+            game_tick(&g);
+        game_draw(&g, fb);
+        snapshot("results_fill", fb);
+        game_key(&g, KEY_ENTER);
+        game_draw(&g, fb);
+        snapshot("results", fb);
+        game_close(&g);
+    }
+
     // Screens (plan 4.1): the title and the setup screen's name entry.
     count = 0;
     game_open(&g, &m2, &w2, &count, &logs, &cap, 'M', "sprites", SCREEN_TITLE);

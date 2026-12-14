@@ -57,6 +57,8 @@ void game_text(Game *g, const char *text)
 // SPACE plays each round and skips its playback, so a headless run ends quickly.
 static int autoplay_key(Game *g)
 {
+    if (g->screen == SCREEN_END && g->end_phase == END_TEA_ASK)
+        return 'n'; // a stalemate ends in peace
     if (g->log_open || g->screen == SCREEN_END || g->screen < SCREEN_BATTLE)
         return KEY_ENTER;
     if (g->screen == SCREEN_REWARDS)

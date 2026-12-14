@@ -266,6 +266,11 @@ void teaParty(Mage *m, Warrior *w, char playerSide)
         cup = initializeStat("Pick a cup (1-3): ");
     } while (cup < 1 || cup > TEA_CUPS);
 
+    teaPartyPour(m, w, side, cup);
+}
+
+int teaPartyPour(Mage *m, Warrior *w, char side, int cup)
+{
     int poisoned = rand() % TEA_CUPS + 1;
     char survivor = teaPartyWinner(side, cup, poisoned);
     printf("The poison was in cup %d.\n", poisoned);
@@ -280,6 +285,7 @@ void teaParty(Mage *m, Warrior *w, char playerSide)
         m->mHealth = 0;
         printf("%s drinks the poison and collapses.\n", m->mName);
     }
+    return poisoned;
 }
 
 // ---------- Arrays and reports ----------
