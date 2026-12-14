@@ -171,9 +171,8 @@ def first_word(text: str) -> str:
 # --- Parse the existing file -----------------------------------------------
 
 
-def parse_changes_text(content: str) -> ParsedChanges:
-    """Parse CHANGES.md text, keeping everything curated."""
-    parsed = ParsedChanges()
+def split_sections(content: str) -> tuple[list[str], dict[str, list[str]], list[str]]:
+    """Split text into (preamble lines, lines per '## ' section, section order)."""
     sections: dict[str, list[str]] = {}
     order: list[str] = []
     preamble_lines: list[str] = []
@@ -187,7 +186,13 @@ def parse_changes_text(content: str) -> ParsedChanges:
             preamble_lines.append(line)
         else:
             sections[current].append(line)
+    return preamble_lines, sections, order
 
+
+def parse_changes_text(content: str) -> ParsedChanges:
+    """Parse CHANGES.md text, keeping everything curated."""
+    parsed = ParsedChanges()
+    preamble_lines, sections, order = split_sections(content)
     parsed.preamble = "\n".join(preamble_lines).strip() or parsed.preamble
 
     # Active version: raw rows (curated descriptors and extra rows).
