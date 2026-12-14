@@ -20,5 +20,9 @@ offer_skip c61aa6eb
 offer_gear f960f8f1
 offer_rest f55453ba
 offer_side 264e6bf7
-pause 21ed9e94
+pause 83de4ab8
 pause_quit 331145ed
+banner_0 0243f455
+banner_4 997ac1ee
+banner_8 b226caa2
+log b34dbf30

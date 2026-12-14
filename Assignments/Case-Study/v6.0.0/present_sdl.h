@@ -22,6 +22,8 @@ int present_sdl_available(void);
  *        SPACE/ENTER plays a round when there is nothing to pick (auto-battle,
  *        or out of mana/stamina); ESC or P opens the pause menu (resume, battle
  *        log, end battle, quit with a confirm); closing the window ends the fight.
+ *        A finished fight shows the outcome banner, then the battle log page
+ *        (ENTER/SPACE skips the banner; ENTER on the log closes the window).
  *        A stalemate goes to teaParty() in the terminal after the window closes.
  * @param roundNum    In/out pointer to number of rounds played so far.
  * @param logs        Address of BattleRound log array (may grow via growLogs).

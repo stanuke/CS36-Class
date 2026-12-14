@@ -2,6 +2,7 @@
 #include "rest.h"
 #include <assert.h>
 #include <stdlib.h>
+#include <string.h>
 #if defined(__has_include) && __has_include(<SDL2/SDL.h>)
 #include <SDL2/SDL.h>
 static void key(Game *g, int key)
@@ -9,6 +10,9 @@ static void key(Game *g, int key)
     SDL_Event e = {.type = SDL_KEYDOWN};
     e.key.keysym.sym = key;
     assert(SDL_PushEvent(&e) == 1);
+    // A poll that stopped early (the fight ended mid-queue) can leave SDL's
+    // end-of-poll marker ahead of this key, so poll twice to reach it.
+    app_poll(g, NULL);
     app_poll(g, NULL);
 }
 // Skill, gear and rest offers: number keys, 0 to skip, arrows + ENTER on cards.
@@ -166,14 +170,46 @@ static void pause_menu(void)
     assert(g.done && g.quit && !count);
     game_close(&g);
 
-    // 3 End battle stops the fight like ESC used to, with no quit.
+    // 3 End battle stops the fight like ESC used to, then runs the end sequence.
     game_init(&g, &m, &w, &count, &logs, &cap, 'M', "sprites");
     key(&g, 'p');
     key(&g, '3');
+    assert(!g.done && !g.paused && g.ending == END_BANNER && !count);
+    key(&g, 'p'); // no menu during the end sequence, and numbers do nothing
+    key(&g, '1');
+    key(&g, SDLK_ESCAPE);
+    assert(!g.paused && g.ending == END_BANNER && !g.log_open && !count && !g.done);
+    key(&g, ' ');
+    assert(g.log_open && g.ending == END_LOG);
+    key(&g, SDLK_RETURN);
     assert(g.done && !g.quit && !count);
     game_close(&g);
 
+    // 2 Battle log shows the fight so far; ESC or ENTER go back to the menu.
+    game_init(&g, &m, &w, &count, &logs, &cap, 'M', "sprites");
+    key(&g, '1');
+    assert(count == 1);
+    int cursor = g.cursor, mana = m.mMana;
+    key(&g, 'p');
+    key(&g, '2');
+    assert(g.log_open && g.paused && !g.ending && g.log.count > 1);
+    assert(!strcmp(g.log.lines[0].text, "Round 1"));
+    key(&g, '1');
+    key(&g, SDLK_PAGEDOWN);
+    assert(g.log_open && count == 1);
+    game_tick(&g);
+    key(&g, SDLK_ESCAPE);
+    assert(!g.log_open && g.paused && g.menu == MENU_LOG);
+    key(&g, SDLK_RETURN);
+    assert(g.log_open);
+    key(&g, SDLK_RETURN);
+    assert(!g.log_open && g.paused);
+    key(&g, '1');
+    assert(!g.paused && count == 1 && g.cursor == cursor && m.mMana == mana && !g.done);
+    game_close(&g);
+
     // 4 then 1 quits; Q alone never does.
+    count = 0;
     game_init(&g, &m, &w, &count, &logs, &cap, 'M', "sprites");
     key(&g, 'q');
     assert(!g.done && !g.paused);
@@ -190,6 +226,47 @@ static void pause_menu(void)
     assert(SDL_PushEvent(&quit) == 1);
     app_poll(&g, NULL);
     assert(g.done && !count);
+    game_close(&g);
+    free(logs);
+}
+// A knockout plays the banner, which ENTER/SPACE or time ends, then the log.
+static void end_sequence(void)
+{
+    Mage m;
+    Warrior w;
+    fighters(&m, &w);
+    m.spellPower = 500;
+    w.wHealth = 12;
+    int count = 0, cap = 2;
+    BattleRound *logs = calloc(cap, sizeof *logs);
+    Game g;
+    game_init(&g, &m, &w, &count, &logs, &cap, 'M', "sprites");
+    for (int i = 0; i < 100 && game_choice(&g) != FINISHED; i++)
+    {
+        Choice c = game_choice(&g);
+        key(&g, c == PICK_MOVE ? '1' : c == ADVANCE ? ' ' : c == PICK_REST ? '1' : '0');
+    }
+    assert(game_choice(&g) == FINISHED && !g.ending);
+    game_tick(&g);
+    assert(g.ending == END_BANNER && !g.end_tick);
+    for (int i = 1; i < BANNER_TICKS; i++)
+        game_tick(&g);
+    assert(!g.log_open && g.end_tick == BANNER_TICKS - 1);
+    game_tick(&g);
+    assert(g.log_open && g.ending == END_LOG && !g.done);
+    int last = g.log.count > LOG_ROWS ? g.log.count - LOG_ROWS : 0;
+    assert(g.log_offset == last && g.log.count > 0);
+    assert(!strcmp(g.log.lines[g.log.count - 1].text, "  Conan faints.") ||
+           !strcmp(g.log.lines[g.log.count - 1].text, "  Merlin faints."));
+    key(&g, SDLK_PAGEDOWN);
+    assert(g.log_offset == last);
+    key(&g, SDLK_PAGEUP);
+    key(&g, SDLK_UP);
+    assert(g.log_offset == 0);
+    key(&g, SDLK_DOWN);
+    assert(g.log_offset == (last > 0));
+    key(&g, SDLK_RETURN);
+    assert(g.done && !g.quit);
     game_close(&g);
     free(logs);
 }
@@ -222,12 +299,18 @@ int main(void)
     assert(g.cursor == 2);
     key(&g, SDLK_UP);
     assert(!g.cursor);
-    key(&g, '1');
+    key(&g, SDLK_PAGEDOWN); // PgUp/PgDn page the cards like Q/E
+    assert(g.cursor == 4);
+    key(&g, SDLK_PAGEUP);
+    assert(g.cursor == 0);
+    m.mMana = 500; // a number key picks a move that sits on page 2
+    key(&g, '5');
     assert(count == 1);
     game_close(&g);
     free(logs);
     offers();
     pause_menu();
+    end_sequence();
     SDL_Quit();
 }
 #else

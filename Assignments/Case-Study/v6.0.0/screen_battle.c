@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include "layout.h"
 #include <string.h>
+#include <ctype.h>
 
 #include "combat.h"
 #include "gfx.h"
@@ -126,6 +127,7 @@ void game_init(Game *g, Mage *m, Warrior *w, int *count, BattleRound **logs, int
 void game_close(Game *g)
 {
     stage_close(&g->stage);
+    log_free(&g->log);
     events_free(&g->events);
 }
 Choice game_choice(Game *g)
@@ -151,8 +153,11 @@ static int navigate(int cursor, int key, int count)
 {
     int pages = (count + 3) / 4;
     int next = cursor;
-    if (key == 'e' || key == 'q')
-        return ((cursor / 4 + (key == 'e' ? 1 : pages - 1)) % pages) * 4;
+    if (key == 'e' || key == 'q' || key == KEY_PGDN || key == KEY_PGUP)
+    {
+        int forward = key == 'e' || key == KEY_PGDN;
+        return ((cursor / 4 + (forward ? 1 : pages - 1)) % pages) * 4;
+    }
     if (key == KEY_LEFT || key == 'a')
         next--;
     if (key == KEY_RIGHT || key == 'd')
@@ -204,12 +209,76 @@ static int is_down(int key)
 {
     return key == KEY_DOWN || key == 's' || key == KEY_RIGHT || key == 'd';
 }
-// Ends the fight the way ESC did before the menu: the window closes and the
-// terminal report saves results.csv and rounds.csv.
-static void end_battle(Game *g)
+// The fight is over (knockout, nuke, stalemate or End battle): the banner
+// plays, then the log page. The window closes after it and the terminal
+// report saves results.csv and rounds.csv as before.
+static void start_end(Game *g)
 {
     g->paused = 0;
-    g->done = 1;
+    g->confirm = 0;
+    g->ending = END_BANNER;
+    g->end_tick = 0;
+}
+// Builds the lines from every event so far and scrolls to the newest one.
+static void open_log(Game *g)
+{
+    log_build(&g->log, &g->events, g->m, g->w);
+    g->log_offset = g->log.count > LOG_ROWS ? g->log.count - LOG_ROWS : 0;
+    g->log_open = 1;
+    if (g->ending)
+        g->ending = END_LOG;
+}
+static void log_key(Game *g, int key)
+{
+    int last = g->log.count > LOG_ROWS ? g->log.count - LOG_ROWS : 0;
+    int step = key == KEY_UP || key == 'w'     ? -1
+               : key == KEY_DOWN || key == 's' ? 1
+               : key == KEY_PGUP               ? -LOG_ROWS
+               : key == KEY_PGDN               ? LOG_ROWS
+                                               : 0;
+    g->log_offset += step;
+    if (g->log_offset > last)
+        g->log_offset = last;
+    if (g->log_offset < 0)
+        g->log_offset = 0;
+    if (key != KEY_ENTER && key != KEY_ESC)
+        return;
+    if (g->ending)
+        g->done = 1; // continue to the terminal report (and the tea party on a stalemate)
+    else
+        g->log_open = 0; // back to the pause menu
+}
+int banner_level(int t)
+{
+    if (t < 0 || t >= BANNER_TICKS)
+        return 0;
+    if (t < BANNER_FADE)
+        return 1 + t * 8 / BANNER_FADE;
+    if (t < BANNER_FADE + BANNER_HOLD)
+        return 8;
+    return (BANNER_TICKS - t) * 8 / BANNER_FADE;
+}
+const char *game_outcome(const Game *g, char *buf, size_t size, int *color)
+{
+    char winner = battleWinner(g->m, g->w);
+    *color = SLATE;
+    if (!winner && !dead(g->m->mHealth) && isStalemate(g->m, g->w))
+        snprintf(buf, size, "STALEMATE");
+    else if (!winner)
+        snprintf(buf, size, "DRAW");
+    else if (g->side == 0)
+    {
+        snprintf(buf, size, "%s WINS", winner == 'M' ? g->m->mName : g->w->wName);
+        for (char *c = buf; *c; c++)
+            *c = (char)toupper((unsigned char)*c);
+        *color = winner == 'M' ? ROYAL : RED;
+    }
+    else
+    {
+        snprintf(buf, size, winner == g->side ? "YOU WON" : "YOU LOST");
+        *color = winner == g->side ? GOLD : CRIMSON;
+    }
+    return buf;
 }
 // While the menu is open every key stops here, so a number never plays a card.
 static void pause_key(Game *g, int key)
@@ -220,8 +289,9 @@ static void pause_key(Game *g, int key)
             g->yes = !g->yes;
         if (key == '1' || (key == KEY_ENTER && g->yes))
         {
-            g->quit = 1;
-            end_battle(g);
+            g->quit = 1; // saved like End battle, but no banner or log
+            g->paused = 0;
+            g->done = 1;
         }
         else if (key == '2' || key == KEY_ESC || key == KEY_ENTER)
             g->confirm = 0;
@@ -237,21 +307,34 @@ static void pause_key(Game *g, int key)
     if (is_down(key))
         g->menu = (g->menu + 1) % MENU_COUNT;
     int pick = key == KEY_ENTER ? g->menu : key >= '1' && key <= '0' + MENU_COUNT ? key - '1' : -1;
+    if (pick >= 0)
+        g->menu = pick; // coming back from the log or the confirm lands on the same row
     if (pick == MENU_RESUME)
         g->paused = 0;
+    else if (pick == MENU_LOG)
+        open_log(g);
     else if (pick == MENU_END)
-        end_battle(g);
+        start_end(g);
     else if (pick == MENU_QUIT)
     {
-        g->menu = MENU_QUIT;
         g->confirm = 1;
         g->yes = 0;
     }
-    // MENU_LOG opens the battle log page once it exists (plan 1.8).
 }
 void game_key(Game *g, int key)
 {
     Choice choice = game_choice(g);
+    if (g->log_open)
+    {
+        log_key(g, key);
+        return;
+    }
+    if (g->ending)
+    {
+        if (key == KEY_ENTER || key == ' ')
+            open_log(g); // skip the banner
+        return;
+    }
     if (g->paused)
     {
         pause_key(g, key);
@@ -259,7 +342,7 @@ void game_key(Game *g, int key)
     }
     if (choice == FINISHED)
     {
-        g->done = key == KEY_ESC;
+        start_end(g);
         return;
     }
     if (key == KEY_ESC || key == 'p')
@@ -284,7 +367,7 @@ void game_key(Game *g, int key)
         // Number keys name offers (1-3) and 0 skips, as in v5.4.0; ENTER takes the card under
         // the cursor, which may be the Skip card.
         int n = option_count(g, choice), offers = choice == PICK_REST ? n : n - 1;
-        if (key != 'q' && key != 'e')
+        if (key != 'q' && key != 'e' && key != KEY_PGUP && key != KEY_PGDN)
             g->cursor = navigate(g->cursor, key, n);
         if (key != KEY_ENTER && pick >= offers)
             pick = -1;
@@ -297,8 +380,13 @@ void game_key(Game *g, int key)
 // Animations run off tick, so holding it still freezes the scene under the menu.
 void game_tick(Game *g)
 {
-    if (!g->paused)
-        g->tick++;
+    if (g->paused || g->log_open)
+        return;
+    g->tick++;
+    if (!g->ending && game_choice(g) == FINISHED)
+        start_end(g);
+    else if (g->ending == END_BANNER && ++g->end_tick >= BANNER_TICKS)
+        open_log(g);
 }
 
 // Left half of the bottom panel: what the highlighted card does.
@@ -327,8 +415,12 @@ static void card(Framebuffer *fb, int slot, const char *label, const char *sub, 
     for (int p = 0; p < pips && p < 10; p++)
         gfx_fill_rect(fb, x + 68 + p * 7, y + 25, 5, 4, palette[locked ? STEEL : DARK_GOLD]);
 }
-static const char *const effect_lines[] = {"Direct damage.", "Burns for 3 rounds.",
-                                           "Stuns for one turn.", "Heals 50% of damage dealt."};
+#define STR_(x) #x
+#define STR(x) STR_(x)
+// Built from the moves.h constants so the text follows any balance change
+static const char *const effect_lines[] = {
+    "Direct damage.", "Burns for " STR(BURN_TURNS) " rounds.", "Stuns for one turn.",
+    "Heals " STR(LIFESTEAL_PCT) "% of damage dealt."};
 static const IconId effect_icons[] = {NONE, BURN, STUN, DRAIN};
 static int power_pips(const Move *mv) { return (mv->powerPct + 39) / 40; }
 static void move_summary(const Game *g, const Move *mv, char *buf, size_t size)
@@ -458,15 +550,70 @@ static void pause_menu(Game *g, Framebuffer *fb)
         {
             int y = PAUSE_Y + 28 + i * 16;
             snprintf(buf, sizeof buf, "%d  %s", i + 1, rows[i]);
-            // The battle log page arrives with plan 1.8; until then its row is greyed.
-            ui_text(fb, BODY, PAUSE_X + 30, y, buf, i == MENU_LOG ? STEEL : INK, 0);
+            ui_text(fb, BODY, PAUSE_X + 30, y, buf, INK, 0);
             if (i == g->menu)
                 ui_cursor(fb, PAUSE_X + 22, y + 4, 0);
         }
     ui_text(fb, SMALL, PAUSE_X + 30, PAUSE_Y + PAUSE_H - 16, "ESC: back", SLATE, 0);
 }
+// "YOU LOST - 9 rounds - dealt 212 - taken 240 - +140 XP"; mid-fight it says so.
+static void log_summary(const Game *g, char *buf, size_t size)
+{
+    int mage = 0, warrior = 0, xp = 0;
+    for (int i = 0; i < *g->count; i++)
+    {
+        mage += (*g->rounds)[i].mageDamage;
+        warrior += (*g->rounds)[i].warriorDamage;
+    }
+    for (size_t i = 0; i < g->events.count; i++)
+        if (g->events.items[i].type == EV_XP && g->events.items[i].actor == g->side)
+            xp += g->events.items[i].amount;
+    char head[48];
+    int color;
+    if (g->ending)
+        game_outcome(g, head, sizeof head, &color);
+    else
+        snprintf(head, sizeof head, "SO FAR");
+    if (g->side == 0)
+        snprintf(buf, size, "%s - %d round%s - %s dealt %d - %s dealt %d", head, *g->count,
+                 *g->count == 1 ? "" : "s", g->m->mName, mage, g->w->wName, warrior);
+    else
+        snprintf(buf, size, "%s - %d round%s - dealt %d - taken %d - +%d XP", head, *g->count,
+                 *g->count == 1 ? "" : "s", g->side == 'M' ? mage : warrior,
+                 g->side == 'M' ? warrior : mage, xp);
+}
+// The whole window: header, the scrolling event lines, summary and keys (plan 3.2).
+static void log_page(Game *g, Framebuffer *fb)
+{
+    char buf[160];
+    fb_clear(fb, palette[NAVY]);
+    ui_window(fb, 8, 6, CANVAS_W - 16, CANVAS_H - 12, NORMAL);
+    ui_text(fb, TITLE, CANVAS_W / 2, 14, "BATTLE LOG", NAVY, CENTER);
+    snprintf(buf, sizeof buf, "%s (Mage Lv%d)  vs  %s (Warrior Lv%d)", g->m->mName,
+             g->m->level ? g->m->level : 1, g->w->wName, g->w->level ? g->w->level : 1);
+    ui_text(fb, BODY, 24, 34, buf, INK, 0);
+    ui_text(fb, BODY, 616 - ui_width(BODY, "Colosseum"), 34, "Colosseum", SLATE, 0);
+    gfx_fill_rect(fb, 20, 48, CANVAS_W - 40, 2, palette[PARCHMENT]);
+    if (g->log.count)
+        ui_scroll_text(fb, g->log.lines, g->log.count, g->log_offset);
+    else
+        ui_text(fb, BODY, 24, LOG_TOP, "No events yet.", SLATE, 0);
+    gfx_fill_rect(fb, 20, LOG_TOP + LOG_ROWS * LOG_STEP + 2, CANVAS_W - 40, 2,
+                  palette[PARCHMENT]);
+    log_summary(g, buf, sizeof buf);
+    ui_text(fb, BODY, 24, 318, buf, NAVY, 0);
+    ui_text(fb, SMALL, 24, 336,
+            g->ending ? "Up/Down scroll   PgUp/PgDn page   ENTER continue   ESC quit"
+                      : "Up/Down scroll   PgUp/PgDn page   ENTER or ESC: back to the menu",
+            SLATE, 0);
+}
 void game_draw(Game *g, Framebuffer *fb)
 {
+    if (g->log_open)
+    {
+        log_page(g, fb);
+        return;
+    }
     for (int i = 0; i < 2; i++)
         g->stage.shown[i] = meters(i ? 'W' : 'M', g->m, g->w);
     stage_draw(fb, &g->stage, g->m, g->w, g->side, g->tick);
@@ -483,10 +630,17 @@ void game_draw(Game *g, Framebuffer *fb)
     else
     {
         ui_window(fb, 6, CARD_Y, 628, 88, NORMAL);
-        ui_text(fb, BODY, 24, 298,
-                choice == FINISHED ? "Battle over. ESC for report." : "SPACE  Next round", INK,
-                0);
+        ui_text(fb, BODY, 24, 298, choice == FINISHED ? "Battle over." : "SPACE  Next round",
+                INK, 0);
     }
     if (g->paused)
         pause_menu(g, fb);
+    if (g->ending == END_BANNER)
+    {
+        char text[64];
+        int color, level = banner_level(g->end_tick);
+        game_outcome(g, text, sizeof text, &color);
+        ui_dim(fb, level / 2);
+        ui_banner(fb, BANNER_Y, BANNER_H, color, text, level);
+    }
 }
