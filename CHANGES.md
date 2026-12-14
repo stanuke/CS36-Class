@@ -38,10 +38,10 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 
 | Date | Release | Branch | Issue | PR | Status | Summary |
 |---|---|---|---|---|---|---|
+| 2026-12-14 | — | `feat/92-arena-choice` | [#92](https://github.com/stanuke/CS36-Class/issues/92) | [#140](https://github.com/stanuke/CS36-Class/pull/140) | merged | [v6.2.0 · 3.3] Choose an arena by level or seed |
 | 2026-12-14 | — | `feat/91-ambient` | [#91](https://github.com/stanuke/CS36-Class/issues/91) | [#139](https://github.com/stanuke/CS36-Class/pull/139) | merged | [v6.2.0 · 3.2] Animate scenery within the frame budget |
 | 2026-12-14 | — | `feat/90-tilemaps` | [#90](https://github.com/stanuke/CS36-Class/issues/90) | [#138](https://github.com/stanuke/CS36-Class/pull/138) | merged | [v6.2.0 · 3.1] Render layered arena tilemaps |
 | 2026-12-14 | v6.2.0 (on merge) | `chore/v6.2.0-folder` | none | [#141](https://github.com/stanuke/CS36-Class/pull/141) | open | Move the game into v6.2.0 |
-| 2026-12-14 | v6.2.0 (on merge) | `feat/92-arena-choice` | [#92](https://github.com/stanuke/CS36-Class/issues/92) | [#140](https://github.com/stanuke/CS36-Class/pull/140) | open | [v6.2.0 · 3.3] Choose an arena by level or seed |
 | 2026-12-14 | v6.1.0 | `release/v6.1.0` | [#81](https://github.com/stanuke/CS36-Class/issues/81), [#82](https://github.com/stanuke/CS36-Class/issues/82), [#83](https://github.com/stanuke/CS36-Class/issues/83), [#84](https://github.com/stanuke/CS36-Class/issues/84), [#85](https://github.com/stanuke/CS36-Class/issues/85), [#86](https://github.com/stanuke/CS36-Class/issues/86), [#87](https://github.com/stanuke/CS36-Class/issues/87) | [#137](https://github.com/stanuke/CS36-Class/pull/137) | merged | Release v6.1.0: animation and combat VFX |
 | 2026-12-14 | v6.1.0 | `chore/v6.1.0-folder` | none | [#134](https://github.com/stanuke/CS36-Class/pull/134) | merged | Move the game into v6.1.0 |
 | 2026-12-14 | v6.1.0 | `feat/87-status-overlays` | [#87](https://github.com/stanuke/CS36-Class/issues/87) | [#133](https://github.com/stanuke/CS36-Class/pull/133) | merged | [v6.1.0 · 2.7] Keep status effects visible |
