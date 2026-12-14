@@ -1,1 +1,10 @@
 before 129d7e6a
+window bd9f0739
+text 5de48980
+bar 750c03ad
+icon 6b6115e6
+card 14a2a413
+cursor a41d4cc9
+dim 207f7cf0
+banner df90e101
+scroll b7f16f1b

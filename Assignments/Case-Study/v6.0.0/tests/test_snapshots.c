@@ -1,3 +1,4 @@
+#include "ui.h"
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -67,6 +68,32 @@ int main(int argc, char **argv)
     snapshot("before", old);
     fb_destroy(old);
     scene_destroy(scene);
+    ui_init();
+    Framebuffer *fb = fb_create(CANVAS_W, CANVAS_H);
+    assert(fb);
+    fb_clear(fb, palette[NAVY]);
+    ui_window(fb, 30, 30, 180, 120, NORMAL);
+    snapshot("window", fb);
+    ui_text(fb, TITLE, 120, 40, "Arena", ROYAL, CENTER | SHADOW);
+    snapshot("text", fb);
+    ui_bar(fb, 48, 80, 138, 6, 28, 50, 40, LEAF);
+    snapshot("bar", fb);
+    ui_icon(fb, BURN, 48, 99);
+    snapshot("icon", fb);
+    ui_card(fb, 230, 30, 180, 40, 3, HIGHLIGHT);
+    snapshot("card", fb);
+    ui_cursor(fb, 245, 50, 0);
+    snapshot("cursor", fb);
+    ui_dim(fb, 4);
+    snapshot("dim", fb);
+    ui_banner(fb, BANNER_Y, BANNER_H, GOLD, "YOU WON", 8);
+    snapshot("banner", fb);
+    LogLine example = {"Merlin takes 10 damage.", RED, BODY};
+    ui_scroll_text(fb, &example, 1, 0);
+    snapshot("scroll", fb);
+
+    ui_close();
+    fb_destroy(fb);
     if (!update && fgetc(golden) != EOF)
         failed = 1;
     assert(!fclose(golden));
