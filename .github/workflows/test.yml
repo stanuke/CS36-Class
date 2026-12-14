@@ -27,6 +27,10 @@ jobs:
       - name: Check local README links and images
         run: /usr/bin/python3 .github/scripts/check_readme.py
 
+      # Unit tests for the CHANGES.md tracker scripts (stdlib only).
+      - name: Test tracker scripts
+        run: python3 -B -m unittest discover -s .github/scripts -p "test_*.py"
+
       - name: Locate newest Arena Battle version
         id: version
         run: |
