@@ -521,6 +521,42 @@ static void draw_layer(Framebuffer *fb, const Arena *a, const Layer *l, int ox, 
 // draws the same scene, and only small patches change from frame to frame
 // (VNC sends just the changed regions).
 
+static unsigned mix(unsigned v);
+
+const char *const arena_dirs[ARENA_KINDS] = {"colosseum", "forest", "forge", "castle"};
+
+ArenaKind arena_for_level(int level)
+{
+    return level >= 8 ? ARENA_CASTLE : level >= 5 ? ARENA_FORGE : level >= 3 ? ARENA_FOREST
+                                                                             : ARENA_COLOSSEUM;
+}
+
+ArenaKind arena_for_seed(unsigned seed) { return (ArenaKind)(mix(seed ^ 0xA2E4A5u) % ARENA_KINDS); }
+
+ArenaKind arena_choose(int random, unsigned seed, int level)
+{
+    return random ? arena_for_seed(seed) : arena_for_level(level);
+}
+
+int arena_open(Arena *a, const char *root, ArenaKind kind)
+{
+    ArenaKind tries[2] = {kind, ARENA_COLOSSEUM};
+    for (int i = 0; i < 2 - (kind == ARENA_COLOSSEUM); i++)
+    {
+        char dir[256], path[300];
+        snprintf(dir, sizeof dir, "%s/%s", root, arena_dirs[tries[i]]);
+        snprintf(path, sizeof path, "%s/arena.txt", dir);
+        // No art yet is normal (stay quiet); broken art says why, then falls back.
+        FILE *f = fopen(path, "r");
+        if (f)
+            fclose(f);
+        if (f && arena_load(a, dir))
+            return (int)tries[i];
+    }
+    arena_fallback(a);
+    return -1;
+}
+
 static unsigned mix(unsigned v)
 {
     v ^= v >> 16;
