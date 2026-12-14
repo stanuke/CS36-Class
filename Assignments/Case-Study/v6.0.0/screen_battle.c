@@ -129,6 +129,7 @@ void game_init(Game *g, Mage *m, Warrior *w, int *count, BattleRound **logs, int
                 .side = side,
                 .speed = 1};
     stage_init(&g->stage, root, m, w);
+    fx_seed(&g->fx, 0x5EED0000u);
     events_set_sink(&g->events);
 }
 void game_close(Game *g)
@@ -164,6 +165,62 @@ void game_shake(const Game *g, int *dx, int *dy)
     *dx = jx[e / 2 % 8] * amp / 3;
     *dy = jy[e / 2 % 8] * amp / 3;
 }
+// Middle of fighter 0 (mage) or 1 (warrior) on screen, where effects land.
+static void chest(const Game *g, int fighter, int *x, int *y)
+{
+    int size;
+    stage_spot(g->side, fighter, x, y, &size);
+    *y -= size / 2;
+}
+// Where a projectile cue's spell is right now; 0 if it is not in flight.
+static int projectile_at(const Game *g, const Cue *c, int *x, int *y)
+{
+    int e = g->seq.clock - c->start, x0, y0, x1, y1;
+    if (c->kind != CUE_PROJECTILE || e < 0 || e >= c->length)
+        return 0;
+    chest(g, stage_slot(c->ev.actor), &x0, &y0);
+    chest(g, stage_slot(c->ev.target), &x1, &y1);
+    fx_path(x0, y0, x1, y1, e, c->length, x, y);
+    return 1;
+}
+// The particle burst a cue starts (plan 2.6): impacts, crits, misses, heals.
+static void emit_for(Game *g, const Cue *c)
+{
+    const BattleEvent *e = &c->ev;
+    VfxStyle style = fx_style(e->moveId);
+    int x, y, feet, size;
+    if (c->kind == CUE_IMPACT && e->type == EV_NUKE)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            chest(g, i, &x, &y);
+            fx_emit(&g->fx, EMIT_NUKE, style, x, y, fx_count(48));
+        }
+        return;
+    }
+    int target = stage_slot(e->target), actor = stage_slot(e->actor);
+    chest(g, target, &x, &y);
+    if (c->kind == CUE_IMPACT && e->type == EV_BURN_TICK)
+        fx_emit(&g->fx, EMIT_FLAME, VFX_FIRE, x, y, fx_count(10));
+    else if (c->kind == CUE_IMPACT)
+    {
+        fx_emit(&g->fx, e->type == EV_CRIT ? EMIT_CRIT : EMIT_IMPACT, style, x, y,
+                fx_count(e->type == EV_CRIT ? 28 : 14));
+        fx_emit(&g->fx, EMIT_TRAIL, style, x, y, fx_count(10)); // the move's own colours
+        if (style == VFX_EARTH)
+        {
+            stage_spot(g->side, target, &x, &feet, &size);
+            fx_emit(&g->fx, EMIT_DUST, style, x, feet, fx_count(20));
+        }
+    }
+    else if (c->kind == CUE_NUMBER && (e->type == EV_MISS || e->type == EV_DODGE))
+        fx_emit(&g->fx, EMIT_PUFF, style, x, y, fx_count(8));
+    else if (c->kind == CUE_NUMBER && (e->type == EV_LIFESTEAL || e->type == EV_REST))
+    {
+        chest(g, actor, &x, &y);
+        fx_emit(&g->fx, EMIT_HEAL, style, x, y, fx_count(12));
+    }
+}
 // Starts the animation of every cue the clock has reached. After a skip only
 // the faints still play, so the loser ends up down.
 static void fire_cues(Game *g, int skipped)
@@ -175,6 +232,8 @@ static void fire_cues(Game *g, int skipped)
             stage_react(&g->stage, &c->ev, g->tick);
         if (!skipped && c->kind == CUE_IMPACT)
             start_shake(g, &c->ev);
+        if (!skipped)
+            emit_for(g, c);
     }
 }
 // What the bars head for: the round's cues while it plays, then the real values.
@@ -185,6 +244,7 @@ static Meters bar_target(const Game *g, int fighter)
 static void skip_cues(Game *g)
 {
     timeline_skip(&g->seq);
+    fx_seed(&g->fx, g->fx.seed); // clear the air
     fire_cues(g, 1);
     for (int i = 0; i < 2; i++)
         g->stage.shown[i] = bar_target(g, i); // skipping lands the bars at once
@@ -235,6 +295,7 @@ static void round_step(Game *g, int move)
                    &g->skills, g->gear, &g->items, &g->rest);
     // The round is already decided; the timeline only shows it.
     timeline_build(&g->seq, g->events.items + first, g->events.count - first, before);
+    fx_seed(&g->fx, 0x5EED0000u + (unsigned)*g->count);
     g->cursor = 0;
 }
 // Skill and gear offers end with a Skip card; the rest stop has two cards.
@@ -471,8 +532,19 @@ void game_tick(Game *g)
         return;
     g->tick++;
     for (int step = 0; step < (game_busy(g) ? g->speed : 1); step++)
+    {
         for (int i = 0; i < 2; i++)
             meters_step(&g->stage.shown[i], bar_target(g, i), &g->stage.hold[i]);
+        fx_step(&g->fx);
+        // Spells leave a trail in their colours.
+        for (int i = g->seq.fired - 1; i >= 0 && game_busy(g); i--)
+        {
+            const Cue *c = &g->seq.cues[i];
+            int x, y;
+            if (projectile_at(g, c, &x, &y))
+                fx_emit(&g->fx, EMIT_TRAIL, fx_style(c->ev.moveId), x, y, fx_count(2));
+        }
+    }
     if (game_busy(g))
     {
         timeline_advance(&g->seq, g->speed);
@@ -724,6 +796,13 @@ void game_draw(Game *g, Framebuffer *fb)
         return;
     }
     stage_draw(fb, &g->stage, g->m, g->w, g->side, g->tick);
+    fx_draw(fb, &g->fx);
+    for (int i = 0; i < g->seq.fired && game_busy(g); i++)
+    {
+        int x, y;
+        if (projectile_at(g, &g->seq.cues[i], &x, &y))
+            fx_projectile(fb, fx_style(g->seq.cues[i].ev.moveId), x, y, g->seq.clock);
+    }
     if (game_busy(g))
         popups_draw(fb, &g->seq, g->side);
     int dx, dy;
