@@ -33,14 +33,13 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 
 ## Changes (newest first)
 
-2026-12-14 · [#52](https://github.com/stanuke/CS36-Class/pull/52) (`docs/commit-attribution`) · Record how to credit participating agents on future commits.
-
-2026-12-13 · [#50](https://github.com/stanuke/CS36-Class/pull/50) (`docs/ai-collaboration`) · Credit Claude, ChatGPT, and Gemini as collaborators on Arena Battle.
-
 "Release" is the release that contains the change; "—" means none.
 
 | Date | Release | Branch | Issue | PR | Status | Summary |
 |---|---|---|---|---|---|---|
+| 2026-12-14 | — | `docs/commit-attribution` | none | [#52](https://github.com/stanuke/CS36-Class/pull/52) | merged | Commit-trailer guidance for crediting participating agents (AGENTS.md) |
+| 2026-12-14 | — | `docs/agent-workflow` | none | [#51](https://github.com/stanuke/CS36-Class/pull/51) | open | Agent workflow rules, `research`/`flex` agent definitions, v5.4.0 comment fixes |
+| 2026-12-13 | — | `docs/ai-collaboration` | none | [#50](https://github.com/stanuke/CS36-Class/pull/50) | merged | Credit Claude, ChatGPT and Gemini as Arena Battle collaborators |
 | 2026-12-13 | — | `docs/changes-update-3` | none | [#49](https://github.com/stanuke/CS36-Class/pull/49) | open | Tracker update: #45–#48 merged, releases v5.2.0–v5.4.0, epic #36 closed |
 | 2026-12-13 | v5.4.0 | `feat/35-gear-slots` | [#35](https://github.com/stanuke/CS36-Class/issues/35) | [#48](https://github.com/stanuke/CS36-Class/pull/48) | merged | Gear slots unlocked at level 3/5/8, 20 pieces in 5 rarity tiers, saved in the profile; folder `v5.3.0/` → `v5.4.0/` |
 | 2026-12-13 | v5.3.0 | `feat/34-rest-stop` | [#34](https://github.com/stanuke/CS36-Class/issues/34) | [#47](https://github.com/stanuke/CS36-Class/pull/47) | merged | Rest stop every 5 rounds: heal 30% or side battle vs level-scaled monster for XP; folder `v5.2.0/` → `v5.3.0/` |
