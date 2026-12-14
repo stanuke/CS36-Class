@@ -36,6 +36,7 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 
 | Date | Release | Branch | Issue | PR | Status | Summary |
 |---|---|---|---|---|---|---|
+| 2026-12-14 | — | `feat/78-pause-menu` | [#78](https://github.com/stanuke/CS36-Class/issues/78) | [#123](https://github.com/stanuke/CS36-Class/pull/123) | merged | [v6.0.0 · 1.7] Pause safely and confirm quitting |
 | 2026-12-14 | — | `feat/72-offer-cards` | [#72](https://github.com/stanuke/CS36-Class/issues/72) | [#122](https://github.com/stanuke/CS36-Class/pull/122) | merged | [v6.0.0 · 1.5] Offer skills, gear and rest with cards |
 | 2026-12-14 | — | `feat/71-move-cards` | [#71](https://github.com/stanuke/CS36-Class/issues/71) | [#121](https://github.com/stanuke/CS36-Class/pull/121) | merged | [v6.0.0 · 1.4] Navigate paged move cards |
 | 2026-12-14 | — | `feat/73-views` | [#73](https://github.com/stanuke/CS36-Class/issues/73) | [#120](https://github.com/stanuke/CS36-Class/pull/120) | merged | [v6.0.0 · 1.6] Render both fighters from the chosen perspective |
@@ -52,7 +53,6 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 | 2026-12-14 | — | `feat/55-display` | [#55](https://github.com/stanuke/CS36-Class/issues/55) | [#108](https://github.com/stanuke/CS36-Class/pull/108) | merged | [v6.0.0 · 0.2] Scale the SDL window and separate ticks from frames |
 | 2026-12-14 | — | `feat/54-pixel-foundations` | [#54](https://github.com/stanuke/CS36-Class/issues/54) | [#107](https://github.com/stanuke/CS36-Class/pull/107) | merged | [v6.0.0 · 0.1] Start the v6.0.0 worktree |
 | 2026-12-14 | v6.0.0 (on merge) | `feat/79-end-log` | [#79](https://github.com/stanuke/CS36-Class/issues/79) | [#124](https://github.com/stanuke/CS36-Class/pull/124) | open | [v6.0.0 · 1.8] Show an outcome banner and scrollable event log |
-| 2026-12-14 | v6.0.0 (on merge) | `feat/78-pause-menu` | [#78](https://github.com/stanuke/CS36-Class/issues/78) | [#123](https://github.com/stanuke/CS36-Class/pull/123) | open | [v6.0.0 · 1.7] Pause safely and confirm quitting |
 | 2026-12-14 | — | `ci/auto-changes-tracker` | none | [#44](https://github.com/stanuke/CS36-Class/pull/44) | merged | CI workflow + script to update CHANGES.md automatically |
 | 2026-12-14 | — | `docs/agent-workflow` | none | [#51](https://github.com/stanuke/CS36-Class/pull/51) | merged | Agent workflow rules, `research`/`flex` agent definitions, v5.4.0 comment fixes |
 | 2026-12-14 | — | `docs/changes-update-3` | none | [#49](https://github.com/stanuke/CS36-Class/pull/49) | merged | Tracker update: #45–#48 merged, releases v5.2.0–v5.4.0, epic #36 closed |
