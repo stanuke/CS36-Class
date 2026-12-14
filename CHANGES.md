@@ -13,7 +13,7 @@ this file does not repeat it.
 
 | Version | Issue | Branch | PR |
 |---|---|---|---|
-| **v6.0.0** (newest folder on `main`) | [#54](https://github.com/stanuke/CS36-Class/issues/54), [#55](https://github.com/stanuke/CS36-Class/issues/55), [#57](https://github.com/stanuke/CS36-Class/issues/57), [#58](https://github.com/stanuke/CS36-Class/issues/58), [#60](https://github.com/stanuke/CS36-Class/issues/60), [#61](https://github.com/stanuke/CS36-Class/issues/61), [#63](https://github.com/stanuke/CS36-Class/issues/63), [#64](https://github.com/stanuke/CS36-Class/issues/64), [#65](https://github.com/stanuke/CS36-Class/issues/65), [#68](https://github.com/stanuke/CS36-Class/issues/68), [#69](https://github.com/stanuke/CS36-Class/issues/69), [#70](https://github.com/stanuke/CS36-Class/issues/70), [#71](https://github.com/stanuke/CS36-Class/issues/71), [#72](https://github.com/stanuke/CS36-Class/issues/72), [#73](https://github.com/stanuke/CS36-Class/issues/73), [#78](https://github.com/stanuke/CS36-Class/issues/78), [#79](https://github.com/stanuke/CS36-Class/issues/79) | `release/v6.0.0` | [#125](https://github.com/stanuke/CS36-Class/pull/125) (merged) |
+| **v6.1.0** (in progress; newest folder on `main` is `v6.0.0`) | [#81](https://github.com/stanuke/CS36-Class/issues/81), [#82](https://github.com/stanuke/CS36-Class/issues/82), [#83](https://github.com/stanuke/CS36-Class/issues/83), [#84](https://github.com/stanuke/CS36-Class/issues/84), [#85](https://github.com/stanuke/CS36-Class/issues/85), [#86](https://github.com/stanuke/CS36-Class/issues/86), [#87](https://github.com/stanuke/CS36-Class/issues/87) | `release/v6.1.0` | [#137](https://github.com/stanuke/CS36-Class/pull/137) (open) |
 
 ## Releases
 
@@ -37,6 +37,7 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 
 | Date | Release | Branch | Issue | PR | Status | Summary |
 |---|---|---|---|---|---|---|
+| 2026-12-14 | v6.1.0 (on merge) | `release/v6.1.0` | [#81](https://github.com/stanuke/CS36-Class/issues/81), [#82](https://github.com/stanuke/CS36-Class/issues/82), [#83](https://github.com/stanuke/CS36-Class/issues/83), [#84](https://github.com/stanuke/CS36-Class/issues/84), [#85](https://github.com/stanuke/CS36-Class/issues/85), [#86](https://github.com/stanuke/CS36-Class/issues/86), [#87](https://github.com/stanuke/CS36-Class/issues/87) | [#137](https://github.com/stanuke/CS36-Class/pull/137) | open | Release v6.1.0: animation and combat VFX |
 | 2026-12-14 | — | `chore/v6.1.0-folder` | none | [#134](https://github.com/stanuke/CS36-Class/pull/134) | merged | Move the game into v6.1.0 |
 | 2026-12-14 | — | `feat/87-status-overlays` | [#87](https://github.com/stanuke/CS36-Class/issues/87) | [#133](https://github.com/stanuke/CS36-Class/pull/133) | merged | [v6.1.0 · 2.7] Keep status effects visible |
 | 2026-12-14 | — | `feat/86-particles` | [#86](https://github.com/stanuke/CS36-Class/issues/86) | [#132](https://github.com/stanuke/CS36-Class/pull/132) | merged | [v6.1.0 · 2.6] Animate projectiles and particles |
