@@ -13,13 +13,16 @@ Dates are UTC: merge/close date, or open date for open PRs.
 
 | Version | Issue | Branch | PR |
 |---|---|---|---|
-| **v5.1.0** (newest folder on `main`; released) | [#32](https://github.com/stanuke/CS36-Class/issues/32) | `feat/32-learnable-skills` | [#42](https://github.com/stanuke/CS36-Class/pull/42) (merged) |
-| v5.2.0 (next, planned) | [#33](https://github.com/stanuke/CS36-Class/issues/33) | not created | not opened |
+| **v5.4.0** (newest folder on `main`; released, Latest) | [#35](https://github.com/stanuke/CS36-Class/issues/35) | `feat/35-gear-slots` | [#48](https://github.com/stanuke/CS36-Class/pull/48) (merged) |
+| next version | none planned: no open issues; epic [#36](https://github.com/stanuke/CS36-Class/issues/36) closed | — | — |
 
 ## Releases
 
 | Version | Release | Date | PRs in it |
 |---|---|---|---|
+| v5.4.0 | [v5.4.0](https://github.com/stanuke/CS36-Class/releases/tag/v5.4.0) | 2026-12-13 | [#48](https://github.com/stanuke/CS36-Class/pull/48) |
+| v5.3.0 | [v5.3.0](https://github.com/stanuke/CS36-Class/releases/tag/v5.3.0) | 2026-12-13 | [#46](https://github.com/stanuke/CS36-Class/pull/46), [#47](https://github.com/stanuke/CS36-Class/pull/47) |
+| v5.2.0 | [v5.2.0](https://github.com/stanuke/CS36-Class/releases/tag/v5.2.0) | 2026-12-13 | [#43](https://github.com/stanuke/CS36-Class/pull/43), [#45](https://github.com/stanuke/CS36-Class/pull/45) |
 | v5.1.0 | [v5.1.0](https://github.com/stanuke/CS36-Class/releases/tag/v5.1.0) | 2026-12-13 | [#40](https://github.com/stanuke/CS36-Class/pull/40), [#41](https://github.com/stanuke/CS36-Class/pull/41), [#42](https://github.com/stanuke/CS36-Class/pull/42) |
 | v5.0.0 | [v5.0.0](https://github.com/stanuke/CS36-Class/releases/tag/v5.0.0) | 2026-12-13 | [#37](https://github.com/stanuke/CS36-Class/pull/37), [#38](https://github.com/stanuke/CS36-Class/pull/38), [#39](https://github.com/stanuke/CS36-Class/pull/39) |
 | v4.0.0 | [v4.0.0](https://github.com/stanuke/CS36-Class/releases/tag/v4.0.0) | 2026-12-13 | [#24](https://github.com/stanuke/CS36-Class/pull/24), [#28](https://github.com/stanuke/CS36-Class/pull/28), [#29](https://github.com/stanuke/CS36-Class/pull/29), [#30](https://github.com/stanuke/CS36-Class/pull/30) |
@@ -30,16 +33,20 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 
 ## Changes (newest first)
 
-2026-12-14 · [#52](https://github.com/stanuke/CS36-Class/pull/52) (`docs/commit-attribution`) · Record how to credit participating agents on future commits.
-
-2026-12-13 · [#50](https://github.com/stanuke/CS36-Class/pull/50) (`docs/ai-collaboration`) · Credit Claude, ChatGPT, and Gemini as collaborators on Arena Battle.
-
 "Release" is the release that contains the change; "—" means none.
 
 | Date | Release | Branch | Issue | PR | Status | Summary |
 |---|---|---|---|---|---|---|
-| 2026-12-13 | — | `docs/ai-credits` | none | [#46](https://github.com/stanuke/CS36-Class/pull/46) | open | Credit AI tools used for Arena Battle and check README assets, clean builds and SDL2 in CI |
-| 2026-12-13 | — | `docs/changes-update-2` | none | [#43](https://github.com/stanuke/CS36-Class/pull/43) | open | Tracker update: #39–#42 merged, releases v5.0.0 and v5.1.0 |
+| 2026-12-14 | — | `docs/commit-attribution` | none | [#52](https://github.com/stanuke/CS36-Class/pull/52) | merged | Commit-trailer guidance for crediting participating agents (AGENTS.md) |
+| 2026-12-14 | — | `docs/agent-workflow` | none | [#51](https://github.com/stanuke/CS36-Class/pull/51) | open | Agent workflow rules, `research`/`flex` agent definitions, v5.4.0 comment fixes |
+| 2026-12-13 | — | `docs/ai-collaboration` | none | [#50](https://github.com/stanuke/CS36-Class/pull/50) | merged | Credit Claude, ChatGPT and Gemini as Arena Battle collaborators |
+| 2026-12-13 | — | `docs/changes-update-3` | none | [#49](https://github.com/stanuke/CS36-Class/pull/49) | open | Tracker update: #45–#48 merged, releases v5.2.0–v5.4.0, epic #36 closed |
+| 2026-12-13 | v5.4.0 | `feat/35-gear-slots` | [#35](https://github.com/stanuke/CS36-Class/issues/35) | [#48](https://github.com/stanuke/CS36-Class/pull/48) | merged | Gear slots unlocked at level 3/5/8, 20 pieces in 5 rarity tiers, saved in the profile; folder `v5.3.0/` → `v5.4.0/` |
+| 2026-12-13 | v5.3.0 | `feat/34-rest-stop` | [#34](https://github.com/stanuke/CS36-Class/issues/34) | [#47](https://github.com/stanuke/CS36-Class/pull/47) | merged | Rest stop every 5 rounds: heal 30% or side battle vs level-scaled monster for XP; folder `v5.2.0/` → `v5.3.0/` |
+| 2026-12-13 | v5.3.0 | `docs/ai-credits` | none | [#46](https://github.com/stanuke/CS36-Class/pull/46) | merged | Credit AI tools used for Arena Battle and check README assets, clean builds and SDL2 in CI |
+| 2026-12-13 | v5.2.0 | `feat/33-xp-levels` | [#33](https://github.com/stanuke/CS36-Class/issues/33) | [#45](https://github.com/stanuke/CS36-Class/pull/45) | merged | XP, levels and XP bar; `profiles.csv` saves level and learned skills; folder `v5.1.0/` → `v5.2.0/` |
+| 2026-12-13 | — | `ci/auto-changes-tracker` | none | [#44](https://github.com/stanuke/CS36-Class/pull/44) | open (awaiting user review) | CI workflow + script to update CHANGES.md automatically |
+| 2026-12-13 | v5.2.0 | `docs/changes-update-2` | none | [#43](https://github.com/stanuke/CS36-Class/pull/43) | merged | Tracker update: #39–#42 merged, releases v5.0.0 and v5.1.0 |
 | 2026-12-13 | v5.1.0 | `feat/32-learnable-skills` | [#32](https://github.com/stanuke/CS36-Class/issues/32) | [#42](https://github.com/stanuke/CS36-Class/pull/42) | merged | Learnable skills with 5 rarity tiers (burn, stun, lifesteal); folder `v5.0.0/` → `v5.1.0/` |
 | 2026-12-13 | v5.1.0 | `test/v4-edge-cases` | none | [#41](https://github.com/stanuke/CS36-Class/pull/41) | merged | Edge-case unit tests across combat, moves, logs, graphics, sprites (`tests/test_edge_cases.c`) |
 | 2026-12-13 | v5.1.0 | `docs/changes-update-1` | none | [#40](https://github.com/stanuke/CS36-Class/pull/40) | merged | Tracker update: #38 merged, #39 open |
@@ -65,11 +72,4 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 
 ## Open issues
 
-All are sub-issues of epic [#36](https://github.com/stanuke/CS36-Class/issues/36), done in this order
-(#31 → v5.0.0 and #32 → v5.1.0 are closed). Versions are planned (MINOR, per each issue), not final.
-
-| Issue | Title | Depends on | Planned version |
-|---|---|---|---|
-| [#33](https://github.com/stanuke/CS36-Class/issues/33) | XP bar, levels and saved character profiles | #32 (closed) | v5.2.0 |
-| [#34](https://github.com/stanuke/CS36-Class/issues/34) | Rest stop every 5 rounds: rest or side battle for XP | #33 | v5.3.0 |
-| [#35](https://github.com/stanuke/CS36-Class/issues/35) | Gear slots unlocked by level | #33 | v5.4.0 |
+None. Epic [#36](https://github.com/stanuke/CS36-Class/issues/36) and all its sub-issues ([#31](https://github.com/stanuke/CS36-Class/issues/31)–[#35](https://github.com/stanuke/CS36-Class/issues/35)) are closed; they shipped as v5.0.0–v5.4.0.
