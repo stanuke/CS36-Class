@@ -165,6 +165,30 @@ void game_shake(const Game *g, int *dx, int *dy)
     *dx = jx[e / 2 % 8] * amp / 3;
     *dy = jy[e / 2 % 8] * amp / 3;
 }
+void game_status(const Game *g, int fighter, int *burning, int *stunned)
+{
+    if (game_busy(g))
+    {
+        *burning = g->burning[fighter];
+        *stunned = g->stunned[fighter];
+        return;
+    }
+    const Status *s = statusOf(fighter ? 'W' : 'M', g->m, g->w);
+    *burning = s->burnTurns > 0;
+    *stunned = s->stunned != 0;
+}
+// A status cue changes what the playback shows: on fire, dazed, or not any more.
+static void status_cue(Game *g, const Cue *c)
+{
+    if (c->kind != CUE_STATUS)
+        return;
+    if (c->ev.type == EV_BURN_APPLIED)
+        g->burning[stage_slot(c->ev.target)] = 1;
+    else if (c->ev.type == EV_STUNNED)
+        g->stunned[stage_slot(c->ev.target)] = 1;
+    else if (c->ev.type == EV_STUN_SKIP)
+        g->stunned[stage_slot(c->ev.actor)] = 0;
+}
 // Middle of fighter 0 (mage) or 1 (warrior) on screen, where effects land.
 static void chest(const Game *g, int fighter, int *x, int *y)
 {
@@ -234,6 +258,7 @@ static void fire_cues(Game *g, int skipped)
             start_shake(g, &c->ev);
         if (!skipped)
             emit_for(g, c);
+        status_cue(g, c);
     }
 }
 // What the bars head for: the round's cues while it plays, then the real values.
@@ -291,6 +316,8 @@ static void round_step(Game *g, int move)
 {
     size_t first = g->events.count;
     Meters before[2] = {meters('M', g->m, g->w), meters('W', g->m, g->w)};
+    for (int i = 0; i < 2; i++)
+        game_status(g, i, &g->burning[i], &g->stunned[i]);
     step_one_round(g->m, g->w, g->count, g->rounds, g->capacity, g->side, move, g->offers,
                    &g->skills, g->gear, &g->items, &g->rest);
     // The round is already decided; the timeline only shows it.
@@ -536,6 +563,16 @@ void game_tick(Game *g)
         for (int i = 0; i < 2; i++)
             meters_step(&g->stage.shown[i], bar_target(g, i), &g->stage.hold[i]);
         fx_step(&g->fx);
+        for (int i = 0; i < 2; i++)
+        {
+            int burning, stunned, x, y;
+            game_status(g, i, &burning, &stunned);
+            if (burning && g->tick % 6 == 0 && g->stage.anim[i].state != ANIM_FAINT)
+            {
+                chest(g, i, &x, &y);
+                fx_emit(&g->fx, EMIT_FLAME, VFX_FIRE, x, y + 10, 1); // embers
+            }
+        }
         // Spells leave a trail in their colours.
         for (int i = g->seq.fired - 1; i >= 0 && game_busy(g); i--)
         {
@@ -774,6 +811,34 @@ static void log_page(Game *g, Framebuffer *fb)
                       : "Up/Down scroll   PgUp/PgDn page   ENTER or ESC: back to the menu",
             SLATE, 0);
 }
+// Flames while burning, stars while stunned, motes while a drain heals (plan 2.7).
+static void overlays(Game *g, Framebuffer *fb)
+{
+    for (int i = 0; i < 2; i++)
+    {
+        int burning, stunned, x, feet, size;
+        game_status(g, i, &burning, &stunned);
+        if (g->stage.anim[i].state == ANIM_FAINT)
+            continue;
+        stage_spot(g->side, i, &x, &feet, &size);
+        if (burning)
+            fx_burning(fb, x, feet, size, g->tick);
+        if (stunned)
+            fx_stunned(fb, x, feet, size, g->tick);
+    }
+    for (int i = 0; i < g->seq.fired && game_busy(g); i++)
+    {
+        const Cue *c = &g->seq.cues[i];
+        int e = g->seq.clock - c->start, x0, y0, x1, y1;
+        if (c->kind != CUE_STATUS || c->ev.type != EV_LIFESTEAL || e >= c->length)
+            continue;
+        // ev.target is the healer itself; the motes come from the other fighter.
+        int healer = stage_slot(c->ev.actor);
+        chest(g, !healer, &x0, &y0);
+        chest(g, healer, &x1, &y1);
+        fx_motes(fb, x0, y0, x1, y1, e);
+    }
+}
 // While a round plays out: its newest three lines, newest at the bottom.
 static void messages(Game *g, Framebuffer *fb)
 {
@@ -796,6 +861,7 @@ void game_draw(Game *g, Framebuffer *fb)
         return;
     }
     stage_draw(fb, &g->stage, g->m, g->w, g->side, g->tick);
+    overlays(g, fb);
     fx_draw(fb, &g->fx);
     for (int i = 0; i < g->seq.fired && game_busy(g); i++)
     {

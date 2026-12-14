@@ -95,4 +95,16 @@ void fx_path(int x0, int y0, int x1, int y1, int elapsed, int length, int *x, in
 /** @brief Draws the style's projectile at (x, y): its VFX sprite if there is one. */
 void fx_projectile(Framebuffer *fb, VfxStyle style, int x, int y, int tick);
 
+// Status overlays (plan 2.7), drawn from the tick alone so they never stop
+// while the effect lasts. (x, feet) is where the fighter stands, size its height.
+
+/** @brief Flames licking up a burning fighter. */
+void fx_burning(Framebuffer *fb, int x, int feet, int size, int tick);
+
+/** @brief Three stars circling a stunned fighter's head. */
+void fx_stunned(Framebuffer *fb, int x, int feet, int size, int tick);
+
+/** @brief Green motes streaming from (x0, y0) to the healer at (x1, y1). */
+void fx_motes(Framebuffer *fb, int x0, int y0, int x1, int y1, int elapsed);
+
 #endif // FX_H

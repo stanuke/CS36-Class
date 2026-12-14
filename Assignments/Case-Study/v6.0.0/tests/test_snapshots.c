@@ -221,6 +221,22 @@ int main(int argc, char **argv)
     game_draw(&g, fb);
     snapshot("impact", fb);
     game_close(&g);
+
+    // Status overlays (plan 2.7): the warrior burns, the mage is stunned,
+    // and a Leech Ray's motes stream back to the mage.
+    game_init(&g, &m2, &w2, &count, &logs, &cap, 'M', "sprites");
+    BattleEvent leech[] = {{EV_MOVE_USED, 'M', 'W', 16, MOVE_LEECH_RAY},
+                           {EV_HIT, 'M', 'W', 20, MOVE_LEECH_RAY},
+                           {EV_LIFESTEAL, 'M', 'M', 6, MOVE_LEECH_RAY}};
+    from[0] = meters('M', &m2, &w2);
+    from[1] = meters('W', &m2, &w2);
+    timeline_build(&g.seq, leech, 3, from);
+    g.burning[1] = g.stunned[0] = 1;
+    for (int i = 0; i < 64; i++)
+        game_tick(&g);
+    game_draw(&g, fb);
+    snapshot("status", fb);
+    game_close(&g);
     free(logs);
 
     ui_close();
