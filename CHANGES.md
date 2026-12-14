@@ -120,3 +120,5 @@ Open issues, oldest first. Planned versions are not final.
 | [#99](https://github.com/stanuke/CS36-Class/issues/99) | [v6.3.0 · 4.3] Explain level, skill and gear rewards | — | — |
 | [#100](https://github.com/stanuke/CS36-Class/issues/100) | [v6.3.0 · 4.4] Play rest stops and monster exchanges in-window | — | — |
 | [#101](https://github.com/stanuke/CS36-Class/issues/101) | [v6.3.0 · 4.5] Show tea choices, XP and bonus totals | — | — |
+| [#102](https://github.com/stanuke/CS36-Class/issues/102) | [v6.3.0 · 4.A] Draw the title scene | — | — |
+| [#103](https://github.com/stanuke/CS36-Class/issues/103) | [v6.3.0 · 4.B] Draw setup portraits and steppers | — | — |
