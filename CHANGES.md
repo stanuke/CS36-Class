@@ -110,3 +110,4 @@ Open issues, oldest first. Planned versions are not final.
 | [#89](https://github.com/stanuke/CS36-Class/issues/89) | [v6.1.0 · 2.B] Map all move effects and draw VFX | — | — |
 | [#90](https://github.com/stanuke/CS36-Class/issues/90) | [v6.2.0 · 3.1] Render layered arena tilemaps | — | — |
 | [#91](https://github.com/stanuke/CS36-Class/issues/91) | [v6.2.0 · 3.2] Animate scenery within the frame budget | — | — |
+| [#92](https://github.com/stanuke/CS36-Class/issues/92) | [v6.2.0 · 3.3] Choose an arena by level or seed | — | — |
