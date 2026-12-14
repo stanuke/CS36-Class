@@ -33,7 +33,7 @@ Sprite4 *sprite4_load(const char *path)
     int w, h;
     char extra;
     Sprite4 *s = NULL;
-    if (reader_next(&r, 0) != 1 || sscanf(r.text, "size %5d %5d %c", &w, &h, &extra) != 2 ||
+    if (reader_next(&r, 0) != 1 || sscanf(r.text, "size%*[ \t]%5d%*[ \t]%5d %c", &w, &h, &extra) != 2 ||
         w < 1 || w > 256 || h < 1 || h > 256)
         goto fail;
     s = calloc(1, sizeof *s + (w * h + 1) / 2);
@@ -45,7 +45,7 @@ Sprite4 *sprite4_load(const char *path)
         goto fail;
     if (!strncmp(r.text, "anchor ", 7))
     {
-        if (sscanf(r.text, "anchor %5d %5d %c", &s->ax, &s->ay, &extra) != 2 || s->ax < 0 ||
+        if (sscanf(r.text, "anchor%*[ \t]%5d%*[ \t]%5d %c", &s->ax, &s->ay, &extra) != 2 || s->ax < 0 ||
             s->ax >= w || s->ay < 0 || s->ay >= h || reader_next(&r, 0) != 1)
             goto fail;
     }
@@ -108,7 +108,7 @@ int manifest_load(Manifest *m, const char *path)
         char mode[10], extra;
         Clip c = {0};
         if (m->count >= 32 ||
-            sscanf(r.text, "%31[a-zA-Z0-9_] %5d %5d %9s %c", c.name, &c.count, &c.ticks, mode,
+            sscanf(r.text, "%31[a-zA-Z0-9_]%*[ \t]%5d%*[ \t]%5d%*[ \t]%9s %c", c.name, &c.count, &c.ticks, mode,
                    &extra) != 4 ||
             c.count < 1 || c.count > 256 || c.ticks < 1)
             return reader_close(&r, 0);

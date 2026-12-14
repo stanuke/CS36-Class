@@ -31,6 +31,9 @@ int main(void)
     assert(s && !s->ax && !s->ay);
     free(s);
     const char *bad[] = {"",
+                         "size3 1\n" PAL "ABC",
+                         "size 000031\n" PAL "ABC",
+                         HEAD "anchor 000010\nABC",
                          "size 257 2",
                          "size 0 1",
                          "size 3 1\npal 0 1\n000",
@@ -49,6 +52,8 @@ int main(void)
            m.count == 3 && m.clips[2].mode == HOLD);
     const char *wrong[] = {"",
                            "../a 2 1 once",
+                           "idle 1 12loop",
+                           "hit 000011 once",
                            "hit 0 1 once",
                            "hit 1 0 once",
                            "hit 2 1 bad",
