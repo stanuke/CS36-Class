@@ -115,3 +115,5 @@ Open issues, oldest first. Planned versions are not final.
 | [#94](https://github.com/stanuke/CS36-Class/issues/94) | [v6.2.0 · 3.B] Build Forest Ruins | — | — |
 | [#95](https://github.com/stanuke/CS36-Class/issues/95) | [v6.2.0 · 3.C] Build Volcanic Forge | — | — |
 | [#96](https://github.com/stanuke/CS36-Class/issues/96) | [v6.2.0 · 3.D] Build Moonlit Castle | — | — |
+| [#97](https://github.com/stanuke/CS36-Class/issues/97) | [v6.3.0 · 4.1] Route input between game screens | — | — |
+| [#98](https://github.com/stanuke/CS36-Class/issues/98) | [v6.3.0 · 4.2] Set up fighters inside SDL | — | — |
