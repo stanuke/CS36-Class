@@ -6,6 +6,7 @@
 #include "skills.h"
 #include "stage.h"
 #include "layout.h"
+#include "sequencer.h"
 enum
 {
     KEY_UP = 256,
@@ -45,6 +46,10 @@ typedef struct
     BattleLog log;
     int offers[MAX_OFFERS], skills, gear[MAX_GEAR_OFFERS], items, rest;
     EventQueue events;
+    // Sequencer (plan 2.2): the last round played back as cues; input waits
+    // while it runs. speed is 1 or 2 (F toggles).
+    Timeline seq;
+    int speed;
 } Game;
 void game_init(Game *g, Mage *m, Warrior *w, int *count, BattleRound **logs, int *capacity,
                char side, const char *root);
@@ -79,5 +84,7 @@ enum
     MENU_COUNT
 };
 Choice game_choice(Game *g);
+// 1 while the last round is still playing out on screen.
+int game_busy(const Game *g);
 void app_poll(Game *g, void *window);
 #endif

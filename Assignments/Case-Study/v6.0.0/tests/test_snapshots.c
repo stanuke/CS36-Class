@@ -165,9 +165,12 @@ int main(int argc, char **argv)
     for (int i = 0; i < 100 && game_choice(&g) != FINISHED; i++)
     {
         Choice c = game_choice(&g);
-        game_key(&g, c == PICK_MOVE || c == PICK_REST ? '1' : c == ADVANCE ? ' ' : '0');
+        game_key(&g, game_busy(&g) || c == ADVANCE         ? ' '
+                     : c == PICK_MOVE || c == PICK_REST ? '1'
+                                                        : '0');
     }
     assert(game_choice(&g) == FINISHED);
+    game_key(&g, ' '); // skip the last round's playback
     game_tick(&g);
     const int steps[] = {BANNER_TICKS - 1, 14, BANNER_FADE};
     for (int i = 0; i < 3; i++)
@@ -179,6 +182,23 @@ int main(int argc, char **argv)
     game_key(&g, KEY_ENTER);
     game_draw(&g, fb);
     snapshot("log", fb);
+    game_close(&g);
+
+    // Mid-round playback (plan 2.2): a seeded round, 34 ticks in.
+    Mage m2 = {.mName = "Merlin", .mHealth = 120, .maxHealth = 120, .mMana = 60, .maxMana = 60,
+               .spellPower = 30, .level = 3, .accuracy = 1};
+    Warrior w2 = {.wName = "Conan", .wHealth = 150, .maxHealth = 150, .stamina = 50,
+                  .maxStamina = 50, .attack = 25, .level = 4, .accuracy = 1};
+    giveStarterMoves(&m2, &w2);
+    count = 0;
+    srand(5);
+    game_init(&g, &m2, &w2, &count, &logs, &cap, 'M', "sprites");
+    game_key(&g, '1');
+    assert(game_busy(&g));
+    for (int i = 0; i < 34; i++)
+        game_tick(&g);
+    game_draw(&g, fb);
+    snapshot("playback", fb);
     game_close(&g);
     free(logs);
 
