@@ -34,14 +34,14 @@ Claude, ChatGPT, Gemini, and I collaborated on the code for [Arena Battle](Assig
         ```
 -   Outside Terminal: Getting Into Docker Container 
         ``` 
-        docker run --rm -it -v "/Users/stanleyhuang/IVC/CS36/Assignments/<insert week #>":/myapp -w /myapp gcc:latest bash
+        docker run --rm -it -v "<installed path"><insert week #>":/myapp -w /myapp gcc:latest bash
         
         docker run --rm -it -v "/Users/stanleyhuang/IVC/CS36/Assignments/Week2":/myapp -w /myapp gcc:latest bash
         ```
 -   Docker Container & Compile Code: 
         ```
         // don't forget to change week #'s
-        docker run --rm -it -v "/Users/stanleyhuang/IVC/CS36/Assignments/Week2":/myapp -w /myapp gcc:latest gcc lab02-if-statements.c -o lab02-if-statements
+        docker run --rm -it -v "<path>/IVC/CS36/Assignments/Week2":/myapp -w /myapp gcc:latest gcc lab02-if-statements.c -o lab02-if-statements
         ```
 -   Running Code: 
         ```
