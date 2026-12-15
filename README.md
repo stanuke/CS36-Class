@@ -36,7 +36,7 @@ Claude, ChatGPT, Gemini, and I collaborated on the code for [Arena Battle](Assig
         ``` 
         docker run --rm -it -v "<installed path"><insert week #>":/myapp -w /myapp gcc:latest bash
         
-        docker run --rm -it -v "/Users/stanleyhuang/IVC/CS36/Assignments/Week2":/myapp -w /myapp gcc:latest bash
+        docker run --rm -it -v "<path installed>/IVC/CS36/Assignments/Week2":/myapp -w /myapp gcc:latest bash
         ```
 -   Docker Container & Compile Code: 
         ```
