@@ -267,7 +267,7 @@ int offerGear(char cls, char playerSide, Mage *m, Warrior *w)
     }
     const int *equipped = cls == CLASS_MAGE ? m->gear : w->gear;
 
-    if (cls != playerSide)
+    if (!isHuman(cls, playerSide))
     {
         int pick = aiPickGear(offers, n, equipped);
         if (pick == NO_GEAR_PICK)

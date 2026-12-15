@@ -124,7 +124,7 @@ int chooseRest(char cls, char playerSide, const Mage *m, const Warrior *w)
 {
     int health = cls == CLASS_MAGE ? m->mHealth : w->wHealth;
     int maxHealth = cls == CLASS_MAGE ? m->maxHealth : w->maxHealth;
-    if (cls != playerSide)
+    if (!isHuman(cls, playerSide))
     {
         return aiRestChoice(health, maxHealth);
     }

@@ -120,7 +120,7 @@ int main(int argc, char *argv[])
         warriorInit(w);
         giveStarterMoves(m, w);
         loadFighters(PROFILES_FILE, m, w); // level, XP and skills from earlier battles
-        char playerSide = askPlayerSide(); // 'M', 'W', or 0 for auto-battle
+        char playerSide = askPlayerSide(); // 'M', 'W', SIDE_BOTH, or 0 for auto-battle
         roundNum = simulateRounds(0, &logs, &capacity, m, w, playerSide);
     }
 

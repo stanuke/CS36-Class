@@ -258,7 +258,9 @@ void teaParty(Mage *m, Warrior *w, char playerSide)
     char side = playerSide;
     if (side != 'M' && side != 'W')
     {
-        side = askChoice("Who are you? (m = mage, w = warrior): ", "MW");
+        side = askChoice(playerSide == SIDE_BOTH ? "Who poisons the tea? (m = mage, w = warrior): "
+                                                 : "Who are you? (m = mage, w = warrior): ",
+                         "MW");
     }
     int cup = 0;
     do

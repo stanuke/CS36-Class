@@ -6,7 +6,7 @@ Enter the mage's name (one word): Enter the mage's health: Enter the mage's mana
 Enter the warrior's name (one word): Enter the warrior's health: Enter the warrior's attack: Enter the warrior's defense: 
 Welcome back, Merlin: level 3, 2 saved skill(s).
 Welcome back, Conan: level 2, 1 saved skill(s).
-Play as (m)age, (w)arrior, or (a)uto-battle? 
+Play as (m)age, (w)arrior, (a)uto-battle, or (t)wo players? 
 +-----------------------------+-----------------------------+
 |                      Character Stats                      |
 +-----------------------------+-----------------------------+
