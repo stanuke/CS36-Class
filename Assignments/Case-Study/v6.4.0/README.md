@@ -1,4 +1,4 @@
-# Running Arena Battle v6.3.0
+# Running Arena Battle v6.4.0
 
 The game draws in an SDL2 window. In the devcontainer there is no real
 screen, so the window goes to a virtual desktop that you open in your
@@ -25,7 +25,7 @@ browser through **noVNC**. Game overview and every command:
 
 1. **Build** (from this folder):
    ```bash
-   cd /workspaces/cpp-2/CS36-Class/Assignments/Case-Study/v6.3.0
+   cd /workspaces/cpp-2/CS36-Class/Assignments/Case-Study/v6.4.0
    ./build.sh
    ```
    It builds `./arena`, runs every test and prints the play command at the end.

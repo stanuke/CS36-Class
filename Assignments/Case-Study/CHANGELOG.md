@@ -5,7 +5,17 @@ All notable changes to Arena Battle. Format follows
 `vX.Y.Z` (see "Versioning" in [`AGENTS.md`](../../AGENTS.md)). Each version
 is a GitHub release tagged with its folder name.
 
-## [v6.3.0] - Unreleased
+## [v6.4.0] - Unreleased
+
+MINOR: two-player (hotseat) mode (#165).
+
+### Added
+- Terminal: `(t)wo players` at the side prompt; both fighters pick moves, skills, gear and rest stops from the menus (#165).
+- Window: a fourth "Versus" card on the side picker; the mage picks first (hidden), then the warrior, then the round plays (#165).
+- Each side's level-ups, offers and rest stops come up for that side in turn; the camera turns to whoever is picking (#165).
+- `test_two_player.c` and a scripted two-player terminal game (`tests/ui/input8.txt`) (#165).
+
+## [v6.3.0] - 2026-12-14
 
 MINOR: the whole game in the window, and the pixel art pack.
 

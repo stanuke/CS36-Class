@@ -18,7 +18,7 @@ poisoned tea party. Every battle is saved to CSV with a running
 bonus-point tally. Since v4.0.0 the fight plays in an SDL2 window with
 2-bit pixel sprites.
 
-The code lives in the newest version folder, currently [`v6.3.0/`](v6.3.0/).
+The code lives in the newest version folder, currently [`v6.4.0/`](v6.4.0/).
 What changed in each version: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## ⚠️ Set the display first (super important)
@@ -33,7 +33,7 @@ export DISPLAY=:1
 
 Then open [noVNC](http://localhost:6080/vnc.html) and click **Connect**;
 the game shows up there, not in the terminal.
-Step-by-step guide and troubleshooting: [`v6.3.0/README.md`](v6.3.0/README.md).
+Step-by-step guide and troubleshooting: [`v6.4.0/README.md`](v6.4.0/README.md).
 
 ## Playing through noVNC
 
@@ -50,7 +50,7 @@ Use `ARENA_FPS=60 ./arena` for 60 fps or `./arena --lite` for 20 fps.
 
 ## Build, run, test
 
-From `v6.3.0/`:
+From `v6.4.0/`:
 
 ```bash
 ./build.sh                 # build ./arena, then run every test (exits non-zero on failure)
@@ -71,14 +71,14 @@ ARENA_SEED=42 ./arena --no-gfx   # same seed = same fight
   skips; or 1/2 at a rest stop) from the text box, SPACE/ENTER plays a
   round when there's nothing to pick (auto-battle, or out of
   mana/stamina), ESC/Q or closing the window ends the fight.
-  Sprites load from `./sprites`, so run it from `v6.3.0/`.
+  Sprites load from `./sprites`, so run it from `v6.4.0/`.
 - `ARENA_GFX_FRAMES=<n>` closes the window after n frames (CI uses it with
   `SDL_VIDEODRIVER=dummy`).
 - Each game appends to `results.csv` and `rounds.csv` in the current
   directory, and updates `profiles.csv` (one row per name + class:
   `name,class,level,xp,skills,gear`; rows from older versions still load).
 
-## Files in `v6.3.0/`
+## Files in `v6.4.0/`
 
 | File | What it does |
 |---|---|
