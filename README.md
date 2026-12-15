@@ -22,7 +22,7 @@ Claude, ChatGPT, Gemini, and I collaborated on the code for [Arena Battle](Assig
 -   ```cd IVC/CS36```
 -   Start a Docker container for a specific assignment week:
         ```
-        docker run --rm -it -v "/Users/stanleyhuang/IVC/CS36/Assignments/Week2":/myapp -w /myapp gcc:latest bash
+        docker run --rm -it -v "<path>/IVC/CS36/Assignments/Week2":/myapp -w /myapp gcc:latest bash
         ```
 -   Compile inside the Docker container:
         ```
