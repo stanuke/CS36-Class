@@ -44,6 +44,13 @@ typedef enum
     SCREEN_END,
     SCREEN_COUNT
 } Screen;
+// Two players: what one side gets after a round, kept until its turn at the screen.
+typedef struct
+{
+    int offers[MAX_OFFERS], skills;
+    int gear[MAX_GEAR_OFFERS], items;
+    int levelup, level_to;
+} Seat;
 typedef struct
 {
     Mage *m;
@@ -105,12 +112,30 @@ typedef struct
     int start_level[2], start_xp[2];
     BattleResult result;
     int finished;
+    // Two players (SIDE_BOTH, hotseat): side is whoever picks right now. The
+    // mage picks first and held keeps that move hidden (holding = 1) until
+    // the warrior picks; then the round plays. seats[] (0 mage, 1 warrior)
+    // keep each side's level-ups and offers until it is that side's turn,
+    // and rest_queue counts the rest stops still to pick (mage, then warrior).
+    int hotseat, holding, held;
+    Seat seats[2];
+    int rest_queue;
 } Game;
 void game_init(Game *g, Mage *m, Warrior *w, int *count, BattleRound **logs, int *capacity,
                char side, const char *root);
 // Opens the window's game on screen first; the stage loads when the battle starts.
 void game_open(Game *g, Mage *m, Warrior *w, int *count, BattleRound **logs, int *capacity,
                char side, const char *root, Screen first);
+// Who plays: 'M', 'W', 0 (auto) or SIDE_BOTH (two players, the mage picks first).
+void game_set_side(Game *g, char side);
+// Two players: once the screen is free, hands it to the next side with
+// something to do (offers, then rest stops), else back to the mage.
+void hotseat_next(Game *g);
+// Two players: one round from both picked moves. Nothing is learned yet:
+// each side's skill and gear offers go to seats[] (rolled in the terminal's
+// order) and *restQueue is 2 on a rest stop. Returns 1 if the nuke dropped.
+int step_hotseat_round(Mage *m, Warrior *w, int *roundNum, BattleRound **logs, int *capacity,
+                       int mageMove, int warriorMove, Seat seats[2], int *restQueue);
 // Switches screens (starting the battle loads the arena for the fighters' level).
 void game_goto(Game *g, Screen screen);
 // Typed text (SDL_TEXTINPUT) for the screen that takes it.

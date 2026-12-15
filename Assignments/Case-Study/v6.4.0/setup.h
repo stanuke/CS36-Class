@@ -21,6 +21,7 @@ typedef enum
 enum
 {
     SETUP_STATS = 4,     // the mage has four stats, the warrior three
+    SIDE_PICKS = 4,      // side picker cards: mage, warrior, auto, two players
     STAT_STEP_MAX = 99999 // the stepper shows at most five digits
 };
 
@@ -31,7 +32,7 @@ typedef struct
     int stats[2][SETUP_STATS]; // mage: health, mana, spell power, defence; warrior: health, attack, defence
     int row;                   // highlighted stepper
     int typed;                 // digits typed into it since it was highlighted
-    int pick;                  // side picker: 0 mage, 1 warrior, 2 auto-battle
+    int pick;                  // side picker: 0 mage, 1 warrior, 2 auto-battle, 3 two players
     int saved_level[2];        // level in profiles.csv for the typed names (0: new fighter)
 } Setup;
 
@@ -44,7 +45,7 @@ const char *setup_stat_name(int fighter, int row);
 int setup_clamp(int value);
 // Adds typed text to a name like setName() reads it: no spaces or commas, 19 chars at most.
 void setup_type(char name[MAX_LENGTH], const char *text);
-// 'M', 'W', or 0 for auto-battle.
+// 'M', 'W', SIDE_BOTH (two players), or 0 for auto-battle.
 char setup_side(const Setup *s);
 /**
  * @brief Builds both fighters the way main() does for the terminal: create

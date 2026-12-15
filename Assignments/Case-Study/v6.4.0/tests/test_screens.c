@@ -172,8 +172,10 @@ static void setup_screen(void)
     game_key(&g, KEY_RIGHT);
     assert(g.setup.pick == 2);
     game_key(&g, KEY_RIGHT);
+    assert(g.setup.pick == 3); // the two-player card
     game_key(&g, KEY_RIGHT);
-    assert(g.setup.pick == 1);
+    game_key(&g, KEY_RIGHT);
+    assert(g.setup.pick == 1); // wrapped around the four cards
     game_key(&g, KEY_ENTER);
     assert(g.screen == SCREEN_BATTLE && g.side == 'W' && g.staged);
     assert(!memcmp(&m, &tm, sizeof m) && !memcmp(&w, &tw, sizeof w));
@@ -185,6 +187,13 @@ static void setup_screen(void)
     snprintf(g.profiles, sizeof g.profiles, "no-such-profiles.csv");
     keys(&g, "\n\n\n\na");
     assert(g.screen == SCREEN_BATTLE && g.side == 0 && m.mHealth == 100 && w.wHealth == 120);
+    game_close(&g);
+
+    // 't' picks two players: the mage is up first.
+    game_open(&g, &m, &w, &count, &logs, &cap, 'M', "sprites", SCREEN_SETUP);
+    snprintf(g.profiles, sizeof g.profiles, "no-such-profiles.csv");
+    keys(&g, "\n\n\n\nt");
+    assert(g.screen == SCREEN_BATTLE && g.hotseat && g.side == 'M');
     game_close(&g);
     free(logs);
 }

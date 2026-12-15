@@ -80,7 +80,7 @@ static void next_step(Game *g)
 static void start_fight(Game *g)
 {
     setup_apply(&g->setup, g->m, g->w, g->profiles);
-    g->side = setup_side(&g->setup);
+    game_set_side(g, setup_side(&g->setup));
     game_goto(g, SCREEN_BATTLE);
 }
 static void stat_key(Setup *s, int key)
@@ -151,13 +151,13 @@ void setup_key(Game *g, int key)
         break;
     default:
     {
-        // m / w / a answer like askPlayerSide(); 1-3 pick the card; arrows move.
-        const char *keys = "mwa123";
+        // m / w / a / t answer like askPlayerSide(); 1-4 pick the card; arrows move.
+        const char *keys = "mwat1234";
         const char *hit = key > 0 && key < 128 ? strchr(keys, key) : NULL;
         if (key == KEY_LEFT || key == KEY_RIGHT)
-            s->pick = (s->pick + (key == KEY_RIGHT ? 1 : 2)) % 3;
+            s->pick = (s->pick + (key == KEY_RIGHT ? 1 : SIDE_PICKS - 1)) % SIDE_PICKS;
         if (hit && *hit)
-            s->pick = (int)(hit - keys) % 3;
+            s->pick = (int)(hit - keys) % SIDE_PICKS;
         if ((hit && *hit) || key == KEY_ENTER)
             start_fight(g);
         break;
@@ -225,35 +225,37 @@ static void side_page(Game *g, Framebuffer *fb)
     const Setup *s = &g->setup;
     char buf[48];
     ui_text(fb, TITLE, CANVAS_W / 2, 44, "WHO DO YOU PLAY?", CREAM, CENTER | OUTLINE);
-    for (int i = 0; i < 3; i++)
+    // Four cards: mage, warrior, auto-battle, two players (hotseat)
+    for (int i = 0; i < SIDE_PICKS; i++)
     {
-        int x = 40 + i * 192, y = 76, on = i == s->pick;
-        ui_window(fb, x, y, 176, 200, on ? HIGHLIGHT : NORMAL);
+        int x = 20 + i * 152, y = 76, on = i == s->pick, mid = x + 70;
+        ui_window(fb, x, y, 140, 200, on ? HIGHLIGHT : NORMAL);
         if (on)
-            ui_cursor(fb, x + 14, y + 16, g->tick);
+            ui_cursor(fb, x + 10, y + 16, g->tick);
         if (i < 2)
         {
-            portrait(g, fb, i, x + 88, y + 140, 6);
-            snprintf(buf, sizeof buf, "%d  %s", i + 1, class_names[i]);
-            ui_text(fb, TITLE, x + 88, y + 10, buf, NAVY, CENTER);
-            ui_text(fb, BODY, x + 88, y + 150, s->name[i], INK, CENTER);
+            portrait(g, fb, i, mid, y + 140, 5);
+            ui_text(fb, TITLE, mid, y + 10, class_names[i], NAVY, CENTER);
+            ui_text(fb, BODY, mid, y + 150, s->name[i], INK, CENTER);
             if (s->saved_level[i])
                 snprintf(buf, sizeof buf, "Back at level %d", s->saved_level[i]);
             else
                 snprintf(buf, sizeof buf, "New fighter");
-            ui_text(fb, SMALL, x + 88, y + 170, buf, SLATE, CENTER);
+            ui_text(fb, SMALL, mid, y + 170, buf, SLATE, CENTER);
         }
         else
         {
-            portrait(g, fb, 0, x + 60, y + 130, 4);
-            portrait(g, fb, 1, x + 116, y + 130, 4);
-            ui_text(fb, TITLE, x + 88, y + 10, "3  Auto", NAVY, CENTER);
-            ui_text(fb, BODY, x + 88, y + 150, "Watch the AI", INK, CENTER);
-            ui_text(fb, SMALL, x + 88, y + 170, "fight both sides", SLATE, CENTER);
+            int two = i == 3;
+            portrait(g, fb, 0, mid - 26, y + 130, 3);
+            portrait(g, fb, 1, mid + 26, y + 130, 3);
+            ui_text(fb, TITLE, mid, y + 10, two ? "Versus" : "Auto", NAVY, CENTER);
+            ui_text(fb, BODY, mid, y + 150, two ? "Two players" : "Watch the AI", INK, CENTER);
+            ui_text(fb, SMALL, mid, y + 170, two ? "take turns" : "fight both sides", SLATE,
+                    CENTER);
         }
     }
-    ui_text(fb, SMALL, CANVAS_W / 2, 296, "Left/Right choose   M W A or 1-3 pick   ENTER fight   ESC back",
-            SILVER, CENTER);
+    ui_text(fb, SMALL, CANVAS_W / 2, 296,
+            "Left/Right choose   M W A T or 1-4 pick   ENTER fight   ESC back", SILVER, CENTER);
 }
 void setup_draw(Game *g, Framebuffer *fb)
 {

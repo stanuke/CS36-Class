@@ -41,7 +41,10 @@ void setup_type(char name[MAX_LENGTH], const char *text)
     name[len] = '\0';
 }
 
-char setup_side(const Setup *s) { return s->pick == 0 ? 'M' : s->pick == 1 ? 'W' : 0; }
+char setup_side(const Setup *s)
+{
+    return s->pick == 0 ? 'M' : s->pick == 1 ? 'W' : s->pick == 3 ? SIDE_BOTH : 0;
+}
 
 void setup_apply(const Setup *s, Mage *m, Warrior *w, const char *profiles_path)
 {

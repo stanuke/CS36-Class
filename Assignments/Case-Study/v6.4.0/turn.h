@@ -11,8 +11,8 @@
 //---------- Setup ----------
 /**
  * @brief Asks which side the player controls.
- * @return 'M' (play the mage), 'W' (play the warrior) or 0 (auto-battle:
- *         both sides are AI).
+ * @return 'M' (play the mage), 'W' (play the warrior), SIDE_BOTH (two
+ *         players take turns at one keyboard) or 0 (auto-battle: both AI).
  */
 char askPlayerSide(void);
 
@@ -38,7 +38,7 @@ int aiMoveFor(char cls, const Mage *m, const Warrior *w);
  *         affordable.
  */
 int askPlayerMove(char cls, const Mage *m, const Warrior *w);
-// The player's pick if cls is the player's side, otherwise the AI's.
+// The player's pick if a person controls cls (isHuman), otherwise the AI's.
 int chooseMove(char cls, char playerSide, const Mage *m, const Warrior *w);
 
 //---------- Playing ----------

@@ -25,6 +25,8 @@
 #define STAMINA_REGEN 10
 // Gear slots: weapon, armor, trinket (gear.h checks it matches GEAR_SLOT_COUNT)
 #define GEAR_SLOTS 3
+// playerSide for two-player (hotseat) mode: both sides pick from the menus
+#define SIDE_BOTH 'T'
 
 // important data types
 
@@ -89,6 +91,15 @@ typedef struct
     int mageDamage;
     int warriorDamage;
 } BattleRound;
+
+/**
+ * @brief Whether a person (not the AI) controls fighter cls ('M' or 'W').
+ * @param playerSide 'M' or 'W' (one player), SIDE_BOTH (two players) or 0 (auto).
+ */
+static inline int isHuman(char cls, char playerSide)
+{
+    return playerSide == SIDE_BOTH || cls == playerSide;
+}
 
 //---------- Full Character creations: calls every function ----------
 // Prompt for name and stats; also set the class's fixed weight, accuracy, dodge and crit.
@@ -158,7 +169,8 @@ void setName(char characterName[], char *message);
 /**
  * @brief Stalemate scene: offers to poison the tea and runs the cup game.
  *        The loser's health is set to 0; peace leaves both alive (a draw).
- * @param playerSide 'M' or 'W' if the player already picked a side, or 0 to ask.
+ * @param playerSide 'M' or 'W' if the player already picked a side, or 0 /
+ *                   SIDE_BOTH to ask who poisons the tea.
  */
 void teaParty(Mage *m, Warrior *w, char playerSide);
 /**
@@ -180,7 +192,8 @@ int teaPartyPour(Mage *m, Warrior *w, char side, int cup);
  * @param m          Mage
  * @param w          Warrior
  * @param playerSide 'M' or 'W': that side picks moves from a menu, the other
- *                   is the AI. 0: both sides are AI (auto-battle).
+ *                   is the AI. SIDE_BOTH: two players, both pick from menus.
+ *                   0: both sides are AI (auto-battle).
  * @return Number of rounds played.
  */
 int simulateRounds(int roundNum, BattleRound **logs, int *capacity, Mage *m, Warrior *w,

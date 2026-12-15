@@ -24,16 +24,20 @@
 // After the round the AI learns its skill right away; the player's offers
 // go to offers[] / *offerCount for the window to show (issue #32).
 // Returns 1 if the nuke dropped.
-int step_one_round(Mage *m, Warrior *w, int *roundNum, BattleRound **logs, int *capacity,
-                   char playerSide, int playerMove, int offers[MAX_OFFERS], int *offerCount,
-                   int gearOffers[MAX_GEAR_OFFERS], int *gearOfferCount, int *restPending)
+// A move id for play_moves that means "let the AI pick, when it's that side's turn".
+#define AI_PICKS (-2)
+// The shared part of a round: nuke roll, mage, then warrior if still
+// standing, end of round and XP. Returns -1 if the nuke dropped, 0 if the
+// log couldn't grow, 1 if the round was played.
+static int play_moves(Mage *m, Warrior *w, int *roundNum, BattleRound **logs, int *capacity,
+                      int mageMove, int warriorMove)
 {
     events_emit((BattleEvent){EV_ROUND, 0, 0, *roundNum + 1, NO_MOVE});
     if (randomRoll() < NUKE_CHANCE)
     {
         printf("\n*** A nuke drops on the arena. Nobody walks away. ***\n");
         nuke(m, w);
-        return 1;
+        return -1;
     }
     if (*roundNum >= *capacity)
     {
@@ -49,18 +53,31 @@ int step_one_round(Mage *m, Warrior *w, int *roundNum, BattleRound **logs, int *
     r->round = *roundNum + 1;
     printf("\n--- Round %d ---\n", r->round);
 
-    int mageMove = playerSide == CLASS_MAGE ? playerMove : aiMoveFor(CLASS_MAGE, m, w);
-    r->mageDamage = mageTurn(m, w, mageMove);
+    r->mageDamage = mageTurn(m, w, mageMove == AI_PICKS ? aiMoveFor(CLASS_MAGE, m, w) : mageMove);
     if (!dead(w->wHealth))
     {
-        int warriorMove = playerSide == CLASS_WARRIOR ? playerMove : aiMoveFor(CLASS_WARRIOR, m, w);
-        r->warriorDamage = warriorTurn(m, w, warriorMove);
+        // The AI warrior picks after the mage's move, like the terminal game
+        r->warriorDamage =
+            warriorTurn(m, w, warriorMove == AI_PICKS ? aiMoveFor(CLASS_WARRIOR, m, w) : warriorMove);
     }
     endRound(m, w, r);
     awardRoundXp(m, w, r);
     displayStats(m, w);
     printXpBars(m, w);
     (*roundNum)++;
+    return 1;
+}
+int step_one_round(Mage *m, Warrior *w, int *roundNum, BattleRound **logs, int *capacity,
+                   char playerSide, int playerMove, int offers[MAX_OFFERS], int *offerCount,
+                   int gearOffers[MAX_GEAR_OFFERS], int *gearOfferCount, int *restPending)
+{
+    int played = play_moves(m, w, roundNum, logs, capacity,
+                            playerSide == CLASS_MAGE ? playerMove : AI_PICKS,
+                            playerSide == CLASS_WARRIOR ? playerMove : AI_PICKS);
+    if (played <= 0)
+    {
+        return played < 0;
+    }
 
     // Same order as the terminal game: mage's offers, then the warrior's
     if (!dead(m->mHealth) && !dead(w->wHealth))
@@ -112,6 +129,31 @@ int step_one_round(Mage *m, Warrior *w, int *roundNum, BattleRound **logs, int *
     return 0;
 }
 
+int step_hotseat_round(Mage *m, Warrior *w, int *roundNum, BattleRound **logs, int *capacity,
+                       int mageMove, int warriorMove, Seat seats[2], int *restQueue)
+{
+    int played = play_moves(m, w, roundNum, logs, capacity, mageMove, warriorMove);
+    if (played <= 0)
+    {
+        return played < 0;
+    }
+    const char sides[2] = {CLASS_MAGE, CLASS_WARRIOR};
+    if (!dead(m->mHealth) && !dead(w->wHealth))
+    {
+        // Rolled in the terminal's order: both skills, then both gear
+        for (int i = 0; i < 2; i++)
+            seats[i].skills = rollSkillOffers(sides[i], m, w, seats[i].offers);
+        for (int i = 0; i < 2; i++)
+            seats[i].items = rollGearFor(sides[i], m, w, seats[i].gear);
+    }
+    if (isRestStop(*roundNum) && !dead(m->mHealth) && !dead(w->wHealth))
+    {
+        printf("\n~~~ Round %d: rest stop ~~~\n", *roundNum);
+        *restQueue = 2;
+    }
+    return 0;
+}
+
 // The player's move this frame comes from a number key: not while stunned
 // or when nothing is affordable (then SPACE plays the round).
 int player_can_pick(const Mage *m, const Warrior *w, char playerSide)
@@ -133,14 +175,51 @@ void game_open(Game *g, Mage *m, Warrior *w, int *count, BattleRound **logs, int
                 .count = count,
                 .rounds = logs,
                 .capacity = capacity,
-                .side = side,
                 .speed = 1};
+    game_set_side(g, side);
     snprintf(g->root, sizeof g->root, "%s", root);
     snprintf(g->profiles, sizeof g->profiles, "%s", PROFILES_FILE);
     setup_defaults(&g->setup);
     fx_seed(&g->fx, 0x5EED0000u);
     events_set_sink(&g->events);
     game_goto(g, first);
+}
+void game_set_side(Game *g, char side)
+{
+    g->hotseat = side == SIDE_BOTH;
+    g->side = g->hotseat ? CLASS_MAGE : side;
+}
+void hotseat_next(Game *g)
+{
+    if (!g->hotseat || g->holding || g->skills || g->items || g->levelup || g->rest ||
+        g->rest_scene || g->ending)
+        return;
+    for (int i = 0; i < 2; i++)
+    {
+        Seat *s = &g->seats[i];
+        if (s->skills || s->items || s->levelup)
+        {
+            g->side = i ? CLASS_WARRIOR : CLASS_MAGE;
+            memcpy(g->offers, s->offers, sizeof g->offers);
+            memcpy(g->gear, s->gear, sizeof g->gear);
+            g->skills = s->skills;
+            g->items = s->items;
+            g->levelup = s->levelup;
+            g->level_to = s->level_to;
+            *s = (Seat){0};
+            g->cursor = 0;
+            return;
+        }
+    }
+    if (g->rest_queue)
+    {
+        g->side = g->rest_queue == 2 ? CLASS_MAGE : CLASS_WARRIOR;
+        g->rest_queue--;
+        g->rest = 1;
+        g->cursor = 0;
+        return;
+    }
+    g->side = CLASS_MAGE; // a new round: the mage picks first
 }
 void game_goto(Game *g, Screen screen)
 {
@@ -355,15 +434,27 @@ static void round_step(Game *g, int move)
     Meters before[2] = {meters('M', g->m, g->w), meters('W', g->m, g->w)};
     for (int i = 0; i < 2; i++)
         game_status(g, i, &g->burning[i], &g->stunned[i]);
-    step_one_round(g->m, g->w, g->count, g->rounds, g->capacity, g->side, move, g->offers,
-                   &g->skills, g->gear, &g->items, &g->rest);
-    // The player's level-ups this round wait for the reward screen (plan 4.3).
+    if (g->hotseat)
+    {
+        step_hotseat_round(g->m, g->w, g->count, g->rounds, g->capacity, g->held, move, g->seats,
+                           &g->rest_queue);
+        g->holding = 0;
+    }
+    else
+        step_one_round(g->m, g->w, g->count, g->rounds, g->capacity, g->side, move, g->offers,
+                       &g->skills, g->gear, &g->items, &g->rest);
+    // The player's level-ups this round wait for the reward screen (plan 4.3);
+    // with two players each side's wait in its seat until its turn.
     for (size_t i = first; i < g->events.count && g->side; i++)
-        if (g->events.items[i].type == EV_LEVEL_UP && g->events.items[i].actor == g->side)
-        {
-            g->levelup += g->events.items[i].amount;
-            g->level_to = g->events.items[i].moveId;
-        }
+    {
+        const BattleEvent *e = &g->events.items[i];
+        if (e->type != EV_LEVEL_UP || !isHuman(e->actor, g->hotseat ? SIDE_BOTH : g->side))
+            continue;
+        int *levels = g->hotseat ? &g->seats[stage_slot(e->actor)].levelup : &g->levelup;
+        int *to = g->hotseat ? &g->seats[stage_slot(e->actor)].level_to : &g->level_to;
+        *levels += e->amount;
+        *to = e->moveId;
+    }
     // The round is already decided; the timeline only shows it.
     timeline_build(&g->seq, g->events.items + first, g->events.count - first, before);
     fx_seed(&g->fx, 0x5EED0000u + (unsigned)*g->count);
@@ -376,6 +467,20 @@ static int option_count(const Game *g, Choice choice)
            : choice == PICK_GEAR ? g->items + 1
            : choice == PICK_REST ? 2
                                  : 0;
+}
+// A move picked (or SPACE when there's no choice). With two players the
+// mage's pick waits, hidden, while the warrior picks; then the round plays.
+static void pick_move(Game *g, int move)
+{
+    if (g->hotseat && g->side == CLASS_MAGE)
+    {
+        g->held = move;
+        g->holding = 1;
+        g->side = CLASS_WARRIOR;
+        g->cursor = 0;
+        return;
+    }
+    round_step(g, move);
 }
 // Card index pick: an offer, the Skip card (last) or REST_CHOICE_REST/SIDE - 1.
 static void take_offer(Game *g, Choice choice, int pick)
@@ -410,6 +515,13 @@ static void start_end(Game *g)
     g->confirm = 0;
     g->screen = SCREEN_BATTLE; // End battle from the menu over an offer or the rest stop
     g->levelup = 0;            // the end screens show the levels instead
+    if (g->hotseat)
+    {
+        g->side = 0; // both sides are players: the end shows them like auto-battle does
+        g->holding = 0;
+        g->rest_queue = 0;
+        g->seats[0] = g->seats[1] = (Seat){0};
+    }
     g->ending = END_BANNER;
     g->end_tick = 0;
     char winner = battleWinner(g->m, g->w);
@@ -581,10 +693,10 @@ void battle_key(Game *g, int key)
         int ids[MAX_KNOWN_MOVES], n = move_list(g, ids);
         g->cursor = navigate(g->cursor, key, n);
         if (pick >= 0 && pick < n && getMove(ids[pick])->cost <= resourceOf(g->side, g->m, g->w))
-            round_step(g, ids[pick]);
+            pick_move(g, ids[pick]);
     }
     else if (choice == ADVANCE && (key == ' ' || key == KEY_ENTER))
-        round_step(g, NO_MOVE);
+        pick_move(g, NO_MOVE);
     else if (choice == PICK_SKILL || choice == PICK_GEAR || choice == PICK_REST)
     {
         // Number keys name offers (1-3) and 0 skips, as in v5.4.0; ENTER takes the card under
@@ -689,7 +801,11 @@ static void move_cards(Game *g, Framebuffer *fb)
     char buf[128], label[64], sub[32];
     const Move *mv = getMove(ids[g->cursor]);
     move_summary(g, mv, buf, sizeof buf);
-    snprintf(label, sizeof label, "Q/E page %d/%d   Enter to play", page + 1, (n + 3) / 4);
+    if (g->hotseat) // two players: say whose turn it is at the keyboard
+        snprintf(label, sizeof label, "%.10s's turn   Q/E page %d/%d", g->side == 'M' ? g->m->mName : g->w->wName,
+                 page + 1, (n + 3) / 4);
+    else
+        snprintf(label, sizeof label, "Q/E page %d/%d   Enter to play", page + 1, (n + 3) / 4);
     details(fb, mv->name, buf, effect_lines[mv->effect], label);
     for (int j = 0; j < 4 && 4 * page + j < n; j++)
     {
@@ -939,9 +1055,12 @@ void battle_draw(Game *g, Framebuffer *fb)
         battle_rest_cards(g, fb);
     else
     {
+        char line[64] = "SPACE  Next round";
+        if (g->hotseat && choice == ADVANCE) // this side is stunned or out of mana/stamina
+            snprintf(line, sizeof line, "SPACE  %s can't move this round",
+                     g->side == 'M' ? g->m->mName : g->w->wName);
         ui_window(fb, 6, CARD_Y, 628, 88, NORMAL);
-        ui_text(fb, BODY, 24, 298, choice == FINISHED ? "Battle over." : "SPACE  Next round",
-                INK, 0);
+        ui_text(fb, BODY, 24, 298, choice == FINISHED ? "Battle over." : line, INK, 0);
     }
     if (g->paused)
         battle_pause_draw(g, fb);

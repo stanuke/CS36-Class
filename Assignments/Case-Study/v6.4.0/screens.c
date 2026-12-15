@@ -16,6 +16,7 @@ static void route(Game *g)
         g->screen = SCREEN_BATTLE;
     if (g->screen != SCREEN_BATTLE || g->ending || g->paused || g->log_open || game_busy(g))
         return;
+    hotseat_next(g); // two players: whose turn at the screen it is now
     // A level-up on the last round shows on the end screen instead.
     if (g->skills || g->items || (g->levelup && game_choice(g) != FINISHED))
         g->screen = SCREEN_REWARDS;

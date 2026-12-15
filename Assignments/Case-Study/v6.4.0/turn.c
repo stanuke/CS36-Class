@@ -14,9 +14,10 @@
 
 char askPlayerSide(void)
 {
-    char side = askChoice("Play as (m)age, (w)arrior, or (a)uto-battle? ", "MWA");
+    char side = askChoice("Play as (m)age, (w)arrior, (a)uto-battle, or (t)wo players? ",
+                          "MWAT");
     printf("\n");
-    return side == 'A' ? 0 : side;
+    return side == 'A' ? 0 : side == 'T' ? SIDE_BOTH : side;
 }
 
 int resourceOf(char cls, const Mage *m, const Warrior *w)
@@ -109,7 +110,7 @@ int askPlayerMove(char cls, const Mage *m, const Warrior *w)
 
 int chooseMove(char cls, char playerSide, const Mage *m, const Warrior *w)
 {
-    if (cls == playerSide)
+    if (isHuman(cls, playerSide))
     {
         return askPlayerMove(cls, m, w);
     }
@@ -343,7 +344,7 @@ int offerSkills(char cls, char playerSide, Mage *m, Warrior *w)
     }
     int power = basePowerOf(cls, m, w);
 
-    if (cls != playerSide)
+    if (!isHuman(cls, playerSide))
     {
         int pick = aiPickOffer(offers, n, power);
         learnSkill(cls, m, w, pick);
