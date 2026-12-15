@@ -117,4 +117,8 @@ Versions before v3.0.0 have no release (see CHANGELOG.md).
 
 ## Open issues
 
-None open.
+Open issues, oldest first. Planned versions are not final.
+
+| Issue | Title | Depends on | Planned version |
+|---|---|---|---|
+| [#165](https://github.com/stanuke/CS36-Class/issues/165) | [v6.4.0] Two-player (hotseat) turn-based mode | — | — |
